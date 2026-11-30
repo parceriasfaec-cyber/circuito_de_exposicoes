@@ -50,7 +50,7 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
     return linhas.filter((l) => {
       if (filtro === "faltam" && marcados[l.id]) return false;
       if (filtro === "apresentaram" && !marcados[l.id]) return false;
-      return !q || normalizar(`${l.municipio} ${l.instituicao} ${l.responsavel}`).includes(q);
+      return !q || normalizar(`${l.municipio} ${l.instituicao} ${l.responsavel} ${l.funcao}`).includes(q);
     });
   }, [linhas, busca, filtro, marcados]);
   const { atual, itens: daPagina } = paginar(visiveis, pagina, POR_PAGINA);
@@ -118,7 +118,7 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
         </div>
         <div className="busca-campo" style={{ maxWidth: 420 }}>
           <Icone nome="busca" tamanho={20} />
-          <input type="text" value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar município, prefeitura ou responsável..." />
+          <input type="text" value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar município, prefeitura, responsável ou cargo..." />
         </div>
       </div>
 
@@ -154,7 +154,8 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
                       </div>
                     </td>
                     <td>
-                      <div className="nome" title={`${l.funcao}${l.cpf ? ` · CPF ${l.cpf}` : ""}`}>{l.responsavel}</div>
+                      <div className="nome" title={l.cpf ? `CPF ${l.cpf}` : undefined}>{l.responsavel}</div>
+                      {l.funcao && <div className="doc">{l.funcao}</div>}
                       {l.telefone && (
                         <div className="cred-linha">
                           <Icone nome="telefone" tamanho={16} />
