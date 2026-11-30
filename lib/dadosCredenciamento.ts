@@ -1,3 +1,4 @@
+import { dataBr, fimMaximo, MAX_DIAS_PERIODO } from "./periodo";
 import { cpfValido, maiusculaInicial, soDigitos } from "./texto";
 
 export type DadosCredenciamento = {
@@ -21,8 +22,8 @@ const DATA = /^\d{4}-\d{2}-\d{2}$/;
  * Lê e confere os campos do credenciamento (formulário público e edição no painel usam as mesmas regras).
  * Nomes com a primeira letra de cada palavra em maiúscula; e-mail em minúscula; CPF e telefone só com números.
  */
-/** exigirCpf: no formulário público o CPF é obrigatório; na edição pelo painel, cadastros antigos sem CPF continuam aceitos. */
-export function lerDadosCredenciamento(form: FormData, ano: number, exigirCpf = false): { erro: string } | { dados: DadosCredenciamento } {
+/** publico: no formulário público o CPF é obrigatório e o período tem duração máxima; na edição pelo painel, cadastros sem CPF e períodos maiores continuam aceitos. */
+export function lerDadosCredenciamento(form: FormData, ano: number, publico = false): { erro: string } | { dados: DadosCredenciamento } {
   const d: DadosCredenciamento = {
     codigo: Number(texto(form, "municipio")),
     responsavel: maiusculaInicial(texto(form, "responsavel")),
@@ -39,7 +40,7 @@ export function lerDadosCredenciamento(form: FormData, ano: number, exigirCpf = 
 
   if (!Number.isInteger(d.codigo) || d.codigo <= 0) return { erro: "Escolha o município." };
   if (d.responsavel.length < 3) return { erro: "Preencha o nome do responsável." };
-  if (exigirCpf && !d.cpf) return { erro: "Preencha o CPF do responsável." };
+  if (publico && !d.cpf) return { erro: "Preencha o CPF do responsável." };
   if (d.cpf && !cpfValido(d.cpf)) return { erro: "Este CPF não é válido. Confira os números." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return { erro: "Este e-mail não é válido. Confira." };
   if (d.telefone.length < 10 || d.telefone.length > 11) return { erro: "Digite o telefone com DDD, só os números. Ex.: (85) 99999-9999." };
@@ -54,6 +55,9 @@ export function lerDadosCredenciamento(form: FormData, ano: number, exigirCpf = 
     if (!DATA.test(ini) || !DATA.test(fim)) return { erro: `Preencha o início e o fim do período ${n}.` };
     if (fim < ini) return { erro: `No período ${n}, o fim não pode ser antes do início.` };
     if (!ini.startsWith(String(ano)) || !fim.startsWith(String(ano))) return { erro: `As datas do período ${n} precisam ser em ${ano}.` };
+    if (publico && fim > fimMaximo(ini)) {
+      return { erro: `O período ${n} pode ter no máximo ${MAX_DIAS_PERIODO} dias corridos. Para o início em ${dataBr(ini)}, o fim deve ser até ${dataBr(fimMaximo(ini))}.` };
+    }
   }
   return { dados: d };
 }

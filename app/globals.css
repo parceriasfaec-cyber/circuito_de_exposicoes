@@ -1230,6 +1230,9 @@ img.progresso-foto { object-fit: cover; background: #eef4ea; border: 2px solid #
 .form-credenciamento .dica { font-size: 0.85rem; color: var(--suave); margin: 6px 0 0; }
 .form-credenciamento .periodo { border: 1.5px solid var(--borda); border-radius: 14px; padding: 6px 14px 14px; margin: 18px 0 0; }
 .form-credenciamento .periodo legend { font-weight: 800; color: var(--verde-escuro); padding: 0 6px; }
+.form-credenciamento .periodo { min-width: 0; }
+.form-credenciamento .periodo-nota { margin: 0 0 6px; font-size: 0.78rem; font-weight: 500; line-height: 1.3; color: var(--verde-escuro); opacity: 0.85; }
+.form-credenciamento .periodo-datas input { width: 100%; min-width: 0; }
 .botao-detalhes.perigo { color: var(--alerta); border-color: var(--alerta); background: #fff; cursor: pointer; font: inherit; }
 .botao-detalhes.perigo:hover { background: var(--alerta-claro); }
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { Municipio } from "@/lib/credenciamento";
+import { dataBr, fimMaximo, MAX_DIAS_PERIODO } from "@/lib/periodo";
 import { maiusculaInicial } from "@/lib/texto";
 
 /** Telefone com máscara enquanto digita: (85) 99999-9999 */
@@ -56,6 +57,22 @@ export default function FormCredenciamento({
   const v = valores;
   const min = `${ano}-01-01`;
   const max = `${ano}-12-31`;
+  const [datas, setDatas] = useState({
+    "1": { inicio: v?.periodo1_inicio ?? "", fim: v?.periodo1_fim ?? "" },
+    "2": { inicio: v?.periodo2_inicio ?? "", fim: v?.periodo2_fim ?? "" },
+  });
+  const noAno = (d: string) => d >= min && d <= max;
+  /** Fim mais distante que o calendário oferece para o início escolhido (limitado ao ano). */
+  const limite = (inicio: string) => (fimMaximo(inicio) < max ? fimMaximo(inicio) : max);
+
+  /** Ao escolher o início, preenche o fim se ele estiver vazio ou fora do permitido. */
+  function mudarInicio(n: "1" | "2", inicio: string) {
+    setDatas((a) => {
+      let { fim } = a[n];
+      if (noAno(inicio) && (!fim || fim < inicio || fim > fimMaximo(inicio))) fim = limite(inicio);
+      return { ...a, [n]: { inicio, fim } };
+    });
+  }
 
   return (
     <form action={acao} className="form-credenciamento">
@@ -75,7 +92,7 @@ export default function FormCredenciamento({
           <input id="instituicao" name="instituicao" type="text" maxLength={150} required placeholder="Ex.: Prefeitura Municipal ou associação" defaultValue={v?.instituicao} onBlur={ajustar} autoCapitalize="words" />
         </div>
         <div>
-          <label htmlFor="responsavel">Nome do responsável</label>
+          <label htmlFor="responsavel">Nome Completo do Responsável</label>
           <input id="responsavel" name="responsavel" type="text" maxLength={150} autoComplete="name" required defaultValue={v?.responsavel} onBlur={ajustar} autoCapitalize="words" />
         </div>
         <div>
@@ -95,24 +112,35 @@ export default function FormCredenciamento({
           <input id="email" name="email" type="email" maxLength={150} autoComplete="email" required placeholder="nome@exemplo.com" defaultValue={v?.email} />
         </div>
 
-        {(["1", "2"] as const).map((n) => (
+        {(["1", "2"] as const).map((n) => {
+          const { inicio, fim } = datas[n];
+          const inicioOk = noAno(inicio);
+          const longo = inicioOk && noAno(fim) && fim > fimMaximo(inicio);
+          return (
           <fieldset key={n} className="periodo">
             <legend>
               Período 0{n} para realização do evento
-              <small style={{ display: "block", fontSize: "0.75rem", fontWeight: 500, opacity: 0.85 }}>(O período será acordado com a organização do circuito)</small>
             </legend>
+            <p className="periodo-nota">Máximo de {MAX_DIAS_PERIODO} dias corridos. A data será combinada com a organização.</p>
             <div className="periodo-datas">
               <div>
                 <label htmlFor={`periodo${n}_inicio`}>Início</label>
-                <input id={`periodo${n}_inicio`} name={`periodo${n}_inicio`} type="date" min={min} max={max} required defaultValue={v?.[`periodo${n}_inicio`]} />
+                <input id={`periodo${n}_inicio`} name={`periodo${n}_inicio`} type="date" min={min} max={max} required value={inicio} onChange={(e) => mudarInicio(n, e.target.value)} />
               </div>
               <div>
                 <label htmlFor={`periodo${n}_fim`}>Fim</label>
-                <input id={`periodo${n}_fim`} name={`periodo${n}_fim`} type="date" min={min} max={max} required defaultValue={v?.[`periodo${n}_fim`]} />
+                <input id={`periodo${n}_fim`} name={`periodo${n}_fim`} type="date" min={inicioOk ? inicio : min} max={!id && inicioOk ? limite(inicio) : max} required value={fim} onChange={(e) => { const valor = e.target.value; setDatas((a) => ({ ...a, [n]: { ...a[n], fim: valor } })); }} />
               </div>
             </div>
+            {longo && (
+              <div className="erro" role="alert">
+                O período pode ter no máximo {MAX_DIAS_PERIODO} dias corridos. Para o início em {dataBr(inicio)}, o fim deve ser até {dataBr(fimMaximo(inicio))}.
+                {id ? " Como organizador, você pode salvar mesmo assim." : ""}
+              </div>
+            )}
           </fieldset>
-        ))}
+          );
+        })}
       </div>
       <p className="dica">Na lista só aparecem municípios que ainda não estão no Circuito nem se credenciaram.</p>
 
