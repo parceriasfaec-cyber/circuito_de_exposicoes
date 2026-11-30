@@ -23,6 +23,7 @@ export default async function Inicio() {
   // O que ainda falta para este produtor: só mostra o que ele ainda pode fazer.
   let faltaAvaliar = false;
   let faltaVotar = false;
+  let semVoto: string | null = null; // por que este produtor não pode votar
   if (s) {
     const db = sql();
     if (votacao.exposicoes_aberta) {
@@ -36,7 +37,8 @@ export default async function Inicio() {
     }
     if (votacao.cidades_aberta) {
       const [{ n }] = await db<{ n: number }[]>`select count(*)::int n from votos_cidades where produtor_id = ${s.produtorId} and ano = ${ano}`;
-      faltaVotar = n === 0 && !(await motivoSemVotoCidades(s.produtorId, votacao));
+      semVoto = n === 0 ? await motivoSemVotoCidades(s.produtorId, votacao) : null;
+      faltaVotar = n === 0 && !semVoto;
     }
     if (faltaAvaliar && !faltaVotar) redirect("/avaliar");
     if (faltaVotar && !faltaAvaliar) redirect("/votar");
@@ -51,12 +53,16 @@ export default async function Inicio() {
         </Aviso>
       ) : s && !faltaAvaliar && !faltaVotar ? (
         <>
-          {votacao.cidades_aberta ? (
+          {semVoto ? (
+            <Aviso titulo="Você ainda não pode votar.">
+              <p>{semVoto}</p>
+            </Aviso>
+          ) : votacao.cidades_aberta ? (
             <Aviso titulo="Está tudo feito. Obrigado!" sucesso>
               <p>
                 {votacao.exposicoes_aberta
                   ? "Você já avaliou as exposições e já votou nas exposições de " + ano + "."
-                  : "Você já votou nas exposições (ou essa votação não é para você)."}
+                  : "Você já votou nas exposições de " + ano + "."}
               </p>
               <p>Pode fechar esta página.</p>
             </Aviso>

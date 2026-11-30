@@ -139,21 +139,30 @@ export async function podeAvaliarPorPresenca(produtorId: string, votacao: Votaca
   return !votacao.exposicoes_so_presentes || (await estaPresente(produtorId));
 }
 
+export const AVISO_AVALIACAO_FECHADA =
+  "A avaliação está fechada. Só é possível avaliar quando a organização liberar e para quem está com a presença marcada no evento.";
+
 /**
  * Regras da votação das cidades (podem valer juntas): só quem avaliou e/ou só quem está presente.
  * Devolve o motivo de não poder votar, ou null se pode.
  */
 export async function motivoSemVotoCidades(produtorId: string, votacao: Votacao): Promise<string | null> {
   if (votacao.cidades_quem === "avaliaram" && !(await avaliouAlgumaExposicao(produtorId))) {
-    return "A votação das exposições é só para quem fez a avaliação de alguma exposição deste ano.";
+    if (!votacao.exposicoes_aberta) {
+      return AVISO_AVALIACAO_FECHADA;
+    }
+    if (!(await podeAvaliarPorPresenca(produtorId, votacao))) {
+      return "Para votar, é preciso avaliar uma exposição deste ano, e só avalia quem está com a presença marcada no evento. Procure a organização.";
+    }
+    return "Para votar, avalie primeiro as exposições deste ano. Depois volte para votar.";
   }
   if (votacao.cidades_so_presentes && !(await estaPresente(produtorId))) {
-    return "A votação das exposições é só para quem teve a presença marcada no evento. Procure a organização.";
+    return "Para votar, a sua presença precisa estar marcada no evento. Procure a organização.";
   }
   return null;
 }
 
-export const AVISO_SO_PRESENTES = "A avaliação das exposições é só para quem teve a presença marcada no evento. Procure a organização.";
+export const AVISO_SO_PRESENTES = "Para avaliar, a sua presença precisa estar marcada no evento. Procure a organização.";
 
 /** O produtor fez a avaliação de pelo menos uma exposição do ciclo ativo? */
 export async function avaliouAlgumaExposicao(produtorId: string): Promise<boolean> {

@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AVISO_SO_PRESENTES, lerVotacao, motivoSemVotoCidades, podeAvaliarPorPresenca, sql, type Votacao } from "@/lib/db";
+import { AVISO_AVALIACAO_FECHADA, AVISO_SO_PRESENTES, lerVotacao, motivoSemVotoCidades, podeAvaliarPorPresenca, sql, type Votacao } from "@/lib/db";
 import { encerrarSessaoProdutor, iniciarSessaoProdutor, produtorDaSessao, segredoConfigurado } from "@/lib/sessao";
 import { soDigitos } from "@/lib/texto";
 import { QTD_PERGUNTAS } from "@/lib/escala";
@@ -27,8 +27,8 @@ const lerDestino = (form: FormData): Destino => {
 /** Confere se a votação do destino está liberada e o limite de IDs errados por IP (evita ficar chutando números). */
 async function conferirLiberada(destino: Destino): Promise<{ erro: string } | { votacao: Votacao & { codigo_do_dia: string }; ip: string }> {
   const votacao = await lerVotacao();
-  if (destino === "avaliar" && !votacao.exposicoes_aberta) return { erro: "A avaliação das exposições não está liberada agora." };
-  if (destino === "votar" && !votacao.cidades_aberta) return { erro: "A votação das cidades não está liberada agora." };
+  if (destino === "avaliar" && !votacao.exposicoes_aberta) return { erro: AVISO_AVALIACAO_FECHADA };
+  if (destino === "votar" && !votacao.cidades_aberta) return { erro: "A votação está fechada. Aguarde a organização liberar." };
   if (!votacao.aberta || !votacao.codigo_do_dia) return { erro: "A votação não está liberada agora." };
   if (!segredoConfigurado()) return { erro: "O sistema ainda está sendo configurado. Procure a organização." };
 

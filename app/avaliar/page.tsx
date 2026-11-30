@@ -18,8 +18,8 @@ export default async function Avaliar({ searchParams }: { searchParams: Promise<
   return (
     <MolduraVoto tipo="avaliacao">
       {!votacao.exposicoes_aberta ? (
-        <Aviso titulo="A avaliação ainda não está liberada.">
-          <p>Ela é aberta pela organização no encerramento do evento.</p>
+        <Aviso titulo="A avaliação está fechada.">
+          <p>Só é possível avaliar quando a organização liberar e para quem está com a presença marcada no evento.</p>
           <p>Quando for liberada, leia de novo o QR Code ou atualize esta página.</p>
         </Aviso>
       ) : s ? (
