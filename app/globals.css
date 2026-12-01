@@ -3330,3 +3330,71 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 @media (min-width: 1200px) and (min-height: 561px) and (min-aspect-ratio: 17/10) {
   .tx .tx-geral { position: relative; z-index: 2; margin-top: -7.6vh; }
 }
+
+/* ---------- Ranking dos Municípios: responsivo e com pódio maior ---------- */
+.tp .tx-nota { max-width: 100%; }
+.tp .tp-podio { grid-template-rows: minmax(0, 1fr); }
+.tp .tp-card .tp-podio { min-height: 0; }
+.tp .tp-card .tp-podio .tp-degrau { min-height: 0; }
+.tp .tp-card .tp-podio .tp-degrau > :not(.tp-bloco) { flex: none; }
+.tp .tp-card .tp-podio .tp-degrau .tp-bloco { flex: 0 1 auto; min-height: 26px; }
+.tp .tp-card .tp-podio .tp-degrau.lugar-1 .tp-bloco { height: calc(100% - 21vh); }
+.tp .tp-card .tp-podio .tp-degrau.lugar-2 .tp-bloco { height: calc((100% - 21vh) * 0.74); }
+.tp .tp-card .tp-podio .tp-degrau.lugar-3 .tp-bloco { height: calc((100% - 21vh) * 0.54); }
+.tp .tp-lado { overflow-y: auto; }
+
+/* Computador e telão: tudo numa tela só */
+@media (min-width: 981px) and (min-height: 561px) {
+  .tp { max-width: 1800px; max-height: 1100px; gap: 1.4vh 1.4vw; }
+  .pagina:has(.tp) .conteudo { padding-top: 0.6vh; padding-bottom: 1.2vh; }
+  .tp .tp-card { padding: 1.6vh 1.4vw; }
+}
+/* Computador com tela larga: o título fica na mesma linha das logos */
+@media (min-width: 1360px) and (min-height: 561px) and (min-aspect-ratio: 17/10) {
+  .tp .tx-geral { position: relative; z-index: 2; margin-top: -7.6vh; }
+}
+
+/* Tablet, celular ou janela muito baixa: um quadro abaixo do outro, com rolagem */
+@media (max-width: 980px), (max-height: 560px) {
+  html:has(.tp), body:has(.tp) { overflow: auto !important; height: auto; scrollbar-width: auto; }
+  .pagina:has(.tp) { height: auto; min-height: 100vh; overflow: visible; }
+  .pagina:has(.tp) .topo-claro { justify-content: center; padding: 10px 12px 0; }
+  .pagina:has(.tp) .topo-claro-marcas .sistema, .pagina:has(.tp) .topo-claro-marcas .circuito { height: 44px; min-height: 0; }
+  .pagina:has(.tp) .topo-claro-sep { height: 40px; }
+  .pagina:has(.tp) .conteudo { display: block; padding: 10px 12px 24px; }
+  .tp { height: auto; max-height: none; margin: 0 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }
+  .tp .tx-geral { grid-column: 1 / -1; font-size: 1.05rem; padding: 8px 18px; }
+  .tp .tp-card { overflow: visible; padding: 16px 14px; }
+  .tp .tp-titulo { font-size: 1.05rem; margin-bottom: 12px; }
+  .tp .tp-card .tp-podio { flex: none; height: 400px; gap: 8px; margin-bottom: 8px; }
+  .tp .tp-card .tp-podio .tp-degrau { flex: 1 1 0; min-width: 0; }
+  .tp .tp-card .tp-podio .tp-degrau .tp-podio-nome { font-size: clamp(0.85rem, 3.8vw, 1.8rem); overflow-wrap: anywhere; }
+  .tp .tp-card .tp-podio .tp-degrau .tp-podio-votos { font-size: clamp(1rem, 4.5vw, 1.8rem); }
+  .tp .tp-card .tp-podio .tp-podio-pts { font-size: 0.8rem; margin-bottom: 24px; }
+  .tp .tp-selo, .tp .tp-empate { font-size: 0.66rem; margin-bottom: 4px; }
+  .tp .tp-card .tp-podio .tp-degrau.lugar-1 .tp-bloco { height: 190px; }
+  .tp .tp-card .tp-podio .tp-degrau.lugar-2 .tp-bloco { height: 140px; }
+  .tp .tp-card .tp-podio .tp-degrau.lugar-3 .tp-bloco { height: 100px; }
+  .tp .tp-card .tp-medalha { width: 40px; height: 40px; top: -20px; font-size: 1rem; }
+  .tp .tp-corte { font-size: 0.75rem; margin: 10px 0 8px; }
+  .tp .tp-card .tx-mais { margin: 0; padding: 10px; }
+  .tp .tp-card .tp-lista { flex: none; overflow: visible; }
+  .tp .tp-lista li button { grid-template-columns: 36px minmax(0, 1fr); padding: 12px 0; }
+  .tp .tp-linha1 { font-size: 0.95rem; flex-wrap: wrap; }
+  .tp .tp-kpis { gap: 8px; }
+  .tp .tp-kpis div { padding: 12px 14px; }
+  .tp .tp-kpis strong { font-size: 1.6rem; }
+  .tp .tp-kpis small { font-size: 0.8rem; }
+  .tp .tp-quorum { flex: none; margin-top: 14px; }
+  .tp .tp-medidor { max-height: 170px; }
+  .tp .tp-quorum > span { font-size: 0.9rem; }
+  .tp .tx-nota { font-size: 0.82rem; padding: 12px; }
+}
+/* nomes dos municípios: cabem em até duas linhas e deixam as barras na altura certa */
+@media (min-width: 981px) and (min-height: 561px) {
+  .tp .tp-card .tp-podio .tp-degrau { flex: 0 1 32%; }
+  .tp .tp-card .tp-podio .tp-degrau .tp-podio-nome { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; column-gap: 0.25em; font-size: clamp(1.1rem, 3.5vh, 2.4rem); line-height: 1.06; }
+}
+@media (min-width: 1360px) and (min-height: 561px) and (min-aspect-ratio: 17/10) {
+  .tp .tx-geral { font-size: clamp(1rem, 2.4vh, 1.6rem); }
+}
