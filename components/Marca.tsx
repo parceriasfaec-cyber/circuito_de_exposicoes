@@ -53,7 +53,7 @@ export function Topo() {
         <img className="sistema" src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" width={900} height={331} />
         <span className="topo-claro-sep" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="circuito" src="/marcas/logo-circuito-largo.png" alt="Circuito Cearense de Exposição" width={953} height={394} />
+        <img className="circuito" src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
       </div>
       <svg className="topo-claro-onda" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 150 C 260 140, 560 70, 900 0 L900 34 C 600 92, 300 148, 0 156 Z" fill="#7cc242" />
@@ -68,7 +68,7 @@ export function LogoCircuito({ compacto = false }: { compacto?: boolean }) {
     <div className={`logo-faixa${compacto ? " compacto" : ""}`}>
       <span className="logo-linha" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="logo-img" src="/marcas/logo-circuito-largo.png" alt="Circuito Cearense de Exposição" width={953} height={394} />
+      <img className="logo-img" src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
       <span className="logo-linha" />
     </div>
   );

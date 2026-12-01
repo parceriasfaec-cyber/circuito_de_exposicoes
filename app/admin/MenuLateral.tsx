@@ -78,7 +78,7 @@ export default function MenuLateral({ anoProximo }: { anoProximo: number }) {
       <div className="lateral-topo">
         <Link href="/admin" className="lateral-marca" aria-label="Circuito Cearense de Exposição">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marcas/logo-circuito-largo.png" alt="Circuito Cearense de Exposição" width={953} height={394} />
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </Link>
         <button type="button" className="lateral-botao" onClick={() => setAberto((a) => !a)} aria-label="Abrir menu" aria-expanded={aberto}>
           <span /><span /><span />

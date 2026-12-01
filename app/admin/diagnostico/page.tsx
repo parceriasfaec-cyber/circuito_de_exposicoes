@@ -146,7 +146,7 @@ async function Relatorio({ alvo, avaliadas, ranking, cid, cicloNome, todas = fal
           <img src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" width={900} height={331} />
           <span className="diag-impresso-sep" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marcas/logo-circuito-largo.png" alt="Circuito Cearense de Exposição" width={953} height={394} />
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </div>
         <div className="diag-impresso-texto">
           <strong>Avaliação por Circuito</strong>

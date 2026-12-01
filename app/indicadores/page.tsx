@@ -113,7 +113,10 @@ export default async function Indicadores() {
         <div className="ind-capa-sombra" />
         <div className="ind-capa-texto">
           <span className="ind-selo">Painel ao vivo</span>
-          <h1>Circuito Cearense<br />de Exposição {anoCircuito}</h1>
+          <h1 className="ind-capa-logo">
+            <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+            <span>{anoCircuito}</span>
+          </h1>
         </div>
       </header>
 

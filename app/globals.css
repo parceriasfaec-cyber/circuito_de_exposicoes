@@ -3211,3 +3211,14 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .admin .painel-grade .ranking-exposicoes th:nth-child(3) { width: 16%; }
 .admin .painel-grade .ranking-exposicoes th:nth-child(4) { width: 14%; }
 .admin .painel-grade .ranking-exposicoes th:nth-child(5) { width: 28%; }
+
+
+/* ---------- Logo oficial do Circuito (951 x 578) ---------- */
+.topo-claro-marcas .circuito,
+.logo-img,
+.lateral-marca img { aspect-ratio: 951 / 578; }
+.topo-claro-marcas .circuito { height: 5.2rem; }
+@media (max-width: 560px) { .topo-claro-marcas .circuito { height: 3.2rem; } }
+.admin .lateral-marca img, .lateral-marca img { width: auto; height: 5.6rem; }
+@media (min-width: 861px) and (max-height: 820px) { .admin .lateral-marca img { height: 4.6rem; } }
+@media (max-width: 860px) { .admin .lateral-marca img, .lateral-marca img { height: 3rem; } }

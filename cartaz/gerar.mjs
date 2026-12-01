@@ -19,7 +19,7 @@ const img = (p) => {
 };
 const fundo = img(join(raiz, "public/marcas/fundo-foto.jpg"));
 const sistema = img(join(raiz, "public/marcas/sistema-cor.png"));
-const circuito = img(join(raiz, "public/marcas/logo-circuito-largo.png"));
+const circuito = img(join(raiz, "public/marcas/logo-circuito-oficial.png"));
 // Mude para true para voltar a mostrar as ovelhas (cartaz/animal.jpg e cartaz/animal2.jpg).
 const MOSTRAR_ANIMAIS = false;
 const animalArq = !MOSTRAR_ANIMAIS ? undefined : ["animal.png", "animal.jpg", "animal.jpeg"].map((n) => join(aqui, n)).find(existsSync);
