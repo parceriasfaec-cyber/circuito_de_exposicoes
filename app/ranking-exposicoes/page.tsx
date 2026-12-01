@@ -189,8 +189,7 @@ export default async function RankingExposicoes() {
             <li><b>3</b> Atendimento</li>
             <li><b>4</b> Bem-estar dos animais</li>
             <li><b>5</b> Alimentação e água</li>
-            <li><b>6</b> Maior peso das avaliações (quem participou de mais exposições pesa mais)</li>
-            <li><b>7</b> Maior número de avaliações</li>
+            <li><b>6</b> Quem participou de mais etapas pesa mais</li>
           </ol>
           <p className="tx-desempate-fim">Cada critério só vale se o anterior também empatar. Se ainda assim empatar, a organização decide.</p>
         </div>
