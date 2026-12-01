@@ -101,7 +101,7 @@ export default async function Inicio() {
             <Link href="/votar" className="escolha-voto-opcao">
               <Icone nome="trofeu" tamanho={36} />
               <strong>Votar nas exposições</strong>
-              <small>Escolha os 2 municípios para o Circuito {ano}.</small>
+              <small>Escolha de 1 a 2 municípios para o Circuito {ano}.</small>
             </Link>
           </div>
           <form action={sair} style={{ marginTop: 20 }}>

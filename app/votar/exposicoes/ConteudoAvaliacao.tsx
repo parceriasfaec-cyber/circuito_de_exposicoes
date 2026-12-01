@@ -86,7 +86,7 @@ export default async function ConteudoAvaliacao({ s, ok, cidadesAberta }: { s: {
                   <span>{jaVotou.n > 0 ? "Você já votou nos municípios. Obrigado!" : "Está liberada! Selecione as 02 exposições para fazerem parte do Circuito."}</span>
                 </div>
                 {jaVotou.n === 0 && (
-                  <Link href="/votar" className="botao">Escolher os 2 municípios →</Link>
+                  <Link href="/votar" className="botao">Escolher os municípios →</Link>
                 )}
               </div>
             )}

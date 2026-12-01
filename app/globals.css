@@ -3551,3 +3551,36 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill.prata { background: #c3c9cf; }
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill.bronze { background: #eca661; }
 .rk-completo .ranking-exposicoes td.num, .rk-completo .ranking-exposicoes td:nth-child(3) { color: #1f2a1c; }
+
+/* Representante na presença */
+.pres-repr { margin-top: 4px; font-size: 0.78rem; line-height: 1.25; color: #3d4a41; }
+.pres-repr a, .pres-repr-link { color: var(--verde-escuro); font-weight: 800; background: none; border: 0; padding: 0; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.pres-acao.editar.ativo { background: var(--verde-claro); border-color: var(--verde); }
+.pres-acao.editar { width: auto; min-width: 34px; padding: 0 6px; gap: 2px; font-weight: 900; font-size: 0.7rem; }
+.repr-caixa { width: min(520px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); display: grid; gap: 12px; }
+.repr-caixa h2 { margin: 0; font-size: 1.15rem; color: var(--verde-escuro); }
+.repr-caixa label { display: grid; gap: 4px; font-weight: 700; font-size: 0.9rem; }
+.repr-caixa input:not([type="file"]) { font: inherit; padding: 9px 11px; border: 1.5px solid var(--borda); border-radius: 10px; }
+.repr-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Número de exposições: verde claro, mais leve que o verde escuro */
+.prod-total { background: #d9edc8; color: #1d5e2c; border: 1px solid #b9dba0; }
+.prod-total.zero { background: #eef1ec; color: var(--suave); border-color: #e0e5de; }
+
+/* resultado dos municipios: uma coluna, por posicao */
+.vc2-resultado .ranking-cidades { display: flex; flex-direction: column; gap: 8px; grid-template-columns: 1fr; }
+.vc2-resultado .ranking-cidade { width: 100%; }
+
+/* resultado dos municipios: linhas no estilo da tabela completa */
+.vc2-resultado .ranking-cidades { gap: 0; border: 1px solid #d6e4cf; border-radius: 12px; overflow: hidden; background: #fff; }
+.vc2-resultado .ranking-cidade { border: 0; border-radius: 0; box-shadow: none; background: #f6faf2; border-bottom: 1px solid #e3eddc; padding: 12px 14px; }
+.vc2-resultado .ranking-cidade:nth-child(even) { background: #eaf3e2; }
+.vc2-resultado .ranking-cidade:last-child { border-bottom: 0; }
+.vc2-resultado .ranking-cidade.classificada { background: #e6f2dc; }
+.vc2-resultado .ranking-cidade .pos { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--verde-escuro); width: auto; min-width: 3.4em; font-weight: 800; }
+.vc2-resultado .ranking-cidade .estrela-pos { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; color: #fff; }
+.vc2-resultado .ranking-cidade .estrela-pos.e1 { background: #f2b705; }
+.vc2-resultado .ranking-cidade .estrela-pos.e2 { background: #b3bbc3; }
+.vc2-resultado .ranking-cidade .estrela-pos.e3 { background: #d27a3e; }
+.vc2-resultado .ranking-cidade.lugar-1 { background: #fdeeb8; }
+.vc2-resultado .ranking-cidade.lugar-2 { background: #e4e8ed; }
+.vc2-resultado .ranking-cidade.lugar-3 { background: #f7dcc5; }

@@ -14,7 +14,7 @@ export async function votarCidades(_: EstadoVotoCidades, form: FormData): Promis
   if (!s) redirect("/votar");
 
   const ids = [...new Set(form.getAll("cidade").map(String))].filter((x) => UUID.test(x));
-  if (ids.length !== 2) return { erro: "Escolha exatamente 2 municípios." };
+  if (ids.length < 1 || ids.length > 2) return { erro: "Escolha 1 ou 2 municípios." };
   const votacao = await lerVotacao();
   if (!votacao.cidades_aberta) return { erro: "A votação dos municípios foi encerrada." };
   const motivo = await motivoSemVotoCidades(s.produtorId, votacao);
@@ -27,6 +27,7 @@ export async function votarCidades(_: EstadoVotoCidades, form: FormData): Promis
     const err = e as { code?: string; message?: string };
     if (err.code === "23505") redirect("/votar?ja=1");
     if (err.message?.includes("fechada")) return { erro: "A votação dos municípios foi encerrada." };
+    if (err.message?.includes("exatamente 2")) return { erro: "O banco ainda exige 2 municípios. A organização precisa rodar o SQL 2026-12-01_votar_cidades_1_ou_2.sql no Supabase." };
     console.error(e);
     return { erro: "Não foi possível salvar o voto. Nada foi gravado. Tente de novo." };
   }

@@ -47,7 +47,7 @@ export default function RankingCidades({
         const classificada = vagas !== null && r.votos > 0 && r.posicao <= vagas;
         const conteudo = (
           <>
-            <span className="pos">{r.posicao}º</span>
+            <span className="pos">{r.votos > 0 && r.posicao <= 3 && <span className={`estrela-pos e${r.posicao}`}>★</span>}{r.posicao}º</span>
             <span className="nome-linha">
               <span className="nome">{r.municipio}</span>
               {classificada && <span className="selo-classificada">Classificada</span>}
@@ -61,12 +61,12 @@ export default function RankingCidades({
           </>
         );
         return votantes ? (
-          <button key={r.credenciamento_id} type="button" className={`ranking-cidade${classificada ? " classificada" : ""}`}
+          <button key={r.credenciamento_id} type="button" className={`ranking-cidade${classificada ? " classificada" : ""}${r.votos > 0 && r.posicao <= 3 ? ` lugar-${r.posicao}` : ""}`}
             onClick={() => setAberta(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
             {conteudo}
           </button>
         ) : (
-          <div key={r.credenciamento_id} className={`ranking-cidade${classificada ? " classificada" : ""}`}>{conteudo}</div>
+          <div key={r.credenciamento_id} className={`ranking-cidade${classificada ? " classificada" : ""}${r.votos > 0 && r.posicao <= 3 ? ` lugar-${r.posicao}` : ""}`}>{conteudo}</div>
         );
       })}
     </div>

@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icone from "@/components/Icone";
 import Paginacao, { paginar } from "@/components/Paginacao";
-import { CAMPOS_BUSCA, casaBusca, documentoCompleto, type CampoBusca } from "@/lib/texto";
-import { desmarcarPresenca, desmarcarTodasPresencas, marcarPresenca } from "./actions";
+import { CAMPOS_BUSCA, casaBusca, documentoCompleto, maiusculaInicial, nomeProprio, type CampoBusca } from "@/lib/texto";
+import { desmarcarPresenca, desmarcarTodasPresencas, marcarPresenca, marcarPresencaRepresentante, tirarRepresentante } from "./actions";
 
 export type Expositor = {
   id: string;
@@ -18,11 +18,19 @@ export type Expositor = {
   presente: boolean;
   hora: string | null;
   marcado_em: Date | null;
+  representante_nome: string | null;
+  representante_empresa: string | null;
+  representante_cpf: string | null;
+  tem_procuracao: boolean;
   total_exposicoes: number;
   avaliadas: number;
   votou_cidades: boolean;
   exposicoes: string | null;
 };
+
+/** 10192333380 -> 101.923.333-80 (vai formatando enquanto digita). */
+const mascaraCpf = (v: string) =>
+  v.replace(/\D/g, "").slice(0, 11).replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
 
 type Filtro = "todos" | "presentes" | "faltam";
 export type FiltroAval = "todos" | "avaliou" | "nao";
@@ -76,6 +84,38 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
   // Quem acabou de ser marcado (ou desmarcado) continua na lista do filtro atual, para você ver a linha mudar em vez de sumir.
   const [mantidos, setMantidos] = useState<Set<string>>(new Set());
   const [erro, setErro] = useState<string | null>(null);
+  // Janela do representante: quem está sendo cadastrado e o estado do envio.
+  const [reprId, setReprId] = useState<string | null>(null);
+  const [reprErro, setReprErro] = useState<string | null>(null);
+  const [reprEnviando, setReprEnviando] = useState(false);
+  const reprExp = expositores.find((x) => x.id === reprId) ?? null;
+
+  async function salvarRepresentante(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (!reprExp || reprEnviando) return;
+    setReprErro(null);
+    setReprEnviando(true);
+    try {
+      const r = await Promise.race([
+        marcarPresencaRepresentante(cicloId, reprExp.id, new FormData(ev.currentTarget)),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("tempo")), 30000)),
+      ]);
+      if (!r.ok) { setReprErro(r.erro); return; }
+      setReprId(null);
+      router.refresh();
+    } catch {
+      setReprErro("O salvamento demorou demais e foi cancelado. Confira a internet, o tamanho do arquivo (até 4 MB) e se o SQL do representante foi rodado no Supabase.");
+    } finally {
+      setReprEnviando(false);
+    }
+  }
+  async function removerRepresentante() {
+    if (!reprExp || !confirm("Tirar o representante e a procuração? A presença do expositor continua marcada.")) return;
+    const r = await tirarRepresentante(cicloId, reprExp.id);
+    if (!r.ok) { setReprErro(r.erro ?? "Não foi possível tirar."); return; }
+    setReprId(null);
+    router.refresh();
+  }
 
   const presentes = expositores.filter((e) => e.presente).length;
   const total = expositores.length;
@@ -86,7 +126,8 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
       (e) =>
         (filtro === "todos" || (filtro === "presentes") === e.presente || mantidos.has(e.id)) &&
         (filtroAval === "todos" || (filtroAval === "avaliou") === avaliou(e)) &&
-        casaBusca(campoBusca, busca, e),
+        // Em "Tudo", a palavra "representante" mostra só quem veio por representante (e acha também pelo nome, empresa ou CPF dele).
+        casaBusca(campoBusca, busca, e, e.representante_nome ? `representante ${e.representante_nome} ${e.representante_empresa ?? ""} ${e.representante_cpf ?? ""}` : ""),
     );
   }, [expositores, busca, campoBusca, filtro, filtroAval, mantidos]);
   useEffect(() => { setMantidos(new Set()); }, [filtro]);
@@ -194,7 +235,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
         <input
           className="pres-busca"
           type="search"
-          placeholder="Buscar por ID, nome, CPF, empresa ou município..."
+          placeholder="Buscar por ID, nome, CPF, empresa, município ou “representante”..."
           value={busca}
           onChange={(ev) => { setBusca(ev.target.value); setPagina(0); }}
           autoFocus
@@ -259,7 +300,19 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                 </td>
                 <td className="centro">
                   {e.presente ? (
-                    <span className="pres-txt sim" title={e.hora ? `Presente · marcado às ${e.hora}` : "Presente"}><Icone nome="checkCirculo" tamanho={20} /> Presente</span>
+                    <>
+                      <span className="pres-txt sim" title={e.hora ? `Presente · marcado às ${e.hora}` : "Presente"}><Icone nome="checkCirculo" tamanho={20} /> Presente</span>
+                      {e.representante_nome && (
+                        <div className="pres-repr" title={`CPF ${mascaraCpf(e.representante_cpf ?? "")}`}>
+                          <b>Representante:</b> {e.representante_nome}
+                          {e.tem_procuracao ? (
+                            <> · <a href={`/admin/presenca/procuracao/${e.id}?ciclo=${cicloId}`} target="_blank" rel="noreferrer">ver procuração</a></>
+                          ) : (
+                            <> · <button type="button" className="pres-repr-link" onClick={() => { setReprErro(null); setReprId(e.id); }}>anexar procuração</button></>
+                          )}
+                        </div>
+                      )}
+                    </>
                   ) : (
                     <span className="pres-txt ausente" title="Ausente"><Icone nome="relogio" tamanho={20} /> Ausente</span>
                   )}
@@ -274,6 +327,15 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                     aria-label={`${e.presente ? "Desfazer presença de" : "Marcar presença de"} ${e.nome}`}
                   >
                     <Icone nome={e.presente ? "atualizar" : "usuarioMais"} tamanho={22} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`pres-acao editar${e.representante_nome ? " ativo" : ""}`}
+                    onClick={() => { setReprErro(null); setReprId(e.id); }}
+                    title={e.representante_nome ? "Ver ou alterar o representante e a procuração" : "Expositor não veio: registrar representante"}
+                    aria-label={`Representante de ${e.nome}`}
+                  >
+                    <Icone nome="usuarios" tamanho={20} />
                   </button>
                   <a
                     className="pres-acao editar"
@@ -300,6 +362,34 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
       </div>
 
       <Paginacao pagina={atual} porPagina={POR_PAGINA} total={visiveis.length} aoMudar={setPagina} rotulo="Páginas da presença" />
+
+      {reprExp && (
+        <div className="modal-edicao" role="dialog" aria-modal="true" aria-label="Representante do expositor" onClick={() => setReprId(null)}>
+          <form className="repr-caixa" key={reprExp.id} onSubmit={salvarRepresentante} onClick={(ev) => ev.stopPropagation()}>
+            <h2>Representante de {reprExp.nome}</h2>
+            <p className="suave">O expositor não veio e mandou alguém com procuração. Isto registra a presença e guarda os dados de quem veio.</p>
+            <label>Nome completo do representante
+              <input name="nome" required defaultValue={reprExp.representante_nome ?? ""} autoComplete="off" autoFocus onBlur={(ev) => { ev.currentTarget.value = nomeProprio(ev.currentTarget.value); }} />
+            </label>
+            <label>Empresa
+              <input name="empresa" defaultValue={reprExp.representante_empresa ?? reprExp.empresa ?? ""} autoComplete="off" onBlur={(ev) => { ev.currentTarget.value = maiusculaInicial(ev.currentTarget.value); }} />
+            </label>
+            <label>CPF do representante
+              <input name="cpf" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} defaultValue={mascaraCpf(reprExp.representante_cpf ?? "")} autoComplete="off" onChange={(ev) => { ev.currentTarget.value = mascaraCpf(ev.currentTarget.value); }} />
+            </label>
+            <label>Procuração (PDF ou foto, até 4 MB){reprExp.tem_procuracao && <> — já anexada; escolha outra para trocar</>}
+              <input name="procuracao" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+            </label>
+            <p className="suave" style={{ fontSize: "0.85rem" }}>Pode salvar sem a procuração agora e anexar depois.</p>
+            {reprErro && <div className="erro" role="alert">{reprErro}</div>}
+            <div className="repr-botoes">
+              <button type="submit" className="botao" disabled={reprEnviando}>{reprEnviando ? "Salvando…" : "Salvar representante"}</button>
+              <button type="button" className="filtro" onClick={() => setReprId(null)}>Cancelar</button>
+              {reprExp.representante_nome && <button type="button" className="filtro" onClick={removerRepresentante}>Tirar representante</button>}
+            </div>
+          </form>
+        </div>
+      )}
 
       {editandoId && (
         <div className="modal-edicao" role="dialog" aria-modal="true" aria-label="Editar expositor" onClick={() => setEditandoId(null)}>

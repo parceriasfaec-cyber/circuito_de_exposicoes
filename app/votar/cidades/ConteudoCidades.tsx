@@ -51,14 +51,14 @@ export default async function ConteudoCidades({ s, ok }: { s: { produtorId: stri
         <Aviso titulo="Você não pode votar nos municípios.">
           <p>{motivo}</p>
         </Aviso>
-      ) : cidades.length < 2 ? (
+      ) : cidades.length < 1 ? (
         <Aviso titulo="Ainda não há municípios para votar.">
           <p>A organização vai liberar os municípios em breve.</p>
         </Aviso>
       ) : (
         <>
           <p className="intro-mini">
-            Selecione <strong>2 municípios</strong>. O voto só pode ser feito uma vez.
+            Selecione <strong>no mínimo 1 e no máximo 2 municípios</strong>. O voto só pode ser feito uma vez.
           </p>
           <EscolherCidades cidades={cidades} />
         </>

@@ -5,10 +5,11 @@ import { normalizar } from "@/lib/texto";
 import { votarCidades, type EstadoVotoCidades } from "./actions";
 
 type Cidade = { id: string; municipio: string; instituicao: string };
-const ESCOLHAS = 2;
+const ESCOLHAS = 2; // máximo
+const MINIMO = 1;
 
 /**
- * Escolha dos 2 municípios: contador no topo, busca por nome e a lista com todos os municípios,
+ * Escolha de 1 a 2 municípios: contador no topo, busca por nome e a lista com todos os municípios,
  * compacta, que rola dentro do quadro; o botão de enviar fica sempre à vista.
  */
 export default function EscolherCidades({ cidades }: { cidades: Cidade[] }) {
@@ -19,7 +20,8 @@ export default function EscolherCidades({ cidades }: { cidades: Cidade[] }) {
   function alternar(id: string) {
     setMarcadas((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < ESCOLHAS ? [...m, id] : m));
   }
-  const faltam = ESCOLHAS - marcadas.length;
+  const faltam = Math.max(0, MINIMO - marcadas.length); // quanto falta para poder enviar
+  const podeMais = ESCOLHAS - marcadas.length;
   const porId = useMemo(() => new Map(cidades.map((c) => [c.id, c])), [cidades]);
 
   const visiveis = useMemo(() => {
@@ -42,7 +44,7 @@ export default function EscolherCidades({ cidades }: { cidades: Cidade[] }) {
         </div>
         <div className="cidades-contador-num">
           <strong>{marcadas.length} / {ESCOLHAS}</strong>
-          <small>{faltam === 0 ? "Pronto para enviar" : `Falta${faltam > 1 ? "m" : ""} ${faltam} voto${faltam > 1 ? "s" : ""}`}</small>
+          <small>{faltam > 0 ? "Escolha pelo menos 1" : podeMais > 0 ? "Pode enviar ou escolher mais 1" : "Pronto para enviar"}</small>
         </div>
         <div className="cidades-escolhidas-linha">
           {marcadas.length === 0 ? (
@@ -102,7 +104,7 @@ export default function EscolherCidades({ cidades }: { cidades: Cidade[] }) {
         {estado.erro && <div className="erro" role="alert" style={{ marginTop: 0, marginBottom: 10 }}>{estado.erro}</div>}
         <div className="cidades-envio-linha">
           <span className="cidades-envio-aviso">
-            {faltam === 0 ? "Tudo certo! Toque em Enviar." : `Você ainda pode escolher mais ${faltam} município${faltam > 1 ? "s" : ""}.`}
+            {faltam > 0 ? "Escolha pelo menos 1 município (no máximo 2)." : podeMais > 0 ? "Pode enviar com 1 município ou escolher mais 1." : "Tudo certo! Toque em Enviar."}
           </span>
           <button className="botao" disabled={faltam > 0 || enviando}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" /></svg>
