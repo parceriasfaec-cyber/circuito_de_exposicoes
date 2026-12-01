@@ -96,7 +96,7 @@ export default async function RankingExposicoes() {
       <AvaliadoresProvider etapas={etapas}>
       <AtualizarSozinho segundos={20} />
       <div className="tx">
-        <h1 className="tx-geral">Avaliações do Circuito Cearense de Exposição {ano}</h1>
+        <h1 className="tx-geral"><span className="tx-geral-texto">Avaliações do Circuito Cearense de Exposição</span><span className="tx-geral-ano">{ano}</span></h1>
         {/* ---------- Ranking ---------- */}
         <section className="tx-card">
           <h2 className="tx-titulo pd-cab">

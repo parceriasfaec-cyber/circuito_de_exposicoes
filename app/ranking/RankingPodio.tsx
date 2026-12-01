@@ -64,7 +64,7 @@ export default function RankingPodio({
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
         {hora && <span>{hora}</span>}
       </button>
-      <h1 className="tx-geral">Votação das cidades para o Circuito Cearense de Exposição {ano}</h1>
+      <h1 className="tx-geral"><span className="tx-geral-texto">Votação das cidades para o Circuito Cearense de Exposição</span><span className="tx-geral-ano">{ano}</span></h1>
       <section className="tp-card">
         <h2 className="tp-titulo pd-cab">
           <span className="pd-pill">
