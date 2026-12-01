@@ -3222,3 +3222,22 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .admin .lateral-marca img, .lateral-marca img { width: auto; height: 5.6rem; }
 @media (min-width: 861px) and (max-height: 820px) { .admin .lateral-marca img { height: 4.6rem; } }
 @media (max-width: 860px) { .admin .lateral-marca img, .lateral-marca img { height: 3rem; } }
+
+/* ---------- Pódios: cada barra na cor da colocação (ouro, prata e bronze) ---------- */
+.tx-degrau.lugar-1 .tx-bloco, .tp-degrau.lugar-1 .tp-bloco {
+  background: linear-gradient(160deg, #e9b624 0%, #c99200 55%, #946a00 100%);
+  border-top: 5px solid #f5cc4d;
+  box-shadow: 0 -4px 20px rgba(242, 181, 28, 0.55), 0 10px 24px rgba(18, 61, 34, 0.2);
+}
+.tx-degrau.lugar-2 .tx-bloco, .tp-degrau.lugar-2 .tp-bloco {
+  background: linear-gradient(160deg, #b4bdc3 0%, #8a949b 55%, #5f686f 100%);
+  border-top: 5px solid #cfd6da;
+  box-shadow: 0 -4px 20px rgba(150, 160, 168, 0.35), 0 10px 24px rgba(18, 61, 34, 0.2);
+}
+.tx-degrau.lugar-3 .tx-bloco, .tp-degrau.lugar-3 .tp-bloco {
+  background: linear-gradient(160deg, #cc7a42 0%, #a85a26 55%, #763a12 100%);
+  border-top: 5px solid #e19a68;
+  box-shadow: 0 -4px 20px rgba(217, 119, 63, 0.35), 0 10px 24px rgba(18, 61, 34, 0.2);
+}
+/* a medalha ganha um aro escuro para não sumir na barra da mesma cor */
+.tx-medalha, .tp-medalha { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.25); }

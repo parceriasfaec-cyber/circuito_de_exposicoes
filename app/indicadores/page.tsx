@@ -109,16 +109,15 @@ export default async function Indicadores() {
   return (
     <div className="ind">
       <AtualizarSozinho segundos={20} />
-      <header className="ind-capa">
-        <div className="ind-capa-sombra" />
-        <div className="ind-capa-texto">
-          <span className="ind-selo">Painel ao vivo</span>
-          <h1 className="ind-capa-logo">
-            <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
-            <span>{anoCircuito}</span>
-          </h1>
-        </div>
-      </header>
+      {/* A logo fica numa faixa própria, acima da foto, para não cobrir a imagem. */}
+      <div className="ind-topo">
+        <h1>
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+          <span>{anoCircuito}</span>
+        </h1>
+        <span className="ind-selo">Painel ao vivo</span>
+      </div>
+      <header className="ind-capa" />
 
       <main className="ind-corpo">
         <section className="ind-kpis ind-kpis-2 ind-kpis-m ind-kpis-top" aria-label="Participantes das etapas e municípios credenciados">
@@ -221,7 +220,7 @@ export default async function Indicadores() {
                 <span className={`ind-medalha ${medalha[i]}`}>{r.posicao}º</span>
                 <div className="ind-item">
                   <div className="ind-linha"><strong>{r.municipio}</strong><span>{votosTxt(r.votos)} <small>({pts(r.pontos)} pts)</small></span></div>
-                  <div className="ind-barra"><i style={{ width: `${(r.votos / maxVotos) * 100}%` }} /></div>
+                  <div className={`ind-barra ${medalha[i]}`}><i style={{ width: `${(r.votos / maxVotos) * 100}%` }} /></div>
                 </div>
               </li>
             ))}
