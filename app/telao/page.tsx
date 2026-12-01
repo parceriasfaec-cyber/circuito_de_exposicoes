@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import BotaoPdfTelao from "@/components/BotaoPdfTelao";
@@ -17,11 +16,9 @@ export default async function Telao() {
   const votacao = await lerVotacao();
   const ano = await anoCredenciamento();
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  // Um QR Code só para as duas: o início mostra "Avaliar as exposições" e "Votar nas cidades".
-  const url = `${proto}://${host}/`;
+  // QR Code leva direto para a avaliação, no endereço oficial.
+  // Sempre o endereço publicado (o mesmo do cartaz): o celular não abre "localhost".
+  const url = process.env.SITE_URL || "https://circuitodeexposicaocearense.faec.org.br/avaliar";
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
 
   // Nada aberto: o telão mostra o resultado das cidades, se já houve votos (durante a votação, só o QR Code, para não influenciar).

@@ -9,7 +9,7 @@ import QRCode from "qrcode";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, "..");
-const SITE = "https://circuitodeexposicoes.vercel.app/";
+const SITE = "https://circuitodeexposicaocearense.faec.org.br/avaliar";
 const ANO = 2027;
 const L = 1600, A = 1000;
 
