@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AtualizarSozinho from "@/components/AtualizarSozinho";
@@ -20,7 +21,7 @@ export default async function RankingCompleto() {
     from v_ranking where ciclo_id = ${cid} order by posicao, nome`));
 
   return (
-    <main className="rk-completo">
+    <main className="rk-completo" style={{ "--n": Math.max(ranking?.length ?? 0, 8) } as CSSProperties}>
       <AtualizarSozinho segundos={20} />
       <section className="bloco">
         <h1 className="bloco-titulo">

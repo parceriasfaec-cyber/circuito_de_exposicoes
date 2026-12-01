@@ -3440,3 +3440,35 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .rk-completo .tabela { display: block; overflow-x: auto; }
   .rk-completo .ranking-exposicoes th, .rk-completo .ranking-exposicoes td { font-size: 0.78rem; padding: 8px 4px; }
 }
+
+/* Tabela completa no painel: letra o maior possível, calculada pela altura/largura da tela e pelo nº de linhas */
+@media (min-width: 981px) and (min-height: 561px) {
+  .rk-completo { --f: min(2.5vw, calc(42vh / var(--n, 9))); padding: 0.8vh 0.6vw; }
+  .rk-completo .bloco { padding-bottom: 0.8vh; }
+  .rk-completo .bloco-titulo { margin-bottom: 0.8vh; padding-top: 1.3vh; padding-bottom: 1.3vh; font-size: min(4.2vh, 1.9vw) !important; }
+  .rk-completo .bloco-titulo svg { flex: none; width: 1.2em; height: 1.2em; }
+  .rk-completo .ranking-exposicoes { table-layout: fixed; }
+  .rk-completo .ranking-exposicoes th:nth-child(1) { width: 13%; }
+  .rk-completo .ranking-exposicoes th:nth-child(2) { width: 45%; }
+  .rk-completo .ranking-exposicoes th:nth-child(3) { width: 16%; }
+  .rk-completo .ranking-exposicoes th:nth-child(4) { width: 12%; }
+  .rk-completo .ranking-exposicoes th:nth-child(5) { width: 14%; }
+  .rk-completo .ranking-exposicoes th { font-size: calc(var(--f) * 0.74); padding-top: 0.7vh; padding-bottom: 0.7vh; }
+  .rk-completo .ranking-exposicoes td { font-size: var(--f); line-height: 1.15; padding-top: 0.15vh; padding-bottom: 0.15vh; font-weight: 800; }
+  .rk-completo .ranking-exposicoes td strong, .rk-completo .ranking-exposicoes tr.podio td:nth-child(2) strong { font-size: 1em; font-weight: 900; }
+  .rk-completo .ranking-exposicoes td:nth-child(3) { font-weight: 800; }
+  .rk-completo .ranking-exposicoes .medalha { width: 1em; height: 1em; font-size: 0.7em; margin-right: 0.4em; line-height: 1; }
+  .rk-completo .ranking-exposicoes .medalha.vazia { color: transparent; }
+  .rk-completo .ranking-exposicoes td:last-child strong.media-pill { padding: 0 0.25em; min-width: 3.6em; }
+  .rk-completo .ranking-exposicoes .desempate-linha { font-size: 0.45em; white-space: normal; line-height: 1.1; }
+  .rk-completo .ranking-nota { align-items: center; margin-top: 0.8vh; padding: 0.7vh 14px; font-size: min(2vh, 1.1vw); line-height: 1.3; }
+}
+.rk-completo .ranking-exposicoes td:nth-child(1) { text-align: center; white-space: nowrap; }
+/* Tabela completa: 1º, 2º e 3º em ouro, prata e bronze (tons claros) */
+.rk-completo .ranking-exposicoes tbody tr.podio.ouro td { background: #fdeeb8 !important; }
+.rk-completo .ranking-exposicoes tbody tr.podio.prata td { background: #e4e8ed !important; }
+.rk-completo .ranking-exposicoes tbody tr.podio.bronze td { background: #f7dcc5 !important; }
+.rk-completo .ranking-exposicoes tbody tr.podio td { border-bottom: 2px solid #fff; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.ouro { background: #f2b705; color: #1f2a1c; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.prata { background: #b9c1c9; color: #1f2a1c; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.bronze { background: #dd9560; color: #1f2a1c; }
