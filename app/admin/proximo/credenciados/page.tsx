@@ -58,9 +58,16 @@ export default async function Credenciados({ searchParams }: { searchParams: Pro
         <span className="suave">
           Link do formulário: <Link href="/credenciamento" target="_blank"><strong>/credenciamento</strong></Link>
         </span>
-        <Link className="botao secundario pequeno" href="/credenciamento" target="_blank">
-          <Icone nome="olho" tamanho={16} /> Abrir formulário
-        </Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {linhas.length > 0 && (
+            <a className="botao pequeno com-icone" href="/admin/proximo/credenciados/excel" download title="Baixa todos os municípios credenciados">
+              <Icone nome="documento" tamanho={16} /> Baixar em Excel
+            </a>
+          )}
+          <Link className="botao secundario pequeno" href="/credenciamento" target="_blank">
+            <Icone nome="olho" tamanho={16} /> Abrir formulário
+          </Link>
+        </div>
       </div>
 
       {linhas.length === 0 ? (
