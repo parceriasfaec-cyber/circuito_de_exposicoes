@@ -106,7 +106,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               <div><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></div>
               <div><b>{avaliaram}</b><span>avaliaram as exposições ({pct(avaliaram, lista.length)})</span></div>
               <div><b>{votaram}</b><span>votaram nos municípios ({pct(votaram, lista.length)})</span></div>
-              <div><b>{presentesSem}</b><span>presentes que ainda não avaliaram</span></div>
+              <div><b>{presentesSem}</b><span>presentes que não avaliaram</span></div>
             </div>
 
             {lista.length === 0 ? (

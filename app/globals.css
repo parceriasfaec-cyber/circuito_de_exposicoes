@@ -3636,3 +3636,4 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 @media print {
   .rel-titulo { font-size: 2rem; padding: 10px 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.rel-resumo span::first-letter { text-transform: uppercase; }
