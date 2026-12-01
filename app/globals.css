@@ -3242,3 +3242,15 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 }
 /* a medalha ganha um aro escuro para não sumir na barra da mesma cor */
 .tx-medalha, .tp-medalha { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.25); }
+
+/* ---------- Tela de entrada do expositor: fundo com os animais do Circuito (o mesmo do telão) ---------- */
+@media (min-width: 900px) {
+  .pagina:is(:has(.moldura-voto.tipo-inicio), :has(.form-voto)) { background: url("/marcas/fundo-telao.jpg") center bottom / cover no-repeat, #eef6e6; }
+}
+/* no celular os animais ficam numa faixa embaixo do cartão, sem cortar */
+@media (max-width: 899px) {
+  .pagina:is(:has(.moldura-voto.tipo-inicio), :has(.form-voto)) {
+    background: linear-gradient(#f6faf1, rgba(246, 250, 241, 0)) left 0 bottom calc(33.3vw - 44px) / 100% 45px no-repeat, url("/marcas/fundo-animais.jpg") center bottom / 100% auto no-repeat, url("/marcas/fundo-foto.jpg") center bottom / cover no-repeat, #eef6e6;
+    padding-bottom: 34vw;
+  }
+}
