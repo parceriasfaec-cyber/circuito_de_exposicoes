@@ -59,14 +59,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float
     from v_ranking where ciclo_id = ${cid} order by posicao, nome`);
   // Exposições com a mesma média: mostra embaixo a pergunta que decidiu o desempate (a primeira entre 2, 5 e 9 com notas diferentes).
-  const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "aval" | null => {
+  const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "peso" | null => {
     if (r.media_produtor === null) return null;
     const grupo = ranking.filter((x) => x.media_produtor === r.media_produtor);
     if (grupo.length < 2) return null;
     for (const [pergunta, campo] of [[2, "media_p2"], [5, "media_p5"], [9, "media_p9"], [3, "media_p3"], [4, "media_p4"]] as const) {
       if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] };
     }
-    return new Set(grupo.map((x) => x.questionarios)).size > 1 ? "aval" : "total";
+    return new Set(grupo.map((x) => x.posicao)).size > 1 ? "peso" : "total";
   };
   const [t] = await tentar(() => sql()<{ produtores: number; questionarios: number; respondidos: number; completos: number }[]>`
     with pa as (
@@ -192,7 +192,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                           if (!d) return null;
                           return (
                             <div className="desempate-linha">
-                              {d === "aval" ? "Desempate: peso e número de avaliações" : d === "total" ? "Empate total: mesmas notas, mesmo peso e mesmo número de avaliações" : <>Desempate: P{d.pergunta} ({formatarMedia(d.nota)})</>}
+                              {d === "peso" ? "Desempate: peso das avaliações" : d === "total" ? "Empate total: mesmas notas e mesmo peso" : <>Desempate: P{d.pergunta} ({formatarMedia(d.nota)})</>}
                             </div>
                           );
                         })()}
@@ -207,7 +207,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <span className="ranking-nota-i" aria-hidden="true">i</span>
             <span>
               <strong>Pontos</strong> = soma das notas. <strong>Média</strong> = pontos ÷ expositores que avaliaram (de 10 a 50).
-              No empate, vence a maior média na pergunta 2, depois na 5, na 9, na 3 e na 4; depois o maior peso das avaliações (quem participou de mais exposições no ciclo pesa mais: 1,0 até 1 exposição; 1 + nº de exposições ÷ 10 para quem tem mais) e, por fim, o maior número de avaliações.
+              No empate, vence a maior média na pergunta 2, depois na 5, na 9, na 3 e na 4; depois o maior peso das avaliações (quem participou de mais exposições no ciclo pesa mais: 1,0 até 1 exposição; 1 + nº de exposições ÷ 10 para quem tem mais).
             </span>
           </p>
         </section>
