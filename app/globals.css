@@ -3657,3 +3657,118 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .rel-pill.nao { background: #fde4e1; color: #c0392b; }
 @media (max-width: 900px) { .rel-resumo { grid-template-columns: repeat(2, 1fr); } }
 @media print { .rel-resumo b { font-size: 1.5rem; } .rel-resumo > div > svg { width: 26px; height: 26px; } }
+
+/* Relatórios: ajustes de impressão (margem em todas as páginas, cartões numa linha só) */
+@page relatorio { size: A4; margin: 12mm 10mm; }
+@media print {
+  .rel-secao { page: relatorio; }
+  .admin-principal:has(.rel-secao) { padding: 0 !important; }
+  .rel-resumo { display: grid !important; grid-template-columns: repeat(5, 1fr) !important; gap: 6px !important; margin-bottom: 8px !important; }
+  .rel-resumo > div { padding: 6px 8px !important; gap: 6px !important; border-radius: 10px !important; box-shadow: none !important; }
+  .rel-resumo > div > svg { width: 22px !important; height: 22px !important; }
+  .rel-resumo b { font-size: 1.25rem !important; }
+  .rel-resumo span { font-size: 0.62rem !important; }
+  .rel-titulo { font-size: 1.5rem !important; padding: 8px 14px !important; margin: 6px 0 8px !important; }
+  .rel-quadro { box-shadow: none !important; overflow: visible !important; border-radius: 10px; }
+  .rel-tabela th { padding: 7px 10px !important; font-size: 0.72rem !important; }
+  .rel-tabela td { padding: 4px 10px !important; font-size: 0.78rem !important; }
+  .rel-pill { padding: 2px 10px 2px 5px !important; font-size: 0.7rem !important; gap: 4px !important; }
+  .rel-pill svg { width: 12px; height: 12px; }
+  .rel-tabela thead { display: table-header-group; }
+  .rel-tabela tr { break-inside: avoid; }
+}
+
+/* Relatórios: título e cartões mais discretos na tela */
+.rel-titulo { font-size: 1.3rem; padding: 9px 16px; border-radius: 12px; border-left-width: 6px; font-weight: 800; margin: 6px 0 10px; }
+.rel-titulo small { font-size: 0.85rem; }
+.rel-resumo { gap: 10px; }
+.rel-resumo > div { padding: 8px 14px; gap: 10px; border-radius: 14px; }
+.rel-resumo > div > svg { width: 28px; height: 28px; }
+.rel-resumo b { font-size: 1.4rem; }
+.rel-resumo span { font-size: 0.78rem; }
+@media print {
+  .rel-titulo { font-size: 1.3rem !important; padding: 7px 12px !important; }
+}
+
+/* Relatórios: tabela mais compacta na tela (a impressão tem regras próprias) */
+.rel-tabela { font-size: 0.85rem; }
+.rel-tabela th { padding: 8px 12px; font-size: 0.8rem; }
+.rel-tabela td { padding: 5px 12px; }
+.rel-tabela td small { font-size: 0.72rem; }
+.rel-pill { padding: 2px 11px 2px 6px; font-size: 0.78rem; gap: 5px; }
+.rel-pill svg { width: 13px; height: 13px; }
+.rel-pill small { font-size: 0.68rem; }
+
+/* Relatórios: letra da tabela um pouco maior na tela */
+.rel-tabela { font-size: 0.95rem; }
+.rel-tabela th { font-size: 0.88rem; }
+.rel-tabela td { padding: 6px 12px; }
+.rel-pill { font-size: 0.86rem; }
+.rel-pill svg { width: 15px; height: 15px; }
+.rel-pill small { font-size: 0.74rem; }
+
+/* Relatórios: uma cor para cada cartão do resumo */
+.rel-resumo > div { border-width: 1.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rel-resumo > div:nth-child(1) { background: #e6f0fb; border-color: #bcd6f3; }
+.rel-resumo > div:nth-child(1) > svg, .rel-resumo > div:nth-child(1) b { color: #1f5fa8; }
+.rel-resumo > div:nth-child(2) { background: #e3f3dc; border-color: #b6dca8; }
+.rel-resumo > div:nth-child(2) > svg, .rel-resumo > div:nth-child(2) b { color: #1d6e2e; }
+.rel-resumo > div:nth-child(3) { background: #fff1d6; border-color: #f2d391; }
+.rel-resumo > div:nth-child(3) > svg, .rel-resumo > div:nth-child(3) b { color: #b86e00; }
+.rel-resumo > div:nth-child(4) { background: #efe6fa; border-color: #d3bff0; }
+.rel-resumo > div:nth-child(4) > svg, .rel-resumo > div:nth-child(4) b { color: #6b3fa8; }
+.rel-resumo > div:nth-child(5) { background: #fde6e3; border-color: #f2b8b0; }
+.rel-resumo > div:nth-child(5) > svg, .rel-resumo > div:nth-child(5) b { color: #b8392b; }
+
+/* Relatórios: todos os cartões do resumo num verde bem claro */
+.rel-resumo > div:nth-child(n) { background: #f1f8ec; border-color: #dcebd2; }
+.rel-resumo > div:nth-child(n) > svg, .rel-resumo > div:nth-child(n) b { color: var(--verde-escuro); }
+
+/* Relatórios: cores diferentes nos cartões, em tons bem claros */
+.rel-resumo > div:nth-child(1) { background: #f3f8fd; border-color: #dbe8f6; }
+.rel-resumo > div:nth-child(2) { background: #f2f9ee; border-color: #dcedd3; }
+.rel-resumo > div:nth-child(3) { background: #fff8e8; border-color: #f6e6bd; }
+.rel-resumo > div:nth-child(4) { background: #f7f2fc; border-color: #e5d9f4; }
+.rel-resumo > div:nth-child(5) { background: #fdf0ee; border-color: #f5d3ce; }
+.rel-resumo > div:nth-child(1) > svg, .rel-resumo > div:nth-child(1) b { color: #2f6db3; }
+.rel-resumo > div:nth-child(2) > svg, .rel-resumo > div:nth-child(2) b { color: #2a7a3a; }
+.rel-resumo > div:nth-child(3) > svg, .rel-resumo > div:nth-child(3) b { color: #c27a0a; }
+.rel-resumo > div:nth-child(4) > svg, .rel-resumo > div:nth-child(4) b { color: #7a4fb3; }
+.rel-resumo > div:nth-child(5) > svg, .rel-resumo > div:nth-child(5) b { color: #c04a3c; }
+
+/* Relatórios: etiquetas Sim/Não em tons mais claros */
+.rel-pill.sim { background: #eef7e8; color: #3f8f4f; }
+.rel-pill.nao { background: #fef1ef; color: #d1665a; }
+
+/* Relatórios: números do resumo em negrito forte */
+.rel-resumo b { font-weight: 900; }
+
+/* Painel de votação: Resultado no estilo do desenho */
+.vc2-res-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.vc2-res-icone { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--verde-escuro); color: #fff; flex: none; }
+.vc2-res-titulo { display: grid; flex: 1; min-width: 160px; }
+.vc2-res-titulo strong { font-size: 1.5rem; color: var(--verde-escuro); line-height: 1.1; }
+.vc2-res-titulo small { color: var(--suave); font-size: 0.95rem; }
+.vc2-res-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: #e3f0da; color: var(--verde-escuro); font-weight: 700; font-size: 0.92rem; }
+.vc2-resultado .ranking-cidades { gap: 10px; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.vc2-resultado .ranking-cidade { border-radius: 18px; padding: 12px 20px 12px 14px; border: 0; gap: 14px; align-items: center; min-height: 78px; }
+.vc2-resultado .ranking-cidade:nth-child(even) { background: #f1f4f0; }
+.vc2-resultado .ranking-cidade { background: #f1f4f0; }
+.vc2-resultado .ranking-cidade.classificada { background: #e3f0da; }
+.vc2-resultado .ranking-cidade.lugar-1 { background: linear-gradient(90deg, #f8eeb7, #dcebcb 45%); }
+.vc2-resultado .ranking-cidade.lugar-2 { background: #e8ebee; }
+.vc2-resultado .ranking-cidade.lugar-3 { background: #f9e0cb; }
+.vc2-resultado .ranking-cidade .pos { font-size: 1.7rem; font-weight: 900; gap: 14px; min-width: 7rem; }
+.vc2-resultado .ranking-cidade .estrela-pos { width: 58px; height: 58px; font-size: 30px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }
+.vc2-resultado .ranking-cidade .nome { font-size: 1.35rem; font-weight: 800; }
+.vc2-resultado .ranking-cidade .votos { font-size: 1.3rem; font-weight: 900; }
+.vc2-desempate { display: flex; gap: 12px; align-items: center; border: 1px solid #d6e4cf; border-radius: 16px; padding: 14px 18px; background: #fff; }
+.vc2-info { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1d7a34; color: #fff; font-weight: 900; font-style: italic; font-family: Georgia, serif; }
+
+/* Menu lateral: item selecionado em verde mais claro */
+.lateral-menu .lateral-grupo:first-child a.ativo,
+.lateral-sanfona.com-ativo .lateral-cab,
+.lateral-menu .lateral-sub a.ativo { background: linear-gradient(135deg, #6bd078, #4cb85b); }
+
+/* Título do grupo aberto volta ao verde de antes */
+.lateral-sanfona.com-ativo .lateral-cab { background: linear-gradient(135deg, #43b94f, #2f9a42); }

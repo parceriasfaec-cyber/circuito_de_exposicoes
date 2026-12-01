@@ -167,8 +167,12 @@ export default async function PainelProximoAno({ searchParams }: { searchParams:
           {/* ---------- Resultado ---------- */}
           <div className="vc2-resultado">
             <div className="vc2-res-topo">
-              <strong>Resultado</strong>
-              <span className="suave">{resultado.vagas ? `As ${resultado.vagas} mais votadas ficam classificadas` : "Defina as vagas para marcar as classificadas"}</span>
+              <span className="vc2-res-icone"><Icone nome="grafico" tamanho={26} /></span>
+              <div className="vc2-res-titulo">
+                <strong>Resultado</strong>
+                <small>Confira a classificação das cidades</small>
+              </div>
+              <span className="vc2-res-pill"><Icone nome="usuarios" tamanho={20} /> {resultado.vagas ? `As ${resultado.vagas} mais votadas ficam classificadas` : "Defina as vagas para marcar as classificadas"}</span>
             </div>
             {empateNaVaga(resultado.ranking, resultado.vagas) && (
               <div className="aviso-mini" style={{ marginBottom: 10 }}>Empate na última vaga mesmo depois do desempate. A organização decide.</div>
@@ -178,7 +182,7 @@ export default async function PainelProximoAno({ searchParams }: { searchParams:
             ) : (
               <RankingCidades ranking={resultado.ranking} vagas={resultado.vagas} porPagina={10} votantes={votantes} />
             )}
-            <p className="vc2-nota">Desempate: 1º mais votos; 2º mais pontos (cada voto vale de 1,0 a 1,9 conforme as exposições de quem votou); 3º votos de produtores com mais exposições. Se ainda empatar, a organização decide.</p>
+            <p className="vc2-nota vc2-desempate"><span className="vc2-info" aria-hidden="true">i</span>Desempate: 1º mais votos; 2º mais pontos (cada voto vale de 1,0 a 1,9 conforme as exposições de quem votou); 3º votos de produtores com mais exposições. Se ainda empatar, a organização decide.</p>
           </div>
         </div>
       </section>
