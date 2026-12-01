@@ -3443,7 +3443,7 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 
 /* Tabela completa no painel: letra o maior possível, calculada pela altura/largura da tela e pelo nº de linhas */
 @media (min-width: 981px) and (min-height: 561px) {
-  .rk-completo { --f: min(2.5vw, calc(42vh / var(--n, 9))); padding: 0.8vh 0.6vw; }
+  .rk-completo { --f: min(2.1vw, calc(34vh / var(--n, 9))); padding: 0.8vh 0.6vw; }
   .rk-completo .bloco { padding-bottom: 0.8vh; }
   .rk-completo .bloco-titulo { margin-bottom: 0.8vh; padding-top: 1.3vh; padding-bottom: 1.3vh; font-size: min(4.2vh, 1.9vw) !important; }
   .rk-completo .bloco-titulo svg { flex: none; width: 1.2em; height: 1.2em; }
@@ -3472,3 +3472,10 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill.ouro { background: #f2b705; color: #1f2a1c; }
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill.prata { background: #b9c1c9; color: #1f2a1c; }
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill.bronze { background: #dd9560; color: #1f2a1c; }
+/* Tabela completa: sem negrito */
+.rk-completo .ranking-exposicoes th, .rk-completo .ranking-exposicoes td,
+.rk-completo .ranking-exposicoes td:nth-child(3),
+.rk-completo .ranking-exposicoes td strong,
+.rk-completo .ranking-exposicoes tr.podio td:nth-child(2) strong,
+.rk-completo .ranking-exposicoes td:last-child strong,
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill { font-weight: 500; }
