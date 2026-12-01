@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import AtualizarSozinho from "@/components/AtualizarSozinho";
 import Icone from "@/components/Icone";
@@ -100,6 +101,7 @@ export default async function RankingExposicoes() {
           <h2 className="tx-titulo">
             <span className="tx-ic"><Icone nome="trofeu" tamanho={22} /></span>
             Ranking das Etapas
+            <Link href="/ranking-exposicoes/completo" className="tx-link-tabela">tabela completa ›</Link>
           </h2>
 
           <RestoRanking total={resto.length} podio={(

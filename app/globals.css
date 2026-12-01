@@ -3409,3 +3409,34 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .tx .tx-geral { font-size: min(1.9rem, 2.7vh, calc((100vw - 2 * var(--logos) - 4.8vw) / 28)); }
   .tp .tx-geral { font-size: min(1.9rem, 2.7vh, calc((100vw - 2 * var(--logos) - 4.8vw) / 33)); }
 }
+
+/* ---------- Link discreto do pódio para a tabela completa, e a tela só com a tabela ---------- */
+.tx-link-tabela { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: #5f6e60; text-decoration: none; opacity: 0.55; white-space: nowrap; }
+.tx-link-tabela:hover, .tx-link-tabela:focus-visible { opacity: 1; text-decoration: underline; }
+.rk-completo { height: 100vh; display: flex; padding: 1.2vh 1vw; box-sizing: border-box; }
+.rk-completo .bloco { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; padding: 0 1.2vw 1.4vh; overflow: auto; }
+.rk-completo .bloco-titulo { display: flex; align-items: center; gap: 14px; margin: 0 -1.2vw 1.4vh; padding: 1.8vh 1.8vw; background: var(--verde-escuro); color: #fff; border-bottom: 4px solid #d96200; font-size: clamp(1rem, 2.6vh, 1.8rem) !important; line-height: 1.25; }
+.rk-completo .bloco-titulo span { flex: 1; }
+.rk-voltar { margin-right: 130px; font-size: 0.8rem; font-weight: 600; color: #fff; opacity: 0.55; text-decoration: none; white-space: nowrap; }
+.rk-voltar:hover, .rk-voltar:focus-visible { opacity: 1; text-decoration: underline; }
+.rk-completo .tabela { flex: 1; display: flex; }
+.rk-completo .ranking-exposicoes { width: 100%; height: 100%; }
+.rk-completo .ranking-exposicoes th, .rk-completo .ranking-exposicoes td { font-size: clamp(0.85rem, 2.1vh, 1.45rem); padding: 0.5vh 0.8vw; vertical-align: middle; }
+.rk-completo .ranking-exposicoes td:nth-child(2) { white-space: normal; }
+.rk-completo .ranking-exposicoes td:nth-child(3) { font-weight: 700; color: var(--verde-escuro); }
+.rk-completo .ranking-exposicoes tbody tr:nth-child(even) td { background: #fafcf8; }
+.rk-completo .ranking-exposicoes tr.podio td { background: #eaf4e4; }
+.rk-completo .ranking-exposicoes td:last-child strong { color: #a84b00; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill { display: inline-block; min-width: 4.6em; padding: 0.4vh 10px; border-radius: 10px; color: var(--verde-escuro); background: var(--verde-claro); font-weight: 900; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.ouro { background: var(--verde-escuro); color: #fff; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.bronze { background: transparent; }
+.rk-completo .ranking-exposicoes .desempate-linha { font-size: 0.65em; max-width: none; white-space: nowrap; margin-top: 0; }
+.rk-completo .ranking-nota { margin-top: 1.2vh; padding: 1vh 14px; font-size: clamp(0.75rem, 1.6vh, 1.05rem); }
+@media (max-width: 720px) {
+  .rk-completo { height: auto; min-height: 100vh; padding: 8px; }
+  .rk-completo .bloco { padding: 0 8px 12px; }
+  .rk-completo .bloco-titulo { margin: 0 -8px 10px; padding: 44px 12px 12px; flex-wrap: wrap; }
+  .rk-voltar { margin-right: 0; }
+  .rk-completo .tabela { display: block; overflow-x: auto; }
+  .rk-completo .ranking-exposicoes th, .rk-completo .ranking-exposicoes td { font-size: 0.78rem; padding: 8px 4px; }
+}
