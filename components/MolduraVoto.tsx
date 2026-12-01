@@ -5,7 +5,7 @@ import { anoCredenciamento } from "@/lib/credenciamento";
 export type TipoVoto = "inicio" | "avaliacao" | "cidades";
 
 /** Moldura das telas do produtor: título e frase mudam conforme a tela (início, avaliação ou votação das cidades). */
-export default async function MolduraVoto({ tipo, children }: { tipo: TipoVoto; children: React.ReactNode }) {
+export default async function MolduraVoto({ tipo, titulo, lema, children }: { tipo: TipoVoto; titulo?: string; lema?: React.ReactNode; children: React.ReactNode }) {
   const ano = await anoCredenciamento();
   const topo = {
     inicio: { icone: "prancheta" as const, titulo: "Circuito Cearense de Exposição", lema: (
@@ -23,10 +23,10 @@ export default async function MolduraVoto({ tipo, children }: { tipo: TipoVoto; 
         <h1 className="moldura-voto-topo">
           <Icone nome={topo.icone} tamanho={34} />
           {tipo === "cidades" && <span className="moldura-voto-sep" aria-hidden="true" />}
-          {topo.titulo}
+          {titulo ?? topo.titulo}
         </h1>
         <div className="moldura-voto-corpo">
-          <p className="lema">{topo.lema}</p>
+          <p className="lema">{lema ?? topo.lema}</p>
           {children}
         </div>
       </div>

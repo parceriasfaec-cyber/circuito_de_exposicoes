@@ -176,3 +176,17 @@ export async function avaliouAlgumaExposicao(produtorId: string): Promise<boolea
 
 /** Igual a lerVotacao, mas telas ao vivo (ranking, telão) compartilham o resultado por 3 s em vez de cada aba consultar o banco. */
 export const lerVotacaoCache = () => cacheCurto("votacao", 3000, lerVotacao);
+
+/** O que o produtor já fez: se votou nos municípios do ano e se concluiu a avaliação das exposições do ciclo ativo. */
+export async function situacaoDoProdutor(produtorId: string, ano: number): Promise<{ votou: boolean; avaliou: boolean }> {
+  const [r] = await sql()<{ votos: number; avaliadas: number; pendentes: number }[]>`
+    select (select count(*)::int from votos_cidades where produtor_id = ${produtorId} and ano = ${ano}) votos,
+           count(a.produtor_id)::int avaliadas,
+           (count(*) filter (where a.produtor_id is null))::int pendentes
+    from participacoes pa
+    join exposicoes e on e.id = pa.exposicao_id
+    join ciclos c on c.id = e.ciclo_id and c.ativo
+    left join avaliacoes a on a.produtor_id = pa.produtor_id and a.exposicao_id = pa.exposicao_id
+    where pa.produtor_id = ${produtorId}`;
+  return { votou: r.votos > 0, avaliou: r.avaliadas > 0 && r.pendentes === 0 };
+}

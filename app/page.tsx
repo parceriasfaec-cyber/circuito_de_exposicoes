@@ -4,7 +4,7 @@ import Icone from "@/components/Icone";
 import { Aviso } from "@/components/Marca";
 import MolduraVoto from "@/components/MolduraVoto";
 import { anoCredenciamento } from "@/lib/credenciamento";
-import { lerVotacao, motivoSemVotoCidades, sql } from "@/lib/db";
+import { lerVotacao, motivoSemVotoCidades, situacaoDoProdutor, sql } from "@/lib/db";
 import { produtorDaSessao } from "@/lib/sessao";
 import { sair } from "./votar/actions";
 import Identificacao from "./votar/Identificacao";
@@ -44,8 +44,20 @@ export default async function Inicio() {
     if (faltaVotar && !faltaAvaliar) redirect("/votar");
   }
 
+  // Já votou e não falta nada: troca o convite do topo por um agradecimento.
+  const concluido = !!s && votacao.cidades_aberta && !faltaAvaliar && !faltaVotar && !semVoto;
+  const avaliou = concluido && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
+
   return (
-    <MolduraVoto tipo="inicio">
+    <MolduraVoto
+      tipo="inicio"
+      lema={concluido ? (
+        <span className="faixa-anuncio">
+          <span className="faixa-anuncio-ic"><Icone nome="trofeu" tamanho={30} /></span>
+          <span>Obrigado pela sua participação no <strong>Circuito de {ano}!</strong></span>
+        </span>
+      ) : undefined}
+    >
       {!votacao.aberta ? (
         <Aviso titulo="Nenhuma votação está liberada agora.">
           <p>A organização libera a avaliação e a votação das exposições nos momentos certos.</p>
@@ -60,9 +72,9 @@ export default async function Inicio() {
           ) : votacao.cidades_aberta ? (
             <Aviso titulo="Está tudo feito. Obrigado!" sucesso>
               <p>
-                {votacao.exposicoes_aberta
-                  ? "Você já avaliou as exposições e já votou nas exposições de " + ano + "."
-                  : "Você já votou nas exposições de " + ano + "."}
+                {avaliou
+                  ? "Você já avaliou as exposições e já votou nos municípios de " + ano + "."
+                  : "Você já votou nos municípios de " + ano + "."}
               </p>
               <p>Pode fechar esta página.</p>
             </Aviso>

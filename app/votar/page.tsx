@@ -1,7 +1,7 @@
 import { Aviso } from "@/components/Marca";
 import MolduraVoto from "@/components/MolduraVoto";
 import { anoCredenciamento } from "@/lib/credenciamento";
-import { lerVotacao } from "@/lib/db";
+import { lerVotacao, situacaoDoProdutor } from "@/lib/db";
 import { produtorDaSessao } from "@/lib/sessao";
 import ConteudoCidades from "./cidades/ConteudoCidades";
 import Identificacao from "./Identificacao";
@@ -15,8 +15,14 @@ export default async function Votar({ searchParams }: { searchParams: Promise<{ 
   const votacao = await lerVotacao();
   const ano = await anoCredenciamento();
   const s = votacao.cidades_aberta ? await produtorDaSessao() : null;
+  // Quem já votou não vê mais o convite para selecionar: vê o agradecimento.
+  const votou = s ? (await situacaoDoProdutor(s.produtorId, ano)).votou : false;
   return (
-    <MolduraVoto tipo="cidades">
+    <MolduraVoto
+      tipo="cidades"
+      titulo={votou ? `Votação dos Municípios ${ano}` : undefined}
+      lema={votou ? `Obrigado pela sua participação no Circuito Cearense de Exposição de ${ano}!` : undefined}
+    >
       {!votacao.cidades_aberta ? (
         <Aviso titulo="A votação das exposições ainda não está liberada.">
           <p>Ela é aberta pela organização no dia das apresentações dos municípios.</p>
