@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
 import RankingCidades from "@/components/RankingCidades";
-import { anoCredenciamento, diaMes, empateNaVaga, lerPrazo, resultadoCidades, votantesPorCidade } from "@/lib/credenciamento";
+import { anoCredenciamento, diaMes, empateNaVaga, lerPrazo, prazoTexto, resultadoCidades, votantesPorCidade } from "@/lib/credenciamento";
 import { lerVotacao, sql } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 import { alterarQuemVota, encerrarVotacao, liberarVotacao } from "../actions";
@@ -48,7 +48,7 @@ export default async function PainelProximoAno({ searchParams }: { searchParams:
             <div className="kpi-rotulo">Municípios credenciados</div>
             <div className="kpi-valor">{t.credenciados}</div>
             <div className="kpi-nota">
-              {!prazo ? "Formulário aberto, sem prazo" : aberto ? `Cadastros até ${diaMes(prazo, true)}` : `Encerrado em ${diaMes(prazo, true)}`}
+              {!prazo ? "Formulário aberto, sem prazo" : aberto ? `Cadastros até ${prazoTexto(prazo)}` : `Encerrado em ${prazoTexto(prazo)}`}
             </div>
           </div>
           <div className="kpi-acao">

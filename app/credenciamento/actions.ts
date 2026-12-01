@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { anoCredenciamento, diaMes, lerPrazo, municipiosDisponiveis } from "@/lib/credenciamento";
+import { anoCredenciamento, lerPrazo, municipiosDisponiveis, prazoTexto } from "@/lib/credenciamento";
 import { lerDadosCredenciamento } from "@/lib/dadosCredenciamento";
 
 export type EstadoCredenciamento = { erro?: string };
@@ -10,7 +10,7 @@ export type EstadoCredenciamento = { erro?: string };
 export async function credenciar(_: EstadoCredenciamento, form: FormData): Promise<EstadoCredenciamento> {
   const ano = await anoCredenciamento();
   const { prazo, aberto } = await lerPrazo(ano);
-  if (!aberto) return { erro: `O prazo do credenciamento terminou em ${diaMes(prazo!, true)}.` };
+  if (!aberto) return { erro: `O prazo do credenciamento terminou em ${prazoTexto(prazo!)}.` };
 
   const lido = lerDadosCredenciamento(form, ano, true);
   if ("erro" in lido) return lido;

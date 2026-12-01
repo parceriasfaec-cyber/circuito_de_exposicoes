@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
-import { anoCredenciamento, diaMes, lerPrazo } from "@/lib/credenciamento";
+import { anoCredenciamento, lerPrazo, prazoTexto } from "@/lib/credenciamento";
 import { ehAdmin } from "@/lib/sessao";
 import { salvarPrazo } from "../actions";
 
@@ -27,7 +27,7 @@ export default async function PrazosProximoAno({ searchParams }: { searchParams:
         <h2 className="bloco-titulo"><Icone nome="calendario" tamanho={22} /> Prazo e apresentações</h2>
         <form action={salvarPrazo} className="prazo-form">
           <div>
-            <label htmlFor="prazo">Aceitar cadastros até o dia</label>
+            <label htmlFor="prazo">Aceitar cadastros até o dia (encerra às 23h59)</label>
             <input id="prazo" name="prazo" type="date" defaultValue={prazo ?? ""} />
           </div>
           <div>
@@ -40,8 +40,8 @@ export default async function PrazosProximoAno({ searchParams }: { searchParams:
           {!prazo
             ? "Sem prazo definido: o formulário está aberto."
             : aberto
-              ? `Formulário aberto até ${diaMes(prazo, true)} (fim do dia).`
-              : `Formulário encerrado: o prazo terminou em ${diaMes(prazo, true)}.`}
+              ? `Formulário aberto até ${prazoTexto(prazo)}.`
+              : `Formulário encerrado: o prazo terminou em ${prazoTexto(prazo)}.`}
         </p>
         <p className="suave" style={{ margin: "6px 0 0" }}>
           As datas aparecem no quadro &quot;Fique atento!&quot; do formulário. Para reabrir o credenciamento, escolha um prazo novo; deixe em

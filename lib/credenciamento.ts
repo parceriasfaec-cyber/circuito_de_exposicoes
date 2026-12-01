@@ -37,15 +37,27 @@ export const hojeFortaleza = () => new Date().toLocaleDateString("en-CA", { time
 
 /**
  * Prazo definido no painel (ex.: "2026-11-05") e se o formulário ainda aceita cadastros.
- * Aceita até o fim do dia do prazo; sem prazo definido, fica aberto.
+ * Aceita até as 23h59 (horário do Ceará) do dia do prazo; sem prazo definido, fica aberto.
  */
 export async function lerPrazo(ano: number): Promise<{ prazo: string | null; aberto: boolean; apresentacao: string | null }> {
   const [c] = await sql()<{ prazo: string | null; apresentacao: string | null }[]>`
     select to_char(prazo, 'YYYY-MM-DD') prazo, to_char(data_apresentacao, 'YYYY-MM-DD') apresentacao
     from credenciamento_config where ano = ${ano}`;
   const prazo = c?.prazo ?? null;
-  return { prazo, aberto: !prazo || hojeFortaleza() <= prazo, apresentacao: c?.apresentacao ?? null };
+  return { prazo, aberto: !prazo || agoraFortaleza() <= `${prazo} ${HORA_LIMITE}`, apresentacao: c?.apresentacao ?? null };
 }
+
+/** Hora em que o credenciamento encerra no dia do prazo (horário do Ceará). */
+export const HORA_LIMITE = "23:59";
+
+/** Agora em Fortaleza, no formato 2026-12-05 23:59. */
+const agoraFortaleza = () => new Date().toLocaleString("sv-SE", { timeZone: "America/Fortaleza" }).slice(0, 16);
+
+/** "2026-12-05" -> "05/12/2026 às 23h59" */
+export const prazoTexto = (iso: string) => `${diaMes(iso, true)} às ${HORA_LIMITE.replace(":", "h")}`;
+
+/** Quanto falta, em milissegundos, para o encerramento (o Ceará está sempre em UTC-3). */
+export const msAteEncerrar = (iso: string) => Date.parse(`${iso}T${HORA_LIMITE}:59.999-03:00`) - Date.now();
 
 /** "2026-11-05" -> "05/11" (ou "05/11/2026" com ano) */
 export const diaMes = (iso: string, comAno = false) => {

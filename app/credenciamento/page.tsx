@@ -2,7 +2,8 @@ import { Kaushan_Script } from "next/font/google";
 import Icone from "@/components/Icone";
 import { Aviso } from "@/components/Marca";
 import PaginaPublica from "@/components/PaginaPublica";
-import { anoCredenciamento, diaMes, lerPrazo, municipiosDisponiveis } from "@/lib/credenciamento";
+import { anoCredenciamento, diaMes, lerPrazo, msAteEncerrar, municipiosDisponiveis, prazoTexto } from "@/lib/credenciamento";
+import EncerrarNoHorario from "./EncerrarNoHorario";
 import FormCredenciamento from "./FormCredenciamento";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function Credenciamento({ searchParams }: { searchParams: P
 
   return (
     <PaginaPublica>
+      {prazo && aberto && !ok && <EncerrarNoHorario ms={msAteEncerrar(prazo)} />}
       <div className="moldura-voto larga">
         <h1 className="moldura-voto-topo">
           <Icone nome="calendario" tamanho={34} />
@@ -56,7 +58,7 @@ export default async function Credenciamento({ searchParams }: { searchParams: P
               </div>
             ) : !aberto ? (
               <Aviso titulo="O credenciamento está encerrado.">
-                <p>O prazo terminou em {diaMes(prazo!, true)}. Em caso de dúvida, procure a organização do Circuito.</p>
+                <p>O prazo terminou em {prazoTexto(prazo!)}. Em caso de dúvida, procure a organização do Circuito.</p>
               </Aviso>
             ) : municipios.length === 0 ? (
               <Aviso titulo="Não há municípios disponíveis.">
@@ -75,7 +77,7 @@ export default async function Credenciamento({ searchParams }: { searchParams: P
             <p className="cred-prazo">
               {prazo ? (
                 <>
-                  Os credenciamentos deverão ser realizados até <strong>{diaMes(prazo, true)}</strong>.
+                  Os credenciamentos deverão ser realizados até <strong>{prazoTexto(prazo)}</strong>.
                 </>
               ) : (
                 <>O prazo dos credenciamentos será divulgado pela organização.</>
