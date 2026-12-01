@@ -3637,3 +3637,23 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .rel-titulo { font-size: 2rem; padding: 10px 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .rel-resumo span::first-letter { text-transform: uppercase; }
+
+/* Relatórios: visual com cartões, ícones e etiquetas */
+.rel-resumo { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.rel-resumo > div { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e0ecd9; border-radius: 16px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(29, 94, 44, 0.07); }
+.rel-resumo > div > svg { flex: none; color: var(--verde-escuro); }
+.rel-resumo > div > p { margin: 0; display: grid; gap: 1px; }
+.rel-resumo b { font-size: 1.9rem; }
+.rel-resumo span { font-size: 0.82rem; line-height: 1.2; }
+.rel-quadro { background: #fff; border: 1px solid #e0ecd9; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(29, 94, 44, 0.07); }
+.rel-tabela { border-collapse: collapse; }
+.rel-tabela th { background: var(--verde-escuro); padding: 12px 14px; font-size: 0.95rem; }
+.rel-tabela td { padding: 9px 14px; border-bottom: 1px solid #edf3e8; vertical-align: middle; }
+.rel-tabela tbody tr:nth-child(even) td { background: #fff; }
+.rel-tabela tbody tr:last-child td { border-bottom: 0; }
+.rel-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 8px; border-radius: 999px; font-weight: 800; }
+.rel-pill small { font-weight: 700; margin-left: 2px; }
+.rel-pill.sim { background: #e1f1d6; color: #1d7a34; }
+.rel-pill.nao { background: #fde4e1; color: #c0392b; }
+@media (max-width: 900px) { .rel-resumo { grid-template-columns: repeat(2, 1fr); } }
+@media print { .rel-resumo b { font-size: 1.5rem; } .rel-resumo > div > svg { width: 26px; height: 26px; } }

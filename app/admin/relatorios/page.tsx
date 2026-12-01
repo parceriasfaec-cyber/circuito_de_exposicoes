@@ -6,6 +6,7 @@ import { anoCredenciamento } from "@/lib/credenciamento";
 import { sql, tentar } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 import BotaoPdf from "../diagnostico/BotaoPdf";
+import Icone from "@/components/Icone";
 import SeletorExposicao from "./SeletorExposicao";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,19 @@ type Linha = {
   exposicao_id: string; codigo: string; nome: string; empresa: string | null; municipio: string;
   presente: boolean; hora: string | null; representante_nome: string | null; avaliou: boolean; votou: boolean;
 };
+
+function Etiqueta({ sim, hora }: { sim: boolean; hora?: string | null }) {
+  return (
+    <span className={`rel-pill ${sim ? "sim" : "nao"}`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
+        {sim ? <path d="m7 12.5 3.5 3.5L17 9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /> : <path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />}
+      </svg>
+      {sim ? "Sim" : "Não"}
+      {sim && hora ? <small>{hora}</small> : null}
+    </span>
+  );
+}
 
 const pct = (n: number, t: number) => (t ? `${Math.round((n / t) * 100)}%` : "0%");
 
@@ -102,19 +116,20 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
 
             <h2 className="rel-titulo">{e.nome} <small>{e.municipio}{e.data ? ` · ${e.data}` : ""}</small></h2>
             <div className="rel-resumo">
-              <div><b>{lista.length}</b><span>participantes</span></div>
-              <div><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></div>
-              <div><b>{avaliaram}</b><span>avaliaram as exposições ({pct(avaliaram, lista.length)})</span></div>
-              <div><b>{votaram}</b><span>votaram nos municípios ({pct(votaram, lista.length)})</span></div>
-              <div><b>{presentesSem}</b><span>presentes que não avaliaram</span></div>
+              <div><Icone nome="usuarios" tamanho={40} /><p><b>{lista.length}</b><span>participantes</span></p></div>
+              <div><Icone nome="calendario" tamanho={40} /><p><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></p></div>
+              <div><Icone nome="apresentacao" tamanho={40} /><p><b>{avaliaram}</b><span>avaliaram as exposições ({pct(avaliaram, lista.length)})</span></p></div>
+              <div><Icone nome="check" tamanho={40} /><p><b>{votaram}</b><span>votaram nos municípios ({pct(votaram, lista.length)})</span></p></div>
+              <div><Icone nome="estrela" tamanho={40} /><p><b>{presentesSem}</b><span>presentes que não avaliaram</span></p></div>
             </div>
 
             {lista.length === 0 ? (
               <p className="suave">Nenhum participante cadastrado nesta exposição.</p>
             ) : (
+              <div className="rel-quadro">
               <table className="rel-tabela">
                 <thead>
-                  <tr><th>ID</th><th>Expositor</th><th>Município</th><th className="centro">Presente</th><th className="centro">Avaliou exposições</th><th className="centro">Votou nos municípios</th></tr>
+                  <tr><th>ID</th><th>Expositor</th><th className="centro">Presente</th><th className="centro">Avaliou exposições</th><th className="centro">Votou nos municípios</th></tr>
                 </thead>
                 <tbody>
                   {lista.map((l) => (
@@ -125,14 +140,14 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
                         {l.empresa && <small> · {l.empresa}</small>}
                         {l.representante_nome && <small className="rel-repr">Representante: {l.representante_nome}</small>}
                       </td>
-                      <td>{l.municipio}</td>
-                      <td className="centro">{l.presente ? <span className="rel-sim">Sim{l.hora ? <small> {l.hora}</small> : null}</span> : <span className="rel-nao">Não</span>}</td>
-                      <td className="centro">{l.avaliou ? <span className="rel-sim">Sim</span> : <span className="rel-nao">Não</span>}</td>
-                      <td className="centro">{l.votou ? <span className="rel-sim">Sim</span> : <span className="rel-nao">Não</span>}</td>
+                      <td className="centro"><Etiqueta sim={l.presente} hora={l.hora} /></td>
+                      <td className="centro"><Etiqueta sim={l.avaliou} /></td>
+                      <td className="centro"><Etiqueta sim={l.votou} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </section>
         );
