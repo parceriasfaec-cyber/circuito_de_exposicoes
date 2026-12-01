@@ -109,15 +109,16 @@ export default async function Indicadores() {
   return (
     <div className="ind">
       <AtualizarSozinho segundos={20} />
-      {/* A logo fica numa faixa própria, acima da foto, para não cobrir a imagem. */}
-      <div className="ind-topo">
-        <h1>
-          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
-          <span>{anoCircuito}</span>
-        </h1>
-        <span className="ind-selo">Painel ao vivo</span>
-      </div>
-      <header className="ind-capa" />
+      {/* Logo e selo dentro da foto, no meio, no espaço de céu entre a cabra e o boi. */}
+      <header className="ind-capa">
+        <div className="ind-marca">
+          <h1>
+            <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+            <span>{anoCircuito}</span>
+          </h1>
+          <span className="ind-selo">Painel ao vivo</span>
+        </div>
+      </header>
 
       <main className="ind-corpo">
         <section className="ind-kpis ind-kpis-2 ind-kpis-m ind-kpis-top" aria-label="Participantes das etapas e municípios credenciados">
