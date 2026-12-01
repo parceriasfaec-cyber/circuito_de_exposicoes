@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icone from "@/components/Icone";
+import MedalhaPodio, { letrasDoNome } from "@/components/MedalhaPodio";
 import { useAtualizar } from "@/components/useAtualizar";
 import type { CidadeRanking, VotanteCidade } from "@/lib/credenciamento";
 
@@ -65,26 +66,30 @@ export default function RankingPodio({
       </button>
       <h1 className="tx-geral">Votação das cidades para o Circuito Cearense de Exposição {ano}</h1>
       <section className="tp-card">
-        <h2 className="tp-titulo">
-          <span className="tp-ic"><Icone nome="trofeu" tamanho={22} /></span>
-          Ranking dos municípios
+        <h2 className="tp-titulo pd-cab">
+          <span className="pd-pill">
+            <span className="tp-ic"><Icone nome="trofeu" tamanho={22} /></span>
+            Ranking dos municípios
+          </span>
         </h2>
         {!aberta && <p className="tp-aviso">A votação está fechada. Os números são os registrados até agora.</p>}
 
         {!verResto && (
-        <div className={`tp-podio n${ordem.length}`}>
+        <div className={`pd n${ordem.length}`}>
           {ordem.length === 0 && <p className="tp-vazio">Ainda não há votos.</p>}
           {ordem.map((r) => {
             const lugar = Math.min(3, r.posicao);
             const empatada = r.votos > 0 && ranking.filter((x) => x.posicao === r.posicao).length > 1;
             return (
-              <button key={r.credenciamento_id} type="button" className={`tp-degrau lugar-${lugar}`} onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
-                <span className="tp-selo">Classificada</span>
-                {empatada && <span className="tp-empate">Empate</span>}
-                <strong className="tp-podio-nome">{r.municipio}</strong>
-                <span className="tp-podio-votos">{votosTxt(r.votos)}</span>
-                <span className="tp-podio-pts">{pts(r.pontos)} pts</span>
-                <span className="tp-bloco"><span className={`tp-medalha m${lugar}`}>{lugar}º</span></span>
+              <button key={r.credenciamento_id} type="button" className={`pd-item lugar-${lugar}`} onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
+                <MedalhaPodio lugar={lugar} />
+                <span className="pd-bloco">
+                  <strong className="pd-nome" style={letrasDoNome(r.municipio)}>{r.municipio}</strong>
+                  <span className="pd-traco" />
+                  <span className="pd-dado forte"><Icone nome="urna" tamanho={22} />{votosTxt(r.votos)}</span>
+                  {empatada && <span className="pd-empate">Empate</span>}
+                </span>
+                <span className="pd-base" />
               </button>
             );
           })}
@@ -110,7 +115,7 @@ export default function RankingPodio({
                 <span className="tp-item">
                   <span className="tp-linha1">
                     <strong>{r.municipio}</strong>
-                    <span><b>{votosTxt(r.votos)}</b> <small>({pts(r.pontos)} pts)</small></span>
+                    <span><b>{votosTxt(r.votos)}</b></span>
                   </span>
                   <span className="tp-barra"><span style={{ width: `${(r.votos / max) * 100}%` }} /></span>
                 </span>
@@ -122,9 +127,11 @@ export default function RankingPodio({
       </section>
 
       <aside className="tp-card tp-lado">
-        <h2 className="tp-titulo">
-          <span className="tp-ic"><Icone nome="usuarios" tamanho={22} /></span>
-          Monitoramento de participação
+        <h2 className="tp-titulo pd-cab">
+          <span className="pd-pill">
+            <span className="tp-ic"><Icone nome="usuarios" tamanho={22} /></span>
+            Monitoramento de participação
+          </span>
         </h2>
         <div className="tp-kpis">
           <div><Icone nome="checkCirculo" tamanho={20} /><strong>{votantes}</strong><small>Expositores que votaram</small></div>

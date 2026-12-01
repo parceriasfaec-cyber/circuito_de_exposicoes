@@ -3479,3 +3479,57 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .rk-completo .ranking-exposicoes tr.podio td:nth-child(2) strong,
 .rk-completo .ranking-exposicoes td:last-child strong,
 .rk-completo .ranking-exposicoes td:last-child strong.media-pill { font-weight: 700; }
+
+/* ================= Pódio novo (telas de ranking: municípios e etapas) ================= */
+.pd { container-type: size; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 0.4%; margin-bottom: 0.6vh; }
+.pd-item { --u: min(1cqh, 1.35cqw); flex: 0 1 32%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0; border: 0; background: none; font: inherit; text-align: center; cursor: pointer; color: #0f4a24; }
+.pd.n1 .pd-item, .pd.n2 .pd-item { flex-basis: 42%; --w: 36cqw; }
+.pd-item.vazio { cursor: default; }
+.pd-medalha { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: calc(var(--u) * 17); height: calc(var(--u) * 17); margin-bottom: calc(var(--u) * -6); border-radius: 50%; box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.22); }
+.pd-medalha::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: calc(var(--u) * 0.5) solid rgba(255, 255, 255, 0.85); }
+.pd-medalha b { position: relative; z-index: 1; font-size: calc(var(--u) * 8); font-weight: 900; line-height: 1; }
+.pd-medalha.m1 { width: calc(var(--u) * 20); height: calc(var(--u) * 20); background: radial-gradient(circle at 35% 28%, #fff6c9, #f7c83a 55%, #c98f06); }
+.pd-medalha.m1 b { font-size: calc(var(--u) * 9.6); }
+.pd-medalha.m2 { background: radial-gradient(circle at 35% 28%, #ffffff, #cdd3d9 55%, #929ba4); }
+.pd-medalha.m3 { background: radial-gradient(circle at 35% 28%, #ffe6d3, #e29a66 55%, #a85d2c); }
+.pd-louros { position: absolute; left: 50%; top: 50%; width: 160%; transform: translate(-50%, -50%); z-index: -1; overflow: visible; }
+.pd-bloco { position: relative; z-index: 1; width: 93%; height: calc(var(--u) * 54); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 0.9); padding: calc(var(--u) * 7) 3% calc(var(--u) * 1); box-sizing: border-box; border-radius: calc(var(--u) * 4) calc(var(--u) * 4) 0 0; overflow: hidden; box-shadow: inset 0 calc(var(--u) * 0.8) 0 rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.12); }
+.pd-item.lugar-1 .pd-bloco { height: calc(var(--u) * 70); }
+.pd-item.lugar-2 .pd-bloco { height: calc(var(--u) * 58); }
+.pd-item.lugar-1 .pd-bloco { background: linear-gradient(180deg, #fff3bd 0%, #ffe27c 30%, #f8ca3d 75%, #eab41c 100%); }
+.pd-item.lugar-2 .pd-bloco { background: linear-gradient(180deg, #f7f9fa 0%, #e1e5e9 35%, #c6cdd3 80%, #b3bbc2 100%); }
+.pd-item.lugar-3 .pd-bloco { background: linear-gradient(180deg, #fdeade 0%, #f4cbac 35%, #e3a577 80%, #d38f5d 100%); }
+.pd-base { flex: none; width: 100%; height: calc(var(--u) * 6.5); border-radius: calc(var(--u) * 1.6); box-shadow: inset 0 calc(var(--u) * 0.9) 0 rgba(255, 255, 255, 0.55), 0 calc(var(--u) * 1.6) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.16); }
+.pd-item.lugar-1 .pd-base { background: linear-gradient(180deg, #f6c52b, #c58d05); }
+.pd-item.lugar-2 .pd-base { background: linear-gradient(180deg, #cbd1d7, #959ea6); }
+.pd-item.lugar-3 .pd-base { background: linear-gradient(180deg, #dd9a68, #ac6434); }
+.pd-nome { max-width: 100%; font-size: min(calc(var(--u) * 7.6), calc(var(--w, 27cqw) / (var(--l, 9) * 0.74))); font-weight: 900; line-height: 1.05; text-transform: uppercase; overflow-wrap: break-word; }
+.pd-item.lugar-1 .pd-nome { font-size: min(calc(var(--u) * 9), calc(var(--w, 27cqw) / (var(--l, 9) * 0.74))); }
+.pd-cidade { font-size: min(calc(var(--u) * 4.6), 2.9cqw); font-weight: 700; line-height: 1.1; }
+.pd-traco { flex: none; width: 76%; height: 2px; margin: calc(var(--u) * 0.6) 0; background: rgba(15, 74, 36, 0.28); }
+.pd-dado { display: flex; align-items: center; justify-content: center; gap: 0.4em; font-size: min(calc(var(--u) * 6.4), 3.9cqw); font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.pd-dado.forte { font-weight: 900; }
+.pd-dado.menor { font-size: min(calc(var(--u) * 4.4), 2.8cqw); }
+.pd-dado svg { flex: none; width: 1.15em; height: 1.15em; }
+.pd-dado i, .pd-media i { font-style: normal; }
+.pd-media { display: flex; align-items: center; gap: 0.2em; font-size: min(calc(var(--u) * 11), 5.4cqw); font-weight: 900; line-height: 1; white-space: nowrap; }
+.pd-media small { font-size: 0.45em; font-weight: 800; text-transform: uppercase; }
+.pd-empate { font-size: min(calc(var(--u) * 3.8), 2.4cqw); font-weight: 800; color: #7a4a00; background: #fff7dc; border: 1px solid #c99a2e; border-radius: 99px; padding: 0 0.8em; }
+.tx .pd-item.clicavel:hover .pd-bloco, .tp .pd-item:hover .pd-bloco { filter: brightness(1.05); }
+
+/* títulos em forma de faixa, com o ícone num círculo */
+.pd-cab.pd-cab { display: flex; align-items: center; gap: 12px; }
+.pd-pill { display: inline-flex; align-items: center; gap: 0.7em; min-width: 0; padding: 0 1.4em 0 0; border-radius: 999px; background: linear-gradient(100deg, #0f4a24, #1d6b33); color: #fff; line-height: 1.2; box-shadow: 0 4px 12px rgba(15, 74, 36, 0.25); }
+.pd-pill .tx-ic, .pd-pill .tp-ic { width: 2.5em; height: 2.5em; min-width: 0; min-height: 0; margin: -0.25em 0; border: 3px solid #fff; background: #1d5e2c; box-shadow: 0 0 0 2px #1d5e2c; }
+
+/* quadros de números e rodapé do desempate */
+.tp .tp-kpis div svg { box-sizing: content-box; padding: 0.7vh; border-radius: 50%; background: #d3e8c9; }
+.tx .tx-kpis div svg { box-sizing: content-box; padding: 0.5vh; border-radius: 50%; background: #d3e8c9; }
+.tp .tx-nota { position: relative; text-align: left; padding-left: calc(1.6vw + 3em); min-height: 3em; }
+.tp .tx-nota::before { content: "i"; position: absolute; left: 1vw; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 50%; background: #1d5e2c; color: #fff; font: 900 1em/1 Georgia, serif; }
+
+/* celular e telas baixas: o pódio tem altura fixa e a página rola */
+@media (max-width: 980px), (max-height: 560px) {
+  .pd { flex: none; height: 380px; }
+  .pd-pill { font-size: 0.95em; }
+}

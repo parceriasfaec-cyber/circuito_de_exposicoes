@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AtualizarSozinho from "@/components/AtualizarSozinho";
 import Icone from "@/components/Icone";
+import MedalhaPodio, { letrasDoNome } from "@/components/MedalhaPodio";
 import PaginaPublica from "@/components/PaginaPublica";
 import { AvaliadoresProvider, Clicavel, type Etapa } from "./Avaliadores";
 import RestoRanking from "./RestoRanking";
@@ -98,26 +99,30 @@ export default async function RankingExposicoes() {
         <h1 className="tx-geral">Avaliações do Circuito Cearense de Exposição {ano}</h1>
         {/* ---------- Ranking ---------- */}
         <section className="tx-card">
-          <h2 className="tx-titulo">
-            <span className="tx-ic"><Icone nome="trofeu" tamanho={22} /></span>
-            Ranking das Etapas
+          <h2 className="tx-titulo pd-cab">
+            <span className="pd-pill">
+              <span className="tx-ic"><Icone nome="trofeu" tamanho={22} /></span>
+              Ranking das Etapas
+            </span>
             <Link href="/ranking-exposicoes/completo" className="tx-link-tabela">tabela completa ›</Link>
           </h2>
 
           <RestoRanking total={resto.length} podio={(
-          <div className="tx-podio">
+          <div className="pd n3">
             {ordemPodio.map((item, i) =>
               item ? (
-                <Clicavel key={item.r.nome} id={item.r.exposicao_id} className={`tx-degrau lugar-${item.lugar}`}>
-                  <span className="tx-podio-cidade">{separar(item.r.nome).cidade}</span>
-                  <strong className="tx-podio-nome">{separar(item.r.nome).evento}</strong>
-                  <span className="tx-podio-media">{formatarMedia(item.r.media_produtor)}</span>
-                  <div className="tx-bloco">
-                    <span className={`tx-medalha m${item.lugar}`}>{item.lugar}</span>
+                <Clicavel key={item.r.nome} id={item.r.exposicao_id} className={`pd-item lugar-${item.lugar}`}>
+                  <MedalhaPodio lugar={item.lugar} />
+                  <div className="pd-bloco">
+                    <strong className="pd-nome" style={letrasDoNome(separar(item.r.nome).evento)}>{separar(item.r.nome).evento}</strong>
+                    <span className="pd-cidade">{separar(item.r.nome).cidade}</span>
+                    <span className="pd-traco" />
+                    <span className="pd-media"><small>Média</small>{formatarMedia(item.r.media_produtor)}</span>
                   </div>
+                  <span className="pd-base" />
                 </Clicavel>
               ) : (
-                <div key={`vazio-${i}`} className="tx-degrau vazio" />
+                <div key={`vazio-${i}`} className="pd-item vazio" />
               ),
             )}
           </div>
@@ -138,7 +143,7 @@ export default async function RankingExposicoes() {
                     {!sem && (
                       <div className="tx-linha2">
                         <div className="tx-barra"><span style={{ width: `${Math.min(100, ((r.media_produtor ?? 0) / MEDIA_MAX) * 100)}%` }} /></div>
-                        <span className="tx-info">{r.pontos.toLocaleString("pt-BR")} pts · {r.questionarios} aval.</span>
+                        <span className="tx-info">{r.questionarios} aval.</span>
                         {d && d !== "total" && d !== "peso" && <span className="tx-chip">P{d.pergunta} {formatarMedia(d.nota)}</span>}
                         {d === "peso" && <span className="tx-chip">Peso</span>}
                         {d === "total" && <span className="tx-chip">Empate</span>}
@@ -154,9 +159,11 @@ export default async function RankingExposicoes() {
 
         {/* ---------- Participantes ---------- */}
         <section className="tx-card">
-          <h2 className="tx-titulo">
-            <span className="tx-ic"><Icone nome="usuarios" tamanho={22} /></span>
-            Quem já avaliou, por etapa
+          <h2 className="tx-titulo pd-cab">
+            <span className="pd-pill">
+              <span className="tx-ic"><Icone nome="usuarios" tamanho={22} /></span>
+              Quem já avaliou, por etapa
+            </span>
           </h2>
           <div className="tx-kpis">
             <div><Icone nome="usuarios" tamanho={20} /><strong>{t.produtores}</strong><small>Participantes</small></div>
