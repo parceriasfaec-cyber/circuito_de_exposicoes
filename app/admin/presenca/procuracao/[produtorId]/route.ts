@@ -18,6 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ produtor
       "Content-Type": p.tipo,
       "Content-Disposition": `inline; filename="${encodeURIComponent(p.nome_arquivo)}"`,
       "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

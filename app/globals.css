@@ -3772,3 +3772,25 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 
 /* Título do grupo aberto volta ao verde de antes */
 .lateral-sanfona.com-ativo .lateral-cab { background: linear-gradient(135deg, #43b94f, #2f9a42); }
+
+/* Painel de votação: Resultado mais proporcional à tela */
+.vc2-resultado .ranking-cidades { gap: 8px; }
+.vc2-resultado .ranking-cidade { border-radius: 14px; padding: 8px 16px 8px 10px; gap: 10px; min-height: 58px; }
+.vc2-resultado .ranking-cidade .pos { font-size: 1.15rem; gap: 10px; min-width: 5.2rem; }
+.vc2-resultado .ranking-cidade .estrela-pos { width: 42px; height: 42px; font-size: 22px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); }
+.vc2-resultado .ranking-cidade .nome { font-size: 1.05rem; font-weight: 800; }
+.vc2-resultado .ranking-cidade .votos { font-size: 1.05rem; }
+.vc2-resultado .ranking-cidade .pontos-cidade { font-size: 0.8rem; }
+.vc2-resultado .selo-classificada { font-size: 0.68rem; padding: 1px 9px; }
+.vc2-res-topo { gap: 12px; margin-bottom: 10px; }
+.vc2-res-icone { width: 42px; height: 42px; }
+.vc2-res-icone svg { width: 21px; height: 21px; }
+.vc2-res-titulo strong { font-size: 1.2rem; }
+.vc2-res-titulo small { font-size: 0.82rem; }
+.vc2-res-pill { padding: 6px 13px; font-size: 0.82rem; }
+.vc2-desempate { padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; }
+.vc2-info { width: 22px; height: 22px; font-size: 0.85rem; }
+
+/* Nota de desempate um pouco maior */
+.vc2-desempate { padding: 12px 16px; font-size: 0.93rem; line-height: 1.45; }
+.vc2-info { width: 24px; height: 24px; font-size: 0.95rem; }
