@@ -1,3 +1,4 @@
+import MedalhaPodio from "@/components/MedalhaPodio";
 import { formatarMedia } from "@/lib/escala";
 import { nomeCurto } from "@/lib/texto";
 
@@ -15,8 +16,21 @@ export type Ranking = {
   media_produtor: number | null;
 };
 
-/** Tabela completa do ranking das etapas (Painel do Organizador e telão). */
-export default function TabelaRankingEtapas({ ranking }: { ranking: Ranking[] }) {
+/** Ícones do cabeçalho na versão do painel. */
+const ICONES = {
+  posicao: <path d="M4 20v-8h4v8zM10 20V4h4v16zM16 20v-11h4v11z" />,
+  exposicao: <path fillRule="evenodd" d="M12 2l9 6v13H3V8zm-5 9v8h10v-8zm1.8 1l3.2 2.7 3.2-2.7.9 1-2.8 2.4 2.8 2.4-.9 1-3.2-2.7-3.2 2.7-.9-1 2.8-2.4-2.8-2.4z" />,
+  avaliacoes: <path fillRule="evenodd" d="M9 2h6v2h4v18H5V4h4zm1.5 15.5l6-6-1.6-1.6-4.4 4.4-1.9-1.9L7 14z" />,
+  pontos: <path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" />,
+  media: <path d="M4 20v-6h4v6zM10 20v-10h4v10zM16 20V4h4v16z" />,
+};
+
+/** Tabela completa do ranking das etapas (Painel do Organizador e telão). `painel` = versão enfeitada para projetar. */
+export default function TabelaRankingEtapas({ ranking, painel = false }: { ranking: Ranking[]; painel?: boolean }) {
+  const cab = (icone: keyof typeof ICONES, texto: string) =>
+    painel ? (
+      <span className="rk-cab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`rk-ic ${icone}`}>{ICONES[icone]}</svg>{texto}</span>
+    ) : texto;
   // Exposições com a mesma média: mostra embaixo a pergunta que decidiu o desempate (a primeira entre 2, 5 e 9 com notas diferentes).
   const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "peso" | null => {
     if (r.media_produtor === null) return null;
@@ -32,7 +46,10 @@ export default function TabelaRankingEtapas({ ranking }: { ranking: Ranking[] })
     <div className="tabela">
       <table className="tabela-simples ranking-exposicoes">
         <thead>
-          <tr><th>Posição</th><th>Exposição</th><th className="num">Avaliações</th><th className="num">Pontos</th><th className="num">Média</th></tr>
+          <tr>
+            <th>{cab("posicao", "Posição")}</th><th>{cab("exposicao", "Exposição")}</th><th className="num">{cab("avaliacoes", "Avaliações")}</th>
+            <th className="num">{cab("pontos", "Pontos")}</th><th className="num">{cab("media", "Média")}</th>
+          </tr>
         </thead>
         <tbody>
           {ranking.map((r) => {
@@ -40,8 +57,14 @@ export default function TabelaRankingEtapas({ ranking }: { ranking: Ranking[] })
             return (
               <tr key={r.nome} className={medalha ? `podio ${medalha}` : undefined}>
                 <td className="posicao">
-                  {medalha ? <span className={`medalha ${medalha}`}>★</span> : <span className="medalha vazia" />}
-                  {r.posicao}º
+                  {painel ? (
+                    medalha ? <MedalhaPodio lugar={r.posicao} louros /> : `${r.posicao}º`
+                  ) : (
+                    <>
+                      {medalha ? <span className={`medalha ${medalha}`}>★</span> : <span className="medalha vazia" />}
+                      {r.posicao}º
+                    </>
+                  )}
                 </td>
                 <td title={r.nome}><strong>{nomeCurto(r.nome)}</strong></td>
                 <td className="num">{r.questionarios}</td>

@@ -3533,3 +3533,21 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .pd { flex: none; height: 380px; }
   .pd-pill { font-size: 0.95em; }
 }
+
+/* Tabela completa: ícones no cabeçalho, medalhas com louros e média em pílula */
+.rk-cab { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; }
+.rk-ic { flex: none; width: 1.35em; height: 1.35em; }
+.rk-ic.pontos { color: #ffc928; }
+.rk-completo .ranking-exposicoes thead th { background: linear-gradient(180deg, #17662f, #0d4721); }
+.rk-completo .ranking-exposicoes .pd-medalha { --u: calc(var(--f, 15px) * 0.09); display: inline-grid; vertical-align: middle; margin: 0; isolation: isolate; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+.rk-completo .ranking-exposicoes .pd-medalha.m1 { width: calc(var(--u) * 17); height: calc(var(--u) * 17); }
+.rk-completo .ranking-exposicoes .pd-medalha b, .rk-completo .ranking-exposicoes .pd-medalha.m1 b { font-size: calc(var(--u) * 8.6); color: #1f2a1c; }
+.rk-completo .ranking-exposicoes .pd-medalha.m2 { --folha-haste: #8f99a2; --folha-1: #a3acb5; --folha-2: #c2c9d0; }
+.rk-completo .ranking-exposicoes .pd-medalha.m3 { --folha-haste: #a35a2a; --folha-1: #bd6f3a; --folha-2: #da9462; }
+.rk-completo .ranking-exposicoes .pd-louros { width: 150%; }
+.rk-completo .ranking-exposicoes td:last-child strong,
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill { display: inline-block; min-width: 4.4em; padding: 0.06em 0.4em; border-radius: 999px; background: #d9edc8; color: #1f2a1c; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.ouro { background: #ffc225; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.prata { background: #c3c9cf; }
+.rk-completo .ranking-exposicoes td:last-child strong.media-pill.bronze { background: #eca661; }
+.rk-completo .ranking-exposicoes td.num, .rk-completo .ranking-exposicoes td:nth-child(3) { color: #1f2a1c; }

@@ -29,7 +29,7 @@ export default async function RankingCompleto() {
           <span>Ranking das Avaliações das Etapas do Circuito Cearense de Exposição {ciclo?.ano ?? ""}</span>
           <Link href="/ranking-exposicoes" className="rk-voltar">‹ pódio</Link>
         </h1>
-        <TabelaRankingEtapas ranking={ranking} />
+        <TabelaRankingEtapas ranking={ranking} painel />
       </section>
     </main>
   );
