@@ -175,7 +175,7 @@ export default async function RankingExposicoes() {
               <Clicavel como="li" key={p.nome} id={p.exposicao_id}>
                 <div className="tx-part-linha">
                   <strong>{separar(p.nome).evento}</strong>
-                  <span><b>{p.responderam}</b> de {p.na_lista} avaliaram</span>
+                  <span><b>{p.responderam}</b> de {p.na_lista} avaliaram <em className="tx-part-pct">{p.na_lista ? Math.round((p.responderam / p.na_lista) * 100) : 0}%</em></span>
                 </div>
                 <div className="tx-part-barra">
                   <span className="total" style={{ width: `${(p.na_lista / maior) * 100}%` }} />

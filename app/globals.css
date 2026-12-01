@@ -3794,3 +3794,14 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 /* Nota de desempate um pouco maior */
 .vc2-desempate { padding: 12px 16px; font-size: 0.93rem; line-height: 1.45; }
 .vc2-info { width: 24px; height: 24px; font-size: 0.95rem; }
+
+/* Percentual ao lado de "X de Y avaliaram" */
+.tx-part-pct { font-style: normal; font-weight: 800; color: #b07a00; margin-left: 0.35em; }
+
+/* Percentual discreto: menor, mais leve e na cor do texto */
+.tx-part-pct { font-weight: 500; font-size: 0.85em; color: #7a867a; margin-left: 0.3em; }
+.tx-part-pct::before { content: "("; }
+.tx-part-pct::after { content: ")"; }
+
+/* Percentual em negrito */
+.tx-part-pct { font-weight: 800; color: #123d22; font-size: 0.9em; }
