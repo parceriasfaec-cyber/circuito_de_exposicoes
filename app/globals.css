@@ -3584,3 +3584,55 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .vc2-resultado .ranking-cidade.lugar-1 { background: #fdeeb8; }
 .vc2-resultado .ranking-cidade.lugar-2 { background: #e4e8ed; }
 .vc2-resultado .ranking-cidade.lugar-3 { background: #f7dcc5; }
+
+/* Relatórios (admin): participação, presença e avaliação por exposição */
+.rel-barra { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.rel-escolha { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 240px; }
+.rel-chip { padding: 6px 14px; border-radius: 999px; border: 1px solid #cfe5c8; background: #fff; color: var(--verde-escuro); font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+.rel-chip:hover { background: #f1f8ee; }
+.rel-chip.ativo { background: var(--verde-escuro); color: #fff; border-color: var(--verde-escuro); }
+.rel-secao { margin-bottom: 28px; }
+.rel-titulo { margin: 6px 0 10px; color: var(--verde-escuro); font-size: 1.35rem; }
+.rel-titulo small { font-size: 0.9rem; font-weight: 600; color: var(--suave); margin-left: 6px; }
+.rel-resumo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+.rel-resumo > div { background: #eaf3e2; border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; }
+.rel-resumo b { font-size: 1.6rem; color: var(--verde-escuro); line-height: 1.1; }
+.rel-resumo span { font-size: 0.85rem; color: var(--suave); }
+.rel-tabela { width: 100%; border-collapse: collapse; background: #fff; }
+.rel-tabela th { text-align: left; background: var(--verde-escuro); color: #fff; padding: 8px 10px; font-size: 0.85rem; }
+.rel-tabela td { padding: 7px 10px; border-bottom: 1px solid #e3eddc; vertical-align: top; }
+.rel-tabela tbody tr:nth-child(even) td { background: #f6faf2; }
+.rel-tabela .centro { text-align: center; white-space: nowrap; }
+.rel-tabela small { color: var(--suave); }
+.rel-tabela .rel-repr { display: block; }
+.rel-sim { color: #1d5e2c; font-weight: 800; }
+.rel-nao { color: #a33a2a; font-weight: 700; }
+@media (max-width: 720px) { .rel-resumo { grid-template-columns: repeat(2, 1fr); } }
+@media print {
+  .rel-nova-pagina { break-before: page; }
+  .rel-secao { margin-bottom: 0; }
+  .rel-tabela thead { display: table-header-group; }
+  .rel-tabela tr { break-inside: avoid; }
+  .rel-tabela th { background: #1d5e2c !important; color: #fff !important; }
+  .rel-resumo { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* Lista suspensa das exposições (Relatórios) */
+.rel-sel { position: relative; flex: 1; min-width: 260px; max-width: 460px; }
+.rel-sel-botao { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1.5px solid #cfe5c8; border-radius: 12px; background: #fff; color: var(--verde-escuro); font: inherit; cursor: pointer; text-align: left; box-shadow: 0 1px 3px rgba(29, 94, 44, 0.08); }
+.rel-sel-botao:hover, .rel-sel-botao[aria-expanded="true"] { border-color: var(--verde-escuro); }
+.rel-sel-botao strong { flex: 1; font-size: 1.02rem; }
+.rel-sel-rotulo { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); }
+.rel-sel-lista { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1.5px solid #cfe5c8; border-radius: 12px; box-shadow: 0 12px 30px rgba(15, 40, 22, 0.2); max-height: 60vh; overflow-y: auto; }
+.rel-sel-lista a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 12px; border-radius: 8px; color: var(--verde-escuro); text-decoration: none; font-weight: 700; }
+.rel-sel-lista a small { color: var(--suave); font-weight: 600; white-space: nowrap; }
+.rel-sel-lista a:hover { background: #eaf3e2; }
+.rel-sel-lista a.ativo { background: var(--verde-escuro); color: #fff; }
+.rel-sel-lista a.ativo small { color: #d9edc8; }
+
+/* Título da exposição em destaque no relatório */
+.rel-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 8px 0 12px; padding: 14px 20px; border-radius: 14px; background: var(--verde-escuro); color: #fff; font-size: 2rem; font-weight: 900; line-height: 1.1; letter-spacing: 0.01em; border-left: 10px solid #f2b705; }
+.rel-titulo small { font-size: 1.05rem; font-weight: 700; color: #d9edc8; margin: 0; }
+@media print {
+  .rel-titulo { font-size: 2rem; padding: 10px 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

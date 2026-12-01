@@ -1,0 +1,142 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import CabecalhoAdmin from "@/components/CabecalhoAdmin";
+import { cicloEscolhido } from "@/lib/ciclo";
+import { anoCredenciamento } from "@/lib/credenciamento";
+import { sql, tentar } from "@/lib/db";
+import { ehAdmin } from "@/lib/sessao";
+import BotaoPdf from "../diagnostico/BotaoPdf";
+import SeletorExposicao from "./SeletorExposicao";
+
+export const dynamic = "force-dynamic";
+
+type Expo = { id: string; nome: string; municipio: string; data: string | null };
+type Linha = {
+  exposicao_id: string; codigo: string; nome: string; empresa: string | null; municipio: string;
+  presente: boolean; hora: string | null; representante_nome: string | null; avaliou: boolean; votou: boolean;
+};
+
+const pct = (n: number, t: number) => (t ? `${Math.round((n / t) * 100)}%` : "0%");
+
+/** Relatório para imprimir: por exposição, quem participa, quem está presente e quem já avaliou. */
+export default async function Relatorios({ searchParams }: { searchParams: Promise<{ ciclo?: string; expo?: string }> }) {
+  if (!(await ehAdmin())) redirect("/admin");
+  const params = await searchParams;
+  const { ciclo, ciclos } = await cicloEscolhido(params.ciclo);
+  const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
+  const ano = await anoCredenciamento();
+
+  const expos = await tentar(() => sql()<Expo[]>`
+    select e.id, e.nome, e.municipio, to_char(e.data_inicio::date, 'DD/MM/YYYY') data
+    from exposicoes e where e.ciclo_id = ${cid} order by e.data_inicio, e.nome`);
+
+  const consulta = (comRepresentante: boolean) => tentar(() => sql()<Linha[]>`
+    select e.id exposicao_id, p.codigo, p.nome, p.empresa, p.municipio,
+           (pr.produtor_id is not null) presente,
+           to_char(pr.marcado_em at time zone 'America/Fortaleza', 'DD/MM HH24:MI') hora,
+           ${comRepresentante ? sql()`pr.representante_nome` : sql()`null::text`} representante_nome,
+           exists (select 1 from avaliacoes a where a.produtor_id = p.id and a.exposicao_id = e.id) avaliou,
+           exists (select 1 from votos_cidades v where v.produtor_id = p.id and v.ano = ${ano}) votou
+    from exposicoes e
+    join participacoes pa on pa.exposicao_id = e.id
+    join produtores p on p.id = pa.produtor_id
+    left join presencas pr on pr.produtor_id = p.id and pr.ciclo_id = e.ciclo_id
+    where e.ciclo_id = ${cid}
+    order by p.nome`, 15000);
+  let linhas: Linha[];
+  try { linhas = await consulta(true); } catch { linhas = await consulta(false); }
+
+  const escolhida = params.expo ? expos.find((e) => e.id === params.expo) : null;
+  const mostrar = escolhida ? [escolhida] : expos;
+  const qs = (expo?: string) => {
+    const sp = new URLSearchParams();
+    if (ciclo) sp.set("ciclo", ciclo.id);
+    if (expo) sp.set("expo", expo);
+    const s = sp.toString();
+    return `/admin/relatorios${s ? `?${s}` : ""}`;
+  };
+  const gerado = new Date().toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).replace(",", " às");
+
+  return (
+    <>
+      <CabecalhoAdmin
+        titulo="Relatórios"
+        subtitulo="Por exposição: quem participa, quem está presente e quem já avaliou. Escolha uma etapa ou todas e toque em imprimir."
+        ciclos={ciclos}
+        ciclo={ciclo}
+      />
+
+      <div className="rel-barra nao-imprimir">
+        <SeletorExposicao
+          opcoes={[
+            { href: qs(), rotulo: "Todas as exposições", detalhe: `${expos.length} exposições`, ativo: !escolhida },
+            ...expos.map((e) => ({ href: qs(e.id), rotulo: e.nome, detalhe: e.data ?? undefined, ativo: escolhida?.id === e.id })),
+          ]}
+        />
+        <BotaoPdf arquivo={`Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
+      </div>
+
+      {mostrar.length === 0 && <p className="suave">Nenhuma exposição neste ano.</p>}
+
+      {mostrar.map((e, i) => {
+        const lista = linhas.filter((l) => l.exposicao_id === e.id);
+        const presentes = lista.filter((l) => l.presente).length;
+        const avaliaram = lista.filter((l) => l.avaliou).length;
+        const votaram = lista.filter((l) => l.votou).length;
+        const presentesSem = lista.filter((l) => l.presente && !l.avaliou).length;
+        return (
+          <section key={e.id} className={`rel-secao${i > 0 ? " rel-nova-pagina" : ""}`}>
+            <div className="diag-impresso so-imprimir">
+              <div className="diag-impresso-logos">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" width={900} height={331} />
+                <span className="diag-impresso-sep" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+              </div>
+              <div className="diag-impresso-texto">
+                <strong>Relatório de participação</strong>
+                <span>{ciclo?.nome} · gerado em {gerado}</span>
+              </div>
+            </div>
+
+            <h2 className="rel-titulo">{e.nome} <small>{e.municipio}{e.data ? ` · ${e.data}` : ""}</small></h2>
+            <div className="rel-resumo">
+              <div><b>{lista.length}</b><span>participantes</span></div>
+              <div><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></div>
+              <div><b>{avaliaram}</b><span>avaliaram as exposições ({pct(avaliaram, lista.length)})</span></div>
+              <div><b>{votaram}</b><span>votaram nos municípios ({pct(votaram, lista.length)})</span></div>
+              <div><b>{presentesSem}</b><span>presentes que ainda não avaliaram</span></div>
+            </div>
+
+            {lista.length === 0 ? (
+              <p className="suave">Nenhum participante cadastrado nesta exposição.</p>
+            ) : (
+              <table className="rel-tabela">
+                <thead>
+                  <tr><th>ID</th><th>Expositor</th><th>Município</th><th className="centro">Presente</th><th className="centro">Avaliou exposições</th><th className="centro">Votou nos municípios</th></tr>
+                </thead>
+                <tbody>
+                  {lista.map((l) => (
+                    <tr key={l.codigo}>
+                      <td>{l.codigo}</td>
+                      <td>
+                        {l.nome}
+                        {l.empresa && <small> · {l.empresa}</small>}
+                        {l.representante_nome && <small className="rel-repr">Representante: {l.representante_nome}</small>}
+                      </td>
+                      <td>{l.municipio}</td>
+                      <td className="centro">{l.presente ? <span className="rel-sim">Sim{l.hora ? <small> {l.hora}</small> : null}</span> : <span className="rel-nao">Não</span>}</td>
+                      <td className="centro">{l.avaliou ? <span className="rel-sim">Sim</span> : <span className="rel-nao">Não</span>}</td>
+                      <td className="centro">{l.votou ? <span className="rel-sim">Sim</span> : <span className="rel-nao">Não</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
+}

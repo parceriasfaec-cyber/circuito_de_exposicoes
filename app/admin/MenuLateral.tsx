@@ -19,6 +19,7 @@ const grupos: Grupo[] = [
       { href: "/admin/exposicoes", rotulo: "Etapas do Circuito", icone: "trofeu" },
       { href: "/admin/produtores", rotulo: "Expositores", icone: "usuarios" },
       { href: "/admin/presenca", rotulo: "Presença no evento", icone: "check" },
+      { href: "/admin/relatorios", rotulo: "Relatórios", icone: "documento" },
       { href: "/admin/ciclos", rotulo: "Anos do Circuito", icone: "calendario" },
     ],
   },
