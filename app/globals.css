@@ -3604,7 +3604,7 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .rel-tabela tbody tr:nth-child(even) td { background: #f6faf2; }
 .rel-tabela .centro { text-align: center; white-space: nowrap; }
 .rel-tabela small { color: var(--suave); }
-.rel-tabela .rel-repr { display: block; }
+.rel-tabela .rel-repr { display: block; font-weight: 800; }
 .rel-sim { color: #1d5e2c; font-weight: 800; }
 .rel-nao { color: #a33a2a; font-weight: 700; }
 @media (max-width: 720px) { .rel-resumo { grid-template-columns: repeat(2, 1fr); } }
