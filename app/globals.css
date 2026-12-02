@@ -2021,7 +2021,7 @@ button.filtro { font: inherit; font-weight: 700; font-size: 0.95rem; cursor: poi
 @media print {
   /* Margem zero tira o endereço e a data que o navegador coloca no topo e no rodapé; o espaço vem do padding. */
   @page { size: A4; margin: 0; }
-  html { font-size: 10.5px !important; }
+  html { font-size: 12px !important; }
   html, body { background: #fff !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   .lateral, .nao-imprimir, .admin-cab, .admin-principal > .suave { display: none !important; }
