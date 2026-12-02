@@ -11,7 +11,7 @@ import SeletorExposicao from "./SeletorExposicao";
 
 export const dynamic = "force-dynamic";
 
-type Expo = { id: string; nome: string; municipio: string; data: string | null };
+type Expo = { id: string; nome: string; municipio: string; data: string | null; data_fim: string | null; responsavel: string | null };
 type Linha = {
   exposicao_id: string; codigo: string; nome: string; empresa: string | null; municipio: string;
   presente: boolean; hora: string | null; representante_nome: string | null; avaliou: boolean; votou: boolean;
@@ -41,7 +41,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const ano = await anoCredenciamento();
 
   const expos = await tentar(() => sql()<Expo[]>`
-    select e.id, e.nome, e.municipio, to_char(e.data_inicio::date, 'DD/MM/YYYY') data
+    select e.id, e.nome, e.municipio, to_char(e.data_inicio::date, 'DD/MM/YYYY') data, to_char(e.data_fim::date, 'DD/MM/YYYY') data_fim, e.responsavel
     from exposicoes e where e.ciclo_id = ${cid} order by e.data_inicio, e.nome`);
 
   const consulta = (comRepresentante: boolean) => tentar(() => sql()<Linha[]>`
@@ -114,7 +114,8 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               </div>
             </div>
 
-            <h2 className="rel-titulo">{e.nome} <small>{e.municipio}{e.data ? ` · ${e.data}` : ""}</small></h2>
+            <h2 className="rel-titulo">{e.nome} <small>{e.municipio}{e.data ? ` · ${e.data}${e.data_fim && e.data_fim !== e.data ? ` a ${e.data_fim}` : ""}` : ""}</small></h2>
+            {e.responsavel && <p className="rel-resp">Responsável: <b>{e.responsavel}</b></p>}
             <div className="rel-resumo">
               <div><Icone nome="usuarios" tamanho={40} /><p><b>{lista.length}</b><span>participantes</span></p></div>
               <div><Icone nome="calendario" tamanho={40} /><p><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></p></div>

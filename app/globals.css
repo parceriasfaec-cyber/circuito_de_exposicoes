@@ -3842,3 +3842,6 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .tx-geral::before { clip-path: none; border-radius: 0.55em; transform: skewX(-22deg); background: linear-gradient(180deg, #1c6c32, #0f4a24); }
 .tx-geral::after { left: calc(100% + 0.5em); width: 2.2em; transform: skewX(-22deg); }
 @media (max-width: 1199px) { .tx-geral { padding: 8px 1.8em; } .tx-geral::after { left: calc(100% + 0.3em); width: 1.5em; } }
+
+/* Relatórios: nome do responsável da exposição, logo abaixo do título */
+.rel-resp { margin: 0 0 10px; font-size: 1rem; color: var(--verde-escuro); }
