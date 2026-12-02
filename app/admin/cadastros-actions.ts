@@ -174,9 +174,11 @@ export async function salvarProdutor(_: EstadoForm, form: FormData): Promise<Est
     return { erro: "Não foi possível salvar." };
   }
   revalidatePath("/admin");
-  // Continua no registro que está sendo editado.
-  const voltarPara = texto(form, "voltar") === "presenca" ? "&voltar=presenca" : "";
-  redirect(`/admin/produtores/${salvoId}?ok=${Date.now()}&ciclo=${cicloProd}${voltarPara}`);
+  // Vindo da Presença, continua no registro; vindo de Expositores, volta para a lista já pesquisando só esse expositor.
+  if (texto(form, "voltar") === "presenca") {
+    redirect(`/admin/produtores/${salvoId}?ok=${Date.now()}&ciclo=${cicloProd}&voltar=presenca`);
+  }
+  redirect(`/admin/produtores?${new URLSearchParams({ q: nome, ciclo: cicloProd, ok: String(Date.now()) })}`);
 }
 
 export async function excluirProdutor(form: FormData) {
