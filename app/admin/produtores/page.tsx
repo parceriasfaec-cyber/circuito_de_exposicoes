@@ -121,14 +121,13 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
             <tr>
               <th>Expositor</th>
               <th>ID</th>
-              <th><span className="prod-th"><Icone nome="local" tamanho={20} /> Município</span></th>
               <th><span className="prod-th"><Icone nome="capelo" tamanho={22} /> Exposições</span></th>
               <th className="direita"><span className="prod-th"><Icone nome="engrenagem" tamanho={20} /> Ações</span></th>
             </tr>
           </thead>
           <tbody>
             {visiveis.length === 0 && (
-              <tr><td colSpan={5} className="suave" style={{ textAlign: "center", padding: 24 }}>Nenhum expositor encontrado.</td></tr>
+              <tr><td colSpan={4} className="suave" style={{ textAlign: "center", padding: 24 }}>Nenhum expositor encontrado.</td></tr>
             )}
             {visiveis.map((l) => {
               const exps = l.exposicoes ?? [];
@@ -140,11 +139,11 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
                       <div>
                         <div className="nome">{l.nome}</div>
                         <div className="doc">{documentoCompleto(l.tipo_documento, l.documento)}</div>
+                        {l.municipio !== "Não informado" && <div className="doc prod-mun" style={{ display: "flex", alignItems: "center", gap: 4 }}><Icone nome="local" tamanho={14} /> {l.municipio}</div>}
                       </div>
                     </div>
                   </td>
                   <td className="c-id"><span className="prod-id">{l.codigo}</span></td>
-                  <td className="c-municipio">{l.municipio === "Não informado" ? <span className="suave">—</span> : <span className="prod-mun"><Icone nome="local" tamanho={18} /> {l.municipio}</span>}</td>
                   <td className="c-exposicoes">
                     {exps.length > 0 ? (
                       <ChipsExposicoes exposicoes={exps} />
