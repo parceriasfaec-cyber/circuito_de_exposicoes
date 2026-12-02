@@ -101,7 +101,7 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
             {expEscolhida && <input type="hidden" name="exp" value={expEscolhida} />}
             {campo !== "todos" && <input type="hidden" name="campo" value={campo} />}
             <Icone nome="busca" tamanho={20} />
-            <input type="text" name="q" defaultValue={busca} placeholder="Pesquisar expositor ou exposição..." aria-label="Pesquisar por expositor ou exposição" />
+            <input key={busca} type="text" name="q" defaultValue={busca} placeholder="Pesquisar expositor ou exposição..." aria-label="Pesquisar por expositor ou exposição" />
             {busca && <Link href={`/admin/produtores${params.ciclo ? `?ciclo=${params.ciclo}` : ""}`} className="prod-limpar" title="Limpar busca">×</Link>}
           </form>
           <div className="campos-busca" role="group" aria-label="Buscar em">
