@@ -3845,3 +3845,8 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 
 /* Relatórios: nome do responsável da exposição, logo abaixo do título */
 .rel-resp { margin: 0 0 10px; font-size: 1rem; color: var(--verde-escuro); }
+
+/* Expositores: as etiquetas das exposições quebram de linha em vez de empurrar a coluna Ações para fora da tela */
+.prod-chips { flex-wrap: wrap; }
+.prod-tabela td.c-exposicoes { min-width: 0; }
+.prod-quadro { overflow-x: auto; }
