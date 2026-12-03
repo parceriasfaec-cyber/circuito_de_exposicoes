@@ -98,24 +98,40 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
         ciclo={ciclo}
       />
 
-      <div className="rel-barra nao-imprimir" style={{ marginBottom: 8 }}>
-        <Link href={qsVisao()} className={`filtro${!porExpositor ? " ativo" : ""}`}>Por exposição</Link>{" "}
-        <Link href={qsVisao("expositores")} className={`filtro${porExpositor ? " ativo" : ""}`}>Todos os expositores</Link>
+      {/* Tudo numa linha só: o que ver, qual exposição e imprimir */}
+      <div className="rel-barra nao-imprimir" style={{ alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+        <div className="campos-busca" role="group" aria-label="O que mostrar" style={{ margin: 0 }}>
+          <Link href={qsVisao()} className={`campo-busca${!porExpositor ? " ativo" : ""}`} aria-current={!porExpositor}>Por exposição</Link>
+          <Link href={qsVisao("expositores")} className={`campo-busca${porExpositor ? " ativo" : ""}`} aria-current={porExpositor}>Todos os expositores</Link>
+        </div>
+        {!porExpositor && (
+          <SeletorExposicao
+            opcoes={[
+              { href: qs(), rotulo: "Todas as exposições", detalhe: `${expos.length} exposições`, ativo: !escolhida },
+              ...expos.map((e) => ({ href: qs(e.id), rotulo: e.nome, detalhe: e.data ?? undefined, ativo: escolhida?.id === e.id })),
+            ]}
+          />
+        )}
+        <span style={{ flex: 1 }} />
+        <BotaoPdf arquivo={porExpositor ? "Relatorio todos os expositores" : `Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
       </div>
+      <p className="suave nao-imprimir" style={{ margin: "0 0 14px" }}>
+        {porExpositor
+          ? "Lista de todos os expositores do ano, cada um com as exposições em que participou."
+          : "Para cada exposição: quem participa, quem está presente e quem já avaliou. Escolha uma exposição ou veja todas."}
+      </p>
 
       {porExpositor && (
         <section className="rel-secao">
-          <div className="rel-barra nao-imprimir"><BotaoPdf arquivo="Relatorio todos os expositores" rotulo="Imprimir / salvar PDF" /></div>
           <h2 className="rel-titulo">Todos os expositores <small>{listaExpositores.length} expositores · {ciclo?.nome} · gerado em {gerado}</small></h2>
           <div className="rel-quadro">
             <table className="rel-tabela">
-              <thead><tr><th>ID</th><th>Expositor</th><th>Município</th><th className="centro">Qtd.</th><th>Exposições em que participou</th></tr></thead>
+              <thead><tr><th>ID</th><th>Expositor</th><th className="centro">Qtd.</th><th>Exposições em que participou</th></tr></thead>
               <tbody>
                 {listaExpositores.map((x) => (
                   <tr key={x.codigo}>
                     <td>{x.codigo}</td>
                     <td>{x.nome}{x.empresa && <small> · {x.empresa}</small>}</td>
-                    <td>{x.municipio}</td>
                     <td className="centro">{x.exposicoes.length}</td>
                     <td>{x.exposicoes.join(" · ")}</td>
                   </tr>
@@ -125,16 +141,6 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           </div>
         </section>
       )}
-
-      <div className="rel-barra nao-imprimir" style={{ display: porExpositor ? "none" : undefined }}>
-        <SeletorExposicao
-          opcoes={[
-            { href: qs(), rotulo: "Todas as exposições", detalhe: `${expos.length} exposições`, ativo: !escolhida },
-            ...expos.map((e) => ({ href: qs(e.id), rotulo: e.nome, detalhe: e.data ?? undefined, ativo: escolhida?.id === e.id })),
-          ]}
-        />
-        <BotaoPdf arquivo={`Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
-      </div>
 
       {!porExpositor && mostrar.length === 0 && <p className="suave">Nenhuma exposição neste ano.</p>}
 
@@ -160,7 +166,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               </div>
             </div>
 
-            <h2 className="rel-titulo">{e.nome} <small>{e.municipio}{e.data ? ` · ${e.data}${e.data_fim && e.data_fim !== e.data ? ` a ${e.data_fim}` : ""}` : ""}</small></h2>
+            <h2 className="rel-titulo">{e.nome} <small>{e.data ? `${e.data}${e.data_fim && e.data_fim !== e.data ? ` a ${e.data_fim}` : ""}` : ""}</small></h2>
             {e.responsavel && <p className="rel-resp">Responsável: <b>{e.responsavel}</b></p>}
             <div className="rel-resumo">
               <div><Icone nome="usuarios" tamanho={40} /><p><b>{lista.length}</b><span>participantes</span></p></div>
