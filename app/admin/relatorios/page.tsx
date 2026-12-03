@@ -33,7 +33,7 @@ function Etiqueta({ sim, hora }: { sim: boolean; hora?: string | null }) {
 const pct = (n: number, t: number) => (t ? `${Math.round((n / t) * 100)}%` : "0%");
 
 /** Relatório para imprimir: por exposição, quem participa, quem está presente e quem já avaliou. */
-export default async function Relatorios({ searchParams }: { searchParams: Promise<{ ciclo?: string; expo?: string }> }) {
+export default async function Relatorios({ searchParams }: { searchParams: Promise<{ ciclo?: string; expo?: string; visao?: string }> }) {
   if (!(await ehAdmin())) redirect("/admin");
   const params = await searchParams;
   const { ciclo, ciclos } = await cicloEscolhido(params.ciclo);
@@ -62,6 +62,24 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
 
   const escolhida = params.expo ? expos.find((e) => e.id === params.expo) : null;
   const mostrar = escolhida ? [escolhida] : expos;
+  const porExpositor = params.visao === "expositores";
+  // Todos os expositores do ano, cada um com as exposições em que participou
+  const nomeExpo = new Map(expos.map((e) => [e.id, e]));
+  const expositores = new Map<string, { codigo: string; nome: string; empresa: string | null; municipio: string; exposicoes: string[] }>();
+  for (const l of linhas) {
+    const x = expositores.get(l.codigo) ?? { codigo: l.codigo, nome: l.nome, empresa: l.empresa, municipio: l.municipio, exposicoes: [] };
+    const e = nomeExpo.get(l.exposicao_id);
+    if (e) x.exposicoes.push(e.nome);
+    expositores.set(l.codigo, x);
+  }
+  const listaExpositores = [...expositores.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const qsVisao = (visao?: string) => {
+    const sp = new URLSearchParams();
+    if (ciclo) sp.set("ciclo", ciclo.id);
+    if (visao) sp.set("visao", visao);
+    const s = sp.toString();
+    return `/admin/relatorios${s ? `?${s}` : ""}`;
+  };
   const qs = (expo?: string) => {
     const sp = new URLSearchParams();
     if (ciclo) sp.set("ciclo", ciclo.id);
@@ -80,7 +98,35 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
         ciclo={ciclo}
       />
 
-      <div className="rel-barra nao-imprimir">
+      <div className="rel-barra nao-imprimir" style={{ marginBottom: 8 }}>
+        <Link href={qsVisao()} className={`filtro${!porExpositor ? " ativo" : ""}`}>Por exposição</Link>{" "}
+        <Link href={qsVisao("expositores")} className={`filtro${porExpositor ? " ativo" : ""}`}>Todos os expositores</Link>
+      </div>
+
+      {porExpositor && (
+        <section className="rel-secao">
+          <div className="rel-barra nao-imprimir"><BotaoPdf arquivo="Relatorio todos os expositores" rotulo="Imprimir / salvar PDF" /></div>
+          <h2 className="rel-titulo">Todos os expositores <small>{listaExpositores.length} expositores · {ciclo?.nome} · gerado em {gerado}</small></h2>
+          <div className="rel-quadro">
+            <table className="rel-tabela">
+              <thead><tr><th>ID</th><th>Expositor</th><th>Município</th><th className="centro">Qtd.</th><th>Exposições em que participou</th></tr></thead>
+              <tbody>
+                {listaExpositores.map((x) => (
+                  <tr key={x.codigo}>
+                    <td>{x.codigo}</td>
+                    <td>{x.nome}{x.empresa && <small> · {x.empresa}</small>}</td>
+                    <td>{x.municipio}</td>
+                    <td className="centro">{x.exposicoes.length}</td>
+                    <td>{x.exposicoes.join(" · ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <div className="rel-barra nao-imprimir" style={{ display: porExpositor ? "none" : undefined }}>
         <SeletorExposicao
           opcoes={[
             { href: qs(), rotulo: "Todas as exposições", detalhe: `${expos.length} exposições`, ativo: !escolhida },
@@ -90,9 +136,9 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
         <BotaoPdf arquivo={`Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
       </div>
 
-      {mostrar.length === 0 && <p className="suave">Nenhuma exposição neste ano.</p>}
+      {!porExpositor && mostrar.length === 0 && <p className="suave">Nenhuma exposição neste ano.</p>}
 
-      {mostrar.map((e, i) => {
+      {!porExpositor && mostrar.map((e, i) => {
         const lista = linhas.filter((l) => l.exposicao_id === e.id);
         const presentes = lista.filter((l) => l.presente).length;
         const avaliaram = lista.filter((l) => l.avaliou).length;
