@@ -124,6 +124,12 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
       {porExpositor && (
         <section className="rel-secao">
           <h2 className="rel-titulo">Todos os expositores <small>{listaExpositores.length} expositores · {ciclo?.nome} · gerado em {gerado}</small></h2>
+          <div className="rel-resumo">
+            <div><Icone nome="usuarios" tamanho={40} /><p><b>{listaExpositores.length}</b><span>expositores no total</span></p></div>
+            {expos.map((e) => (
+              <div key={e.id}><Icone nome="calendario" tamanho={40} /><p><b>{linhas.filter((l) => l.exposicao_id === e.id).length}</b><span>{e.nome}</span></p></div>
+            ))}
+          </div>
           <div className="rel-quadro">
             <table className="rel-tabela">
               <thead><tr><th>ID</th><th>Expositor</th><th className="centro">Qtd.</th><th>Exposições em que participou</th></tr></thead>
