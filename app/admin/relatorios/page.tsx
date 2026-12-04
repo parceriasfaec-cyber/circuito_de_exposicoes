@@ -87,6 +87,13 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
     const s = sp.toString();
     return `/admin/relatorios${s ? `?${s}` : ""}`;
   };
+  const qsExcel = () => {
+    const sp = new URLSearchParams();
+    if (ciclo) sp.set("ciclo", ciclo.id);
+    if (porExpositor) sp.set("visao", "expositores");
+    else if (escolhida) sp.set("expo", escolhida.id);
+    return `/admin/relatorios/excel?${sp.toString()}`;
+  };
   const gerado = new Date().toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).replace(",", " às");
 
   return (
@@ -113,6 +120,11 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           />
         )}
         <span style={{ flex: 1 }} />
+        <a
+          href={qsExcel()}
+          className="botao secundario com-icone pequeno nao-imprimir" download
+          title={porExpositor ? "Baixa a lista de todos os expositores em Excel" : escolhida ? `Baixa o relatório de ${escolhida.nome} em Excel` : "Baixa o resumo e uma aba para cada exposição"}
+        ><Icone nome="documento" tamanho={18} /> {porExpositor ? "Excel de todos os expositores" : escolhida ? "Excel desta exposição" : "Excel (uma aba por exposição)"}</a>
         <BotaoPdf arquivo={porExpositor ? "Relatorio todos os expositores" : `Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
       </div>
       <p className="suave nao-imprimir" style={{ margin: "0 0 14px" }}>
