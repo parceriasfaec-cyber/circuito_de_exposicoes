@@ -1,11 +1,14 @@
 import AtualizarSozinho from "@/components/AtualizarSozinho";
 import Icone from "@/components/Icone";
 import { cicloEscolhido } from "@/lib/ciclo";
-import { anoCredenciamento } from "@/lib/credenciamento";
+import { anoCredenciamento, formatarTelefone } from "@/lib/credenciamento";
+import { ehAdmin } from "@/lib/sessao";
+import { formatarData } from "@/lib/texto";
 import { cacheCurto, lerVotacaoCache, sql, tentar } from "@/lib/db";
 import { formatarMedia } from "@/lib/escala";
 import { dadosRankingCidades } from "@/lib/rankingCidades";
 import { nomeCurto } from "@/lib/texto";
+import ChipsMunicipios, { type DetalheMunicipio } from "./ChipsMunicipios";
 import Compartilhar from "./Compartilhar";
 import MapaCircuito, { type EtapaMapa } from "./MapaCircuito";
 import { MAPA_CEARA } from "@/lib/mapaCeara";
@@ -76,6 +79,25 @@ export default async function Indicadores() {
       from avaliacoes a join exposicoes e on e.id = a.exposicao_id where e.ciclo_id = ${cid}`)),
   ]);
 
+  // Organizador logado: os chips dos municípios abrem os dados do credenciamento (contato do responsável).
+  // Para o público (página aberta) esses dados nem saem do servidor.
+  let detalhes: DetalheMunicipio[] | null = null;
+  if (await ehAdmin()) {
+    const linhas = await tentar(() => sql()<{ nome: string; instituicao: string; responsavel: string; funcao: string; telefone: string | null; email: string; p1i: Date; p1f: Date; p2i: Date; p2f: Date; criado_em: Date; apresentou: boolean }[]>`
+      select m.nome, c.instituicao, c.responsavel, c.funcao, c.telefone, c.email,
+             c.periodo1_inicio p1i, c.periodo1_fim p1f, c.periodo2_inicio p2i, c.periodo2_fim p2f, c.criado_em, c.apresentou
+      from credenciamentos c join municipios m on m.codigo = c.municipio_codigo
+      where c.ano = ${ano} order by m.nome`);
+    const per = (i: Date, f: Date) => `${formatarData(i)} a ${formatarData(f)}`;
+    detalhes = linhas.map((l) => ({
+      nome: l.nome, instituicao: l.instituicao, responsavel: l.responsavel, funcao: l.funcao,
+      telefone: l.telefone ? formatarTelefone(l.telefone) : "", telefoneDigitos: l.telefone, email: l.email,
+      periodo1: per(l.p1i, l.p1f), periodo2: per(l.p2i, l.p2f),
+      enviado: l.criado_em.toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }),
+      apresentou: l.apresentou,
+    }));
+  }
+
   // Etapa "atual": a que está acontecendo hoje; se nenhuma, a última que já terminou.
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" });
   const emCurso = linhasMapa.findIndex((l) => iso(l.data_inicio) <= hoje && hoje <= iso(l.data_fim));
@@ -131,7 +153,7 @@ export default async function Indicadores() {
               <small>Total de municípios credenciados</small>
               {listaMunic.length > 0 && <em className="ind-ver">Ver quais são</em>}
             </summary>
-            {listaMunic.length > 0 && <div className="ind-chips">{listaMunic.map((m) => <span key={m.nome}>{m.nome}</span>)}</div>}
+            {listaMunic.length > 0 && <ChipsMunicipios nomes={listaMunic.map((m) => m.nome)} detalhes={detalhes} />}
           </details>
           <div className="ind-kpi"><span className="ind-ic"><Icone nome="estrela" tamanho={20} /></span><strong>{presentes}</strong><small>Expositores presentes no evento</small><Pavilhao /></div>
           <div className="ind-kpi"><span className="ind-ic"><Icone nome="checkCirculo" tamanho={20} /></span><strong>{avaliaram}</strong><small>Expositores que avaliaram as etapas</small><Prancheta /></div>

@@ -144,7 +144,7 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
                 const travado = l.votos > 0;
                 return (
                   <tr key={l.id} className={sim ? "linha-apresentou" : undefined}>
-                    <td>
+                    <td data-rotulo="Município">
                       <div className="cred-municipio">
                         <Icone nome="local" tamanho={22} className="cred-pino" />
                         <div>
@@ -153,13 +153,15 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td data-rotulo="Responsável">
                       <div className="nome" title={l.cpf ? `CPF ${l.cpf}` : undefined}>{l.responsavel}</div>
                       {l.funcao && <div className="doc">{l.funcao}</div>}
+                      {l.cpf && <div className="cred-linha cred-cpf"><Icone nome="documento" tamanho={16} /> CPF {l.cpf}</div>}
                       {l.telefone && (
                         <div className="cred-linha">
                           <Icone nome="telefone" tamanho={16} />
                           {l.telefoneDigitos ? <a href={`tel:${l.telefoneDigitos}`}>{l.telefone}</a> : <span>{l.telefone}</span>}
+                          {l.telefoneDigitos && <a className="cred-whats" href={`https://wa.me/55${l.telefoneDigitos.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a>}
                         </div>
                       )}
                       <div className="cred-linha">
@@ -167,12 +169,12 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
                         <a href={`mailto:${l.email}`}>{l.email}</a>
                       </div>
                     </td>
-                    <td>
+                    <td data-rotulo="Períodos sugeridos">
                       <div className="cred-linha periodo-linha"><Icone nome="calendario" tamanho={16} /> 01: {l.periodo1}</div>
                       <div className="cred-linha periodo-linha"><Icone nome="calendario" tamanho={16} /> 02: {l.periodo2}</div>
                       <div className="cred-linha cred-enviado"><span className="cred-ponto" aria-hidden="true" /> Enviado em {l.enviado}</div>
                     </td>
-                    <td style={{ textAlign: "center" }}>
+                    <td data-rotulo="Se apresentou?" style={{ textAlign: "center" }}>
                       <label className={`marcar-apresentou${sim ? " sim" : ""}`} title={sim ? (travado ? `Já recebeu ${l.votos} voto${l.votos > 1 ? "s" : ""}: não pode desmarcar` : "Apresentou (clique para desmarcar)") : "Marque quando o município fizer a apresentação"}>
                         <input
                           type="checkbox"
@@ -184,7 +186,7 @@ export default function ListaCredenciados({ linhas }: { linhas: LinhaCredenciado
                         <span className="marcar-apresentou-caixa" aria-hidden="true"><Icone nome="check" tamanho={18} /></span>
                       </label>
                     </td>
-                    <td style={{ textAlign: "center" }}>
+                    <td data-rotulo="Ações" style={{ textAlign: "center" }}>
                       <div className="acoes-linha">
                         <Link href={`/admin/proximo/credenciados/${l.id}`} className="botao-icone editar" title={`Editar ${l.municipio}`} aria-label={`Editar ${l.municipio}`}>
                           <Icone nome="lapis" tamanho={20} />
