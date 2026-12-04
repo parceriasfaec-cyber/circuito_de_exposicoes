@@ -27,7 +27,12 @@ export default function ChipsMunicipios({ nomes, detalhes }: { nomes: string[]; 
   const [aberto, setAberto] = useState<string | null>(null);
 
   if (!detalhes) {
-    return <div className="ind-chips">{nomes.map((n) => <span key={n}>{n}</span>)}</div>;
+    return (
+      <>
+        <div className="ind-chips">{nomes.map((n) => <span key={n}>{n}</span>)}</div>
+        <p className="ind-org"><a href="/admin">Sou da organização: entrar para ver os contatos</a></p>
+      </>
+    );
   }
 
   return (
