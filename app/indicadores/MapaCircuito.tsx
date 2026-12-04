@@ -16,7 +16,13 @@ export default function MapaCircuito({ etapas }: { etapas: EtapaMapa[] }) {
   const pontos = useMemo(
     () => etapas.flatMap((e, i) => {
       const c = (MAPA_CEARA.centros as Record<string, readonly number[]>)[norm(e.municipio)];
-      return c ? [{ ...e, n: i + 1, x: c[0], y: c[1] }] : [];
+      return c ? [{ ...e, n: i + 1, x: c[0], y: c[1], dx: 0, primeiro: true }] : [];
+    }).map((p, _i, todos) => {
+      // Etapas na mesma cidade (ex.: PEC Brasil e Expoece, em Fortaleza) ficam lado a lado para uma não esconder a outra.
+      const grupo = todos.filter((q) => q.municipio === p.municipio);
+      if (grupo.length < 2) return p;
+      const pos = grupo.indexOf(p);
+      return { ...p, dx: (pos - (grupo.length - 1) / 2) * 100, primeiro: pos === 0 };
     }),
     [etapas],
   );
@@ -62,7 +68,7 @@ export default function MapaCircuito({ etapas }: { etapas: EtapaMapa[] }) {
   const onUp = (e: React.PointerEvent) => { ptrs.current.delete(e.pointerId); gesto.current.d = 0; };
 
   const escolhida = pontos.find((p) => p.id === sel) ?? null;
-  const rota = pontos.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join("");
+  const rota = pontos.map((p, i) => `${i ? "L" : "M"}${p.x + p.dx} ${p.y}`).join("");
   const k = 1 / vista.z;
 
   return (
@@ -82,7 +88,7 @@ export default function MapaCircuito({ etapas }: { etapas: EtapaMapa[] }) {
         <path d={rota} className="mapa-rota" style={{ strokeWidth: 2 * k, strokeDasharray: `${9 * k} ${7 * k}` }} />
         {pontos.map((p) => (
           <g
-            key={p.id} className={`mapa-pino${p.atual ? " atual" : ""}${sel === p.id ? " sel" : ""}`} transform={`translate(${p.x} ${p.y})`}
+            key={p.id} className={`mapa-pino${p.atual ? " atual" : ""}${sel === p.id ? " sel" : ""}`} transform={`translate(${p.x + p.dx} ${p.y})`}
             onClick={() => { if (!gesto.current.moveu) setSel(p.id === sel ? null : p.id); }} role="button" tabIndex={0} aria-label={`${p.n}. ${p.municipio}`}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSel(p.id); }}
           >
@@ -90,7 +96,7 @@ export default function MapaCircuito({ etapas }: { etapas: EtapaMapa[] }) {
             <circle r={20 * k} className="mapa-bolha" />
             <text className="mapa-num" style={{ fontSize: 23 * k }} dy={8 * k}>{p.n}</text>
             <text className="mapa-nome mapa-etapa-txt" style={{ fontSize: 22 * k, strokeWidth: 6 * k }} dy={46 * k}>{p.n}ª etapa</text>
-            <text className="mapa-nome" style={{ fontSize: 27 * k, strokeWidth: 7 * k }} dy={74 * k}>{p.municipio}</text>
+            {p.primeiro && <text className="mapa-nome" x={-p.dx * 0 + (p.dx ? 50 : 0)} style={{ fontSize: 27 * k, strokeWidth: 7 * k }} dy={74 * k}>{p.municipio}</text>}
           </g>
         ))}
       </svg>
