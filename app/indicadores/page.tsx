@@ -2,7 +2,7 @@ import AtualizarSozinho from "@/components/AtualizarSozinho";
 import Icone from "@/components/Icone";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { anoCredenciamento, formatarTelefone } from "@/lib/credenciamento";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehGestor } from "@/lib/sessao";
 import { formatarData } from "@/lib/texto";
 import { cacheCurto, lerVotacaoCache, sql, tentar } from "@/lib/db";
 import { formatarMedia } from "@/lib/escala";
@@ -82,7 +82,7 @@ export default async function Indicadores() {
   // Organizador logado: os chips dos municípios abrem os dados do credenciamento (contato do responsável).
   // Para o público (página aberta) esses dados nem saem do servidor.
   let detalhes: DetalheMunicipio[] | null = null;
-  if (await ehAdmin()) {
+  if ((await ehAdmin()) || (await ehGestor())) {
     const linhas = await tentar(() => sql()<{ nome: string; instituicao: string; responsavel: string; funcao: string; telefone: string | null; email: string; p1i: Date; p1f: Date; p2i: Date; p2f: Date; criado_em: Date; apresentou: boolean }[]>`
       select m.nome, c.instituicao, c.responsavel, c.funcao, c.telefone, c.email,
              c.periodo1_inicio p1i, c.periodo1_fim p1f, c.periodo2_inicio p2i, c.periodo2_fim p2f, c.criado_em, c.apresentou

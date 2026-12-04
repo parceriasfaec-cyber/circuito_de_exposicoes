@@ -30,7 +30,6 @@ export default function ChipsMunicipios({ nomes, detalhes }: { nomes: string[]; 
     return (
       <>
         <div className="ind-chips">{nomes.map((n) => <span key={n}>{n}</span>)}</div>
-        <p className="ind-org"><a href="/admin">Sou da organização: entrar para ver os contatos</a></p>
       </>
     );
   }

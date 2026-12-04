@@ -4,6 +4,7 @@ import { lerVotacao, sql, tentar } from "./db";
 
 const COOKIE_PRODUTOR = "produtor";
 const COOKIE_ADMIN = "admin";
+const COOKIE_GESTOR = "gestor";
 
 export class FaltaSegredoError extends Error {
   constructor() {
@@ -99,4 +100,23 @@ export async function ehAdmin() {
 
 export async function sairAdmin() {
   (await cookies()).delete(COOKIE_ADMIN);
+}
+
+/** Gestor: só leitura dos contatos em /indicadores. Entra pelo link com a chave INDICADORES_CHAVE; vale 30 dias no aparelho. */
+export async function iniciarSessaoGestor() {
+  (await cookies()).set(COOKIE_GESTOR, assinar(`gestor|${Date.now()}`), { ...base, maxAge: 60 * 60 * 24 * 30 });
+}
+
+export async function ehGestor() {
+  const v = verificar((await cookies()).get(COOKIE_GESTOR)?.value);
+  if (!v || !v.startsWith("gestor|")) return false;
+  return Date.now() - Number(v.split("|")[1]) < 30 * 24 * 60 * 60 * 1000;
+}
+
+export function chaveGestorValida(chave: string | null) {
+  const certa = process.env.INDICADORES_CHAVE;
+  if (!certa || certa.length < 8 || !chave) return false;
+  const a = Buffer.from(chave);
+  const b = Buffer.from(certa);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
