@@ -58,6 +58,7 @@ export default async function Inicio() {
         </span>
       ) : undefined}
     >
+      <>
       {!votacao.aberta ? (
         <Aviso titulo="Nenhuma votação está liberada agora.">
           <p>A organização libera a avaliação e a votação das exposições nos momentos certos.</p>
@@ -111,6 +112,10 @@ export default async function Inicio() {
       ) : (
         <Identificacao destino="inicio" ano={ano} />
       )}
+      <p style={{ marginTop: 22, textAlign: "center" }}>
+        <Link href="/dados-pagamento" className="botao secundario">Dados para pagamento</Link>
+      </p>
+      </>
     </MolduraVoto>
   );
 }
