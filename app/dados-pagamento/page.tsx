@@ -1,4 +1,5 @@
 import Icone from "@/components/Icone";
+import { Aviso } from "@/components/Marca";
 import PaginaPublica from "@/components/PaginaPublica";
 import FormPagamento from "./FormPagamento";
 import IrParaAvaliacao from "./IrParaAvaliacao";
@@ -23,8 +24,16 @@ export default async function DadosPagamento({ searchParams }: { searchParams: P
             </div>
           ) : (
             <>
-              <p className="lema">Digite o ID de 5 números que a organização entregou, o seu CPF e os dados para receber o pagamento.</p>
-              {idInicial && <p className="lema" style={{ color: "#b45309" }}>Falta só isso: preencha os seus dados para pagamento para continuar.</p>}
+              {idInicial ? (
+                <div style={{ marginBottom: 16 }}>
+                  <Aviso titulo="Antes de avaliar e votar, preencha seus dados para pagamento.">
+                    <p>São rápidos: confira o seu CPF e contato e informe banco, agência e conta. A chave PIX é opcional.</p>
+                    <p>Depois de salvar, você segue para a avaliação e a votação.</p>
+                  </Aviso>
+                </div>
+              ) : (
+                <p className="lema">Digite o ID de 5 números que a organização entregou, o seu CPF e os dados para receber o pagamento.</p>
+              )}
               <FormPagamento idInicial={idInicial} />
             </>
           )}
