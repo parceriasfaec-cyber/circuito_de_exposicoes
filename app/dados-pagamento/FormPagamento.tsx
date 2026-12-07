@@ -54,15 +54,15 @@ export default function FormPagamento() {
         </div>
         <div className="campo-inteiro">
           <label htmlFor="banco">Banco</label>
-          <input id="banco" name="banco" type="text" maxLength={60} autoComplete="off" placeholder="Ex.: Banco do Brasil" />
+          <input id="banco" name="banco" required type="text" maxLength={60} autoComplete="off" placeholder="Ex.: Banco do Brasil" />
         </div>
         <div>
           <label htmlFor="agencia">Agência</label>
-          <input id="agencia" name="agencia" type="text" inputMode="text" maxLength={8} autoComplete="off" placeholder="Ex.: 1234" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
+          <input id="agencia" name="agencia" required type="text" inputMode="text" maxLength={8} autoComplete="off" placeholder="Ex.: 1234" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="conta">Conta (com dígito)</label>
-          <input id="conta" name="conta" type="text" inputMode="text" maxLength={16} autoComplete="off" placeholder="Ex.: 12345-6" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
+          <input id="conta" name="conta" required type="text" inputMode="text" maxLength={16} autoComplete="off" placeholder="Ex.: 12345-6" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>
@@ -71,11 +71,11 @@ export default function FormPagamento() {
           </select>
         </div>
         <div>
-          <label htmlFor="pix_chave">Chave PIX</label>
+          <label htmlFor="pix_chave">Chave PIX <span className="suave" style={{ fontWeight: 400 }}>(opcional)</span></label>
           <input id="pix_chave" name="pix_chave" type="text" maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
         </div>
       </div>
-      <p className="dica">Preencha o PIX ou a conta bancária (banco, agência e conta). Pode preencher os dois.</p>
+      <p className="dica">Banco, agência e conta são obrigatórios. A chave PIX é opcional.</p>
 
       {estado.erro && <div className="erro" role="alert">{estado.erro}</div>}
       <button className="botao cheio cred-enviar" disabled={enviando}>{enviando ? "Salvando..." : "Salvar meus dados"}</button>

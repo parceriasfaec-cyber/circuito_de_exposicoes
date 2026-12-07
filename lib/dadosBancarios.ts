@@ -19,8 +19,8 @@ export type DadosBancarios = {
 const limpo = (s: string) => s.trim().replace(/\s+/g, " ");
 
 /**
- * Confere banco, agência, conta e PIX. Vale o PIX completo OU banco + agência + conta completos (pode ter os dois).
- * Com `obrigatorio` falso (cadastro do organizador), deixar tudo em branco também é aceito.
+ * Confere banco, agência, conta e PIX. Com `obrigatorio` (página do expositor), banco + agência + conta são exigidos e o PIX é opcional.
+ * Com `obrigatorio` falso (cadastro do organizador), vale o PIX completo OU a conta completa, ou tudo em branco.
  */
 export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: boolean): { erro: string } | { dados: DadosBancarios } {
   const banco = limpo(get("banco")).slice(0, 60);
@@ -33,10 +33,11 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
   const temPix = !!pixChave;
   if (!temConta && !temPix) {
     return obrigatorio
-      ? { erro: "Informe o PIX ou os dados da conta (banco, agência e conta)." }
+      ? { erro: "Preencha banco, agência e conta." }
       : { dados: { banco: null, agencia: null, conta: null, pix_tipo: null, pix_chave: null } };
   }
 
+  if (obrigatorio && !temConta) return { erro: "Preencha banco, agência e conta." };
   if (temConta) {
     if (!banco || !agencia || !conta) return { erro: "Para a conta bancária, preencha banco, agência e conta." };
     if (soDigitos(agencia).length < 3 || soDigitos(agencia).length > 6) return { erro: "Agência inválida. Confira os números." };
