@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Icone from "@/components/Icone";
 import PaginaPublica from "@/components/PaginaPublica";
 import { anoCredenciamento } from "@/lib/credenciamento";
@@ -28,9 +27,6 @@ export default async function MolduraVoto({ tipo, titulo, lema, children }: { ti
         </h1>
         <div className="moldura-voto-corpo">
           <p className="lema">{lema ?? topo.lema}</p>
-          <p style={{ margin: "0 0 18px", textAlign: "center" }}>
-            <Link href="/dados-pagamento" className="botao secundario">1º Preencha seus dados para pagamento</Link>
-          </p>
           {children}
         </div>
       </div>
