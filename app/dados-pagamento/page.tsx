@@ -1,5 +1,5 @@
 import Icone from "@/components/Icone";
-import { Aviso } from "@/components/Marca";
+import { anoCredenciamento } from "@/lib/credenciamento";
 import PaginaPublica from "@/components/PaginaPublica";
 import FormPagamento from "./FormPagamento";
 import IrParaAvaliacao from "./IrParaAvaliacao";
@@ -9,6 +9,7 @@ export const metadata = { title: "Dados para pagamento · Circuito Cearense de E
 
 export default async function DadosPagamento({ searchParams }: { searchParams: Promise<{ ok?: string; id?: string }> }) {
   const { ok, id } = await searchParams;
+  const ano = await anoCredenciamento();
   const idInicial = /^[0-9]{5}$/.test(id ?? "") ? id : undefined;
   return (
     <PaginaPublica>
@@ -24,16 +25,21 @@ export default async function DadosPagamento({ searchParams }: { searchParams: P
             </div>
           ) : (
             <>
-              {idInicial ? (
-                <div style={{ marginBottom: 16 }}>
-                  <Aviso titulo="Antes de avaliar e votar, preencha seus dados para pagamento.">
-                    <p>São rápidos: confira o seu CPF e contato e informe banco, agência e conta. A chave PIX é opcional.</p>
-                    <p>Depois de salvar, você segue para a avaliação e a votação.</p>
-                  </Aviso>
-                </div>
-              ) : (
-                <p className="lema">Digite o ID de 5 números que a organização entregou, o seu CPF e os dados para receber o pagamento.</p>
-              )}
+              <ol className="passos-entrada">
+                <li className="passo-atual">
+                  <span className="passo-icone"><Icone nome="documento" tamanho={26} /></span>
+                  <span><b className="passo-num">01</b> <strong>Preencha</strong> seus dados bancários para pagamento.</span>
+                </li>
+                <li>
+                  <span className="passo-icone"><Icone nome="prancheta" tamanho={26} /></span>
+                  <span><b className="passo-num">02</b> <strong>Avalie</strong> as etapas do Circuito Cearense de Exposição que participou.</span>
+                </li>
+                <li>
+                  <span className="passo-icone"><Icone nome="urna" tamanho={26} /></span>
+                  <span><b className="passo-num">03</b> <strong>Selecione</strong> as 02 exposições para fazerem parte do Circuito Cearense de Exposição de {ano}.</span>
+                </li>
+              </ol>
+              {idInicial && <p className="lema" style={{ color: "#b45309" }}>Falta só o passo 01: preencha seus dados para pagamento e continue.</p>}
               <FormPagamento idInicial={idInicial} />
             </>
           )}

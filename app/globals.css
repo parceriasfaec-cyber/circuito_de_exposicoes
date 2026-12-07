@@ -3878,3 +3878,6 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 /* Dados para pagamento (cadastro do expositor): tudo na mesma linha */
 .grade-banco { grid-template-columns: 1.3fr .8fr 1fr 1fr 1.5fr !important; }
 @media (max-width: 1000px) { .grade-banco { grid-template-columns: 1fr 1fr !important; } }
+
+.passos-entrada .passo-num { color: #2e8b3e; font-weight: 900; margin-right: 2px; }
+.passos-entrada li.passo-atual { background: #dcefcc; box-shadow: inset 0 0 0 2px #2e8b3e; grid-column: 1 / -1; }
