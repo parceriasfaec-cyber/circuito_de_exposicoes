@@ -118,7 +118,7 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         </div>
         <div>
           <label htmlFor="pix_chave">Chave PIX</label>
-          <input id="pix_chave" name="pix_chave" type="text" maxLength={80} defaultValue={dados.pix_chave} />
+          <input id="pix_chave" name="pix_chave" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} onInput={(e) => { const t = (document.getElementById("pix_tipo") as HTMLSelectElement | null)?.value; if (t === "EMAIL" || t === "ALEATORIA") e.currentTarget.value = e.currentTarget.value.toLowerCase(); }} maxLength={80} defaultValue={dados.pix_chave} />
         </div>
       </div>
 

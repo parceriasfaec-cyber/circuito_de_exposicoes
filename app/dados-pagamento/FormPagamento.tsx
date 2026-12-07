@@ -72,7 +72,7 @@ export default function FormPagamento() {
         </div>
         <div>
           <label htmlFor="pix_chave">Chave PIX <span className="suave" style={{ fontWeight: 400 }}>(opcional)</span></label>
-          <input id="pix_chave" name="pix_chave" type="text" maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
+          <input id="pix_chave" name="pix_chave" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} onInput={(e) => { if (pix === "EMAIL" || pix === "ALEATORIA") e.currentTarget.value = e.currentTarget.value.toLowerCase(); }} maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
         </div>
       </div>
       <p className="dica">Banco, agência e conta são obrigatórios. A chave PIX é opcional.</p>
