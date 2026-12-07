@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import Icone from "@/components/Icone";
 import { entrar, type EstadoEntrada } from "./actions";
@@ -14,6 +15,10 @@ export default function Identificacao({ destino, ano }: { destino: "inicio" | "a
 
       {(
         <ol className="passos-entrada">
+          <li>
+            <span className="passo-icone"><Icone nome="documento" tamanho={26} /></span>
+            <span><strong>Preencha</strong> seus dados bancários para pagamento. <Link href="/dados-pagamento"><strong>Clique aqui</strong></Link>.</span>
+          </li>
           <li>
             <span className="passo-icone"><Icone nome="prancheta" tamanho={26} /></span>
             <span><strong>Avalie</strong> as etapas do Circuito Cearense de Exposição que participou.</span>
