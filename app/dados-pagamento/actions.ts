@@ -27,6 +27,9 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
   if (codigo.length !== 5) return { erro: "Digite o seu ID, com 5 números." };
   if (!(cpf.length === 11 ? cpfValido(cpf) : cpf.length === 14 && cnpjValido(cpf))) return { erro: "CPF inválido. Confira os números." };
 
+  const telefone = soDigitos(String(form.get("telefone") ?? "")) || null;
+  if (telefone && (telefone.length < 10 || telefone.length > 11)) return { erro: "Contato inválido. Digite o DDD e o número." };
+
   const lido = lerDadosBancarios((c) => String(form.get(c) ?? ""), true);
   if ("erro" in lido) return lido;
   const d = lido.dados;
@@ -42,6 +45,7 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
   await db`
     update produtores set banco = ${d.banco}, agencia = ${d.agencia}, conta = ${d.conta}, pix_tipo = ${d.pix_tipo}, pix_chave = ${d.pix_chave},
            dados_bancarios_em = now(),
+           telefone = coalesce(${telefone}, telefone),
            tipo_documento = coalesce(tipo_documento, ${cpf.length === 11 ? "CPF" : "CNPJ"}),
            documento = coalesce(documento, ${cpf})
     where id = ${p.id}`;
@@ -49,7 +53,7 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
 }
 
 /** Ao digitar o ID, traz o CPF/CNPJ já cadastrado (se houver) para o expositor só conferir. */
-export async function buscarDocumento(codigo: string): Promise<{ nome?: string; documento?: string }> {
+export async function buscarDocumento(codigo: string): Promise<{ nome?: string; documento?: string; telefone?: string }> {
   const c = soDigitos(codigo);
   if (c.length !== 5) return {};
   const h = await headers();
@@ -59,11 +63,11 @@ export async function buscarDocumento(codigo: string): Promise<{ nome?: string; 
     select count(*)::int erros from tentativas_codigo
     where ip = ${ip} and quando > now() - make_interval(mins => ${JANELA_MIN})`;
   if (erros >= MAX_ERROS) return {};
-  const [p] = await db<{ nome: string; documento: string | null }[]>`select nome, documento from produtores where codigo = ${c}`;
+  const [p] = await db<{ nome: string; documento: string | null; telefone: string | null }[]>`select nome, documento, telefone from produtores where codigo = ${c}`;
   if (!p) {
     await db`insert into tentativas_codigo (ip) values (${ip})`;
     return {};
   }
   const d = soDigitos(p.documento ?? "");
-  return { nome: p.nome.split(" ")[0], documento: d.length === 11 || d.length === 14 ? d : undefined };
+  return { nome: p.nome.split(" ")[0], documento: d.length === 11 || d.length === 14 ? d : undefined, telefone: p.telefone ?? undefined };
 }

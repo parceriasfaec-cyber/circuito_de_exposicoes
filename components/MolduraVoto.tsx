@@ -28,10 +28,10 @@ export default async function MolduraVoto({ tipo, titulo, lema, children }: { ti
         </h1>
         <div className="moldura-voto-corpo">
           <p className="lema">{lema ?? topo.lema}</p>
-          {children}
-          <p style={{ marginTop: 22, textAlign: "center" }}>
-            <Link href="/dados-pagamento" className="botao secundario">Dados para pagamento</Link>
+          <p style={{ margin: "0 0 18px", textAlign: "center" }}>
+            <Link href="/dados-pagamento" className="botao secundario">1º Preencha seus dados para pagamento</Link>
           </p>
+          {children}
         </div>
       </div>
     </PaginaPublica>

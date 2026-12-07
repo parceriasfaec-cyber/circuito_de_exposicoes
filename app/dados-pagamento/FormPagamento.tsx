@@ -4,6 +4,12 @@ import { useActionState, useState } from "react";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import { buscarDocumento, salvarDadosPagamento, type EstadoPagamento } from "./actions";
 
+const formatarTel = (v: string) => {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  return d.length <= 2 ? d : d.length <= 6 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d.length <= 10
+    ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+    : `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
 const formatarCpf = (v: string) => {
   const d = v.replace(/\D/g, "").slice(0, 14);
   return d.length <= 11
@@ -16,6 +22,7 @@ export default function FormPagamento() {
   const [pix, setPix] = useState("CPF");
   const [ola, setOla] = useState("");
   const [cpf, setCpf] = useState("");
+  const [tel, setTel] = useState("");
 
   /** Com os 5 números do ID, traz o nome e o CPF já cadastrados. */
   async function aoDigitarId(e: React.FormEvent<HTMLInputElement>) {
@@ -25,6 +32,7 @@ export default function FormPagamento() {
     const r = await buscarDocumento(v);
     setOla(r.nome ?? "");
     if (r.documento) setCpf(formatarCpf(r.documento));
+    if (r.telefone) setTel(formatarTel(r.telefone));
   }
 
   return (
@@ -39,6 +47,10 @@ export default function FormPagamento() {
         <div>
           <label htmlFor="cpf">CPF</label>
           <input id="cpf" name="cpf" type="text" inputMode="numeric" maxLength={18} autoComplete="off" required placeholder="Só os números" value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} />
+        </div>
+        <div className="campo-inteiro">
+          <label htmlFor="telefone">Contato / WhatsApp</label>
+          <input id="telefone" name="telefone" type="text" inputMode="tel" maxLength={15} autoComplete="tel" placeholder="(85) 99999-9999" value={tel} onChange={(e) => setTel(formatarTel(e.target.value))} />
         </div>
         <div className="campo-inteiro">
           <label htmlFor="banco">Banco</label>
