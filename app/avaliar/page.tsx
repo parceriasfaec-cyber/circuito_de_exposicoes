@@ -1,7 +1,8 @@
 import { Aviso } from "@/components/Marca";
 import MolduraVoto from "@/components/MolduraVoto";
 import { anoCredenciamento } from "@/lib/credenciamento";
-import { lerVotacao } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { codigoSeFaltaPagamento, lerVotacao } from "@/lib/db";
 import { produtorDaSessao } from "@/lib/sessao";
 import Identificacao from "../votar/Identificacao";
 import ConteudoAvaliacao from "../votar/exposicoes/ConteudoAvaliacao";
@@ -15,6 +16,8 @@ export default async function Avaliar({ searchParams }: { searchParams: Promise<
   const votacao = await lerVotacao();
   const ano = await anoCredenciamento();
   const s = votacao.exposicoes_aberta ? await produtorDaSessao() : null;
+  const falta = s ? await codigoSeFaltaPagamento(s.produtorId) : null;
+  if (falta) redirect(`/dados-pagamento?id=${falta}`);
   return (
     <MolduraVoto tipo="avaliacao">
       {!votacao.exposicoes_aberta ? (

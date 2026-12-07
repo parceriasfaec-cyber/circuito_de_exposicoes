@@ -1,7 +1,8 @@
 import { Aviso } from "@/components/Marca";
 import MolduraVoto from "@/components/MolduraVoto";
 import { anoCredenciamento } from "@/lib/credenciamento";
-import { lerVotacao, situacaoDoProdutor } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { codigoSeFaltaPagamento, lerVotacao, situacaoDoProdutor } from "@/lib/db";
 import { produtorDaSessao } from "@/lib/sessao";
 import ConteudoCidades from "./cidades/ConteudoCidades";
 import Identificacao from "./Identificacao";
@@ -15,6 +16,8 @@ export default async function Votar({ searchParams }: { searchParams: Promise<{ 
   const votacao = await lerVotacao();
   const ano = await anoCredenciamento();
   const s = votacao.cidades_aberta ? await produtorDaSessao() : null;
+  const falta = s ? await codigoSeFaltaPagamento(s.produtorId) : null;
+  if (falta) redirect(`/dados-pagamento?id=${falta}`);
   // Quem já votou não vê mais o convite para selecionar: vê o agradecimento.
   const votou = s ? (await situacaoDoProdutor(s.produtorId, ano)).votou : false;
   return (

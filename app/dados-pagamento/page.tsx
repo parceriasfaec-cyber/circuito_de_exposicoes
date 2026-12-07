@@ -6,8 +6,9 @@ import IrParaAvaliacao from "./IrParaAvaliacao";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dados para pagamento · Circuito Cearense de Exposição" };
 
-export default async function DadosPagamento({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
-  const { ok } = await searchParams;
+export default async function DadosPagamento({ searchParams }: { searchParams: Promise<{ ok?: string; id?: string }> }) {
+  const { ok, id } = await searchParams;
+  const idInicial = /^[0-9]{5}$/.test(id ?? "") ? id : undefined;
   return (
     <PaginaPublica>
       <div className="moldura-voto larga">
@@ -23,7 +24,8 @@ export default async function DadosPagamento({ searchParams }: { searchParams: P
           ) : (
             <>
               <p className="lema">Digite o ID de 5 números que a organização entregou, o seu CPF e os dados para receber o pagamento.</p>
-              <FormPagamento />
+              {idInicial && <p className="lema" style={{ color: "#b45309" }}>Falta só isso: preencha os seus dados para pagamento para continuar.</p>}
+              <FormPagamento idInicial={idInicial} />
             </>
           )}
         </div>

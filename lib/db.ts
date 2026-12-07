@@ -134,6 +134,18 @@ export async function estaPresente(produtorId: string): Promise<boolean> {
   return n > 0;
 }
 
+/**
+ * Quem está presente precisa preencher os dados de pagamento antes de avaliar e votar.
+ * Devolve o ID (código) do expositor se faltam os dados; null se não precisa ou já preencheu.
+ */
+export async function codigoSeFaltaPagamento(produtorId: string): Promise<string | null> {
+  if (!(await estaPresente(produtorId))) return null;
+  const [p] = await sql()<{ codigo: string; ok: boolean }[]>`
+    select codigo, (banco is not null and agencia is not null and conta is not null) ok
+    from exposicao_cearense.produtores where id = ${produtorId}`;
+  return p && !p.ok ? p.codigo : null;
+}
+
 /** Pode avaliar as exposições? Sempre, a não ser que o painel exija presença e ela não esteja marcada. */
 export async function podeAvaliarPorPresenca(produtorId: string, votacao: Votacao): Promise<boolean> {
   return !votacao.exposicoes_so_presentes || (await estaPresente(produtorId));

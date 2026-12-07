@@ -4,7 +4,7 @@ import Icone from "@/components/Icone";
 import { Aviso } from "@/components/Marca";
 import MolduraVoto from "@/components/MolduraVoto";
 import { anoCredenciamento } from "@/lib/credenciamento";
-import { lerVotacao, motivoSemVotoCidades, situacaoDoProdutor, sql } from "@/lib/db";
+import { codigoSeFaltaPagamento, lerVotacao, motivoSemVotoCidades, situacaoDoProdutor, sql } from "@/lib/db";
 import { produtorDaSessao } from "@/lib/sessao";
 import { sair } from "./votar/actions";
 import Identificacao from "./votar/Identificacao";
@@ -19,6 +19,8 @@ export default async function Inicio() {
   const votacao = await lerVotacao();
   const s = votacao.aberta ? await produtorDaSessao() : null;
   const ano = await anoCredenciamento();
+  const falta = s ? await codigoSeFaltaPagamento(s.produtorId) : null;
+  if (falta) redirect(`/dados-pagamento?id=${falta}`);
 
   // O que ainda falta para este produtor: só mostra o que ele ainda pode fazer.
   let faltaAvaliar = false;

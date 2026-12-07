@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import { buscarDocumento, salvarDadosPagamento, type EstadoPagamento } from "./actions";
 
@@ -17,7 +17,7 @@ const formatarCpf = (v: string) => {
     : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})$/, "$1.$2.$3/$4-$5");
 };
 
-export default function FormPagamento() {
+export default function FormPagamento({ idInicial }: { idInicial?: string }) {
   const [estado, acao, enviando] = useActionState<EstadoPagamento, FormData>(salvarDadosPagamento, {});
   const [pix, setPix] = useState("CPF");
   const [ola, setOla] = useState("");
@@ -26,9 +26,7 @@ export default function FormPagamento() {
   const [semPresenca, setSemPresenca] = useState(false);
 
   /** Com os 5 números do ID, traz o nome e o CPF já cadastrados. */
-  async function aoDigitarId(e: React.FormEvent<HTMLInputElement>) {
-    const v = e.currentTarget.value.replace(/\D/g, "").slice(0, 5);
-    e.currentTarget.value = v;
+  async function trazer(v: string) {
     if (v.length < 5) { setOla(""); setSemPresenca(false); return; }
     const r = await buscarDocumento(v);
     setOla(r.nome ?? "");
@@ -36,13 +34,20 @@ export default function FormPagamento() {
     if (r.documento) setCpf(formatarCpf(r.documento));
     if (r.telefone) setTel(formatarTel(r.telefone));
   }
+  function aoDigitarId(e: React.FormEvent<HTMLInputElement>) {
+    const v = e.currentTarget.value.replace(/\D/g, "").slice(0, 5);
+    e.currentTarget.value = v;
+    void trazer(v);
+  }
+  // Veio da entrada (ID já informado): traz nome, CPF e contato sem precisar digitar de novo.
+  useEffect(() => { if (idInicial) void trazer(idInicial); }, [idInicial]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <form action={acao} className="form-credenciamento">
       <div className="cred-campos">
         <div>
           <label htmlFor="id_expositor">Seu ID</label>
-          <input id="id_expositor" name="id_expositor" className="campo-id" type="text" inputMode="numeric" maxLength={5} autoComplete="off" required placeholder="5 números"
+          <input id="id_expositor" name="id_expositor" defaultValue={idInicial} className="campo-id" type="text" inputMode="numeric" maxLength={5} autoComplete="off" required placeholder="5 números"
             onInput={aoDigitarId} />
           {semPresenca && <div className="erro" role="alert" style={{ marginTop: 6 }}>A sua presença ainda não foi marcada no evento. Procure a organização para preencher os dados.</div>}
           {ola && !semPresenca && <p className="suave" style={{ margin: "4px 0 0" }}>Olá, <strong>{ola}</strong>!</p>}
