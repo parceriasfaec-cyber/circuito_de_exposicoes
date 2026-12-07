@@ -2,11 +2,13 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { sql } from "@/lib/db";
+import { estaPresente, sql } from "@/lib/db";
 import { lerDadosBancarios } from "@/lib/dadosBancarios";
 import { cnpjValido, cpfValido, soDigitos } from "@/lib/texto";
 
 export type EstadoPagamento = { erro?: string };
+
+const SEM_PRESENCA = "Para preencher os dados, a sua presença precisa estar marcada no evento. Procure a organização.";
 
 // Mesmo limite do ID da votação: erros por IP numa janela, para ninguém ficar chutando IDs.
 const MAX_ERROS = 40;
@@ -42,6 +44,8 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
     return { erro: NAO_CONFERE };
   }
 
+  if (!(await estaPresente(p.id))) return { erro: SEM_PRESENCA };
+
   await db`
     update produtores set banco = ${d.banco}, agencia = ${d.agencia}, conta = ${d.conta}, pix_tipo = ${d.pix_tipo}, pix_chave = ${d.pix_chave},
            dados_bancarios_em = now(),
@@ -53,7 +57,7 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
 }
 
 /** Ao digitar o ID, traz o CPF/CNPJ já cadastrado (se houver) para o expositor só conferir. */
-export async function buscarDocumento(codigo: string): Promise<{ nome?: string; documento?: string; telefone?: string }> {
+export async function buscarDocumento(codigo: string): Promise<{ nome?: string; documento?: string; telefone?: string; semPresenca?: boolean }> {
   const c = soDigitos(codigo);
   if (c.length !== 5) return {};
   const h = await headers();
@@ -63,11 +67,13 @@ export async function buscarDocumento(codigo: string): Promise<{ nome?: string; 
     select count(*)::int erros from tentativas_codigo
     where ip = ${ip} and quando > now() - make_interval(mins => ${JANELA_MIN})`;
   if (erros >= MAX_ERROS) return {};
-  const [p] = await db<{ nome: string; documento: string | null; telefone: string | null }[]>`select nome, documento, telefone from produtores where codigo = ${c}`;
+  const [p] = await db<{ id: string; nome: string; documento: string | null; telefone: string | null }[]>`select id, nome, documento, telefone from produtores where codigo = ${c}`;
   if (!p) {
     await db`insert into tentativas_codigo (ip) values (${ip})`;
     return {};
   }
+  // Sem presença marcada não mostra CPF nem contato: só avisa.
+  if (!(await estaPresente(p.id))) return { nome: p.nome.split(" ")[0], semPresenca: true };
   const d = soDigitos(p.documento ?? "");
   return { nome: p.nome.split(" ")[0], documento: d.length === 11 || d.length === 14 ? d : undefined, telefone: p.telefone ?? undefined };
 }

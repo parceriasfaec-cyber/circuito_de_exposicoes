@@ -23,14 +23,16 @@ export default function FormPagamento() {
   const [ola, setOla] = useState("");
   const [cpf, setCpf] = useState("");
   const [tel, setTel] = useState("");
+  const [semPresenca, setSemPresenca] = useState(false);
 
   /** Com os 5 números do ID, traz o nome e o CPF já cadastrados. */
   async function aoDigitarId(e: React.FormEvent<HTMLInputElement>) {
     const v = e.currentTarget.value.replace(/\D/g, "").slice(0, 5);
     e.currentTarget.value = v;
-    if (v.length < 5) { setOla(""); return; }
+    if (v.length < 5) { setOla(""); setSemPresenca(false); return; }
     const r = await buscarDocumento(v);
     setOla(r.nome ?? "");
+    setSemPresenca(!!r.semPresenca);
     if (r.documento) setCpf(formatarCpf(r.documento));
     if (r.telefone) setTel(formatarTel(r.telefone));
   }
@@ -42,7 +44,8 @@ export default function FormPagamento() {
           <label htmlFor="id_expositor">Seu ID</label>
           <input id="id_expositor" name="id_expositor" className="campo-id" type="text" inputMode="numeric" maxLength={5} autoComplete="off" required placeholder="5 números"
             onInput={aoDigitarId} />
-          {ola && <p className="suave" style={{ margin: "4px 0 0" }}>Olá, <strong>{ola}</strong>!</p>}
+          {semPresenca && <div className="erro" role="alert" style={{ marginTop: 6 }}>A sua presença ainda não foi marcada no evento. Procure a organização para preencher os dados.</div>}
+          {ola && !semPresenca && <p className="suave" style={{ margin: "4px 0 0" }}>Olá, <strong>{ola}</strong>!</p>}
         </div>
         <div>
           <label htmlFor="cpf">CPF</label>
