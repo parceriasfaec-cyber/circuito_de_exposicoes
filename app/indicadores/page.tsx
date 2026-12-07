@@ -117,7 +117,7 @@ export default async function Indicadores() {
   const maxVotos = Math.max(1, ...podio.map((r) => r.votos));
   const avaliadas = etapas.filter((e) => e.media_produtor !== null).slice(0, 3);
   const partPorEtapa = new Map(linhasMapa.map((l) => [l.id, l.participantes]));
-  const inscritos = (id: string) => <span className="ind-insc"><Icone nome="usuarios" tamanho={13} /><b>{partPorEtapa.get(id) ?? 0}</b> {(partPorEtapa.get(id) ?? 0) === 1 ? "inscrito" : "inscritos"}</span>;
+  const inscritos = (id: string) => <span className="ind-insc"><Icone nome="usuarios" tamanho={13} /><b>{partPorEtapa.get(id) ?? 0}</b> {(partPorEtapa.get(id) ?? 0) === 1 ? "expositor" : "expositores"}</span>;
   const totalAval = etapas.reduce((s, e) => s + e.questionarios, 0);
   const anoCircuito = ciclo?.ano ?? ano - 1; // ano do circuito em andamento (o "ano" acima é o do próximo circuito)
   const horaAgora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Fortaleza" });
