@@ -11,6 +11,7 @@ type Linha = {
   codigo: string;
   expositor: string;
   empresa: string | null;
+  telefone: string | null;
   tipo: string | null;
   documento: string | null;
   municipio: string;
@@ -64,7 +65,7 @@ export async function GET(req: Request) {
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
 
   const todasLinhas = await sql()<Linha[]>`
-    select p.id, p.codigo, p.nome expositor, p.empresa, p.tipo_documento tipo, p.documento, p.municipio, p.atividade,
+    select p.id, p.codigo, p.nome expositor, p.empresa, p.telefone, p.tipo_documento tipo, p.documento, p.municipio, p.atividade,
            e.nome exposicao, regexp_replace(e.nome, '^Exposição (Agropecuária )?(de|do|da) ', '') exposicao_curta, e.data_inicio, e.data_fim
     from produtores p
     left join participacoes pa on pa.produtor_id = p.id
@@ -94,7 +95,7 @@ export async function GET(req: Request) {
 
   // Aba 1: um produtor por linha, com todas as exposições dele
   const porExpositor = wb.addWorksheet("Por expositor");
-  porExpositor.addRow(["ID", "Expositor", "Empresa", "CPF / CNPJ", "Município", "Atividade", "Qtd. exposições", "Exposições"]);
+  porExpositor.addRow(["ID", "Expositor", "Empresa", "Contato", "CPF / CNPJ", "Município", "Atividade", "Qtd. exposições", "Exposições"]);
   const pessoas = new Map<string, { l: Linha; exps: Set<string> }>();
   for (const l of linhas) {
     const k = `${l.expositor}|${l.documento ?? ""}|${l.municipio}`;
@@ -104,9 +105,9 @@ export async function GET(req: Request) {
   }
   for (const { l, exps } of [...pessoas.values()].sort((a, b) => comparar(a.l.expositor, b.l.expositor))) {
     const lista = [...exps].sort(comparar);
-    porExpositor.addRow([l.codigo, l.expositor, l.empresa ?? "", doc(l.tipo, l.documento), l.municipio, l.atividade ?? "", lista.length, lista.join("; ")]);
+    porExpositor.addRow([l.codigo, l.expositor, l.empresa ?? "", l.telefone ?? "", doc(l.tipo, l.documento), l.municipio, l.atividade ?? "", lista.length, lista.join("; ")]);
   }
-  estilizar(porExpositor, [9, 42, 32, 22, 18, 22, 10, 70]);
+  estilizar(porExpositor, [9, 42, 32, 16, 22, 18, 22, 10, 70]);
 
   // Aba 2: exposição em ordem alfabética e, dentro dela, os expositores
   const porExposicao = wb.addWorksheet("Por exposição");

@@ -116,6 +116,8 @@ export default async function Indicadores() {
   const podio = ranking.filter((r) => r.votos > 0).slice(0, nVagas);
   const maxVotos = Math.max(1, ...podio.map((r) => r.votos));
   const avaliadas = etapas.filter((e) => e.media_produtor !== null).slice(0, 3);
+  const partPorEtapa = new Map(linhasMapa.map((l) => [l.id, l.participantes]));
+  const inscritos = (id: string) => <span className="ind-insc"><Icone nome="usuarios" tamanho={13} /><b>{partPorEtapa.get(id) ?? 0}</b> {(partPorEtapa.get(id) ?? 0) === 1 ? "inscrito" : "inscritos"}</span>;
   const totalAval = etapas.reduce((s, e) => s + e.questionarios, 0);
   const anoCircuito = ciclo?.ano ?? ano - 1; // ano do circuito em andamento (o "ano" acima é o do próximo circuito)
   const horaAgora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Fortaleza" });
@@ -185,7 +187,7 @@ export default async function Indicadores() {
               <li key={e.exposicao_id}>
                 <span className={`ind-medalha ${medalha[i]}`}>{e.posicao}º</span>
                 <div className="ind-item">
-                  <div className="ind-linha"><strong>{nomeCurto(e.nome)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
+                  <div className="ind-linha"><strong>{nomeCurto(e.nome)} {inscritos(e.exposicao_id)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
                   <small className="ind-sub">{e.questionarios} {e.questionarios === 1 ? "avaliação" : "avaliações"}</small>
                 </div>
               </li>
@@ -199,7 +201,7 @@ export default async function Indicadores() {
                   <li key={e.exposicao_id}>
                     <span className="ind-medalha">{e.media_produtor === null ? "–" : `${e.posicao}º`}</span>
                     <div className="ind-item">
-                      <div className="ind-linha"><strong>{nomeCurto(e.nome)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
+                      <div className="ind-linha"><strong>{nomeCurto(e.nome)} {inscritos(e.exposicao_id)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
                       <small className="ind-sub">{e.media_produtor === null ? "Aguardando avaliações" : `${e.questionarios} ${e.questionarios === 1 ? "avaliação" : "avaliações"}`}</small>
                     </div>
                   </li>

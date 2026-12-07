@@ -280,3 +280,6 @@
 
 .ind-org { position: relative; z-index: 1; margin: 10px 0 0; text-align: center; font-size: 0.8rem; }
 .ind-org a { color: #1d6a35; font-weight: 700; text-decoration: underline; }
+
+/* Número de inscritos ao lado do nome da etapa */
+.ind-insc { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: #e3f3d6; color: #155a2c; font-size: 0.85rem; font-weight: 900; vertical-align: middle; white-space: nowrap; }

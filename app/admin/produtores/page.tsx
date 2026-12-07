@@ -8,11 +8,12 @@ import { excluirProdutor } from "@/app/admin/cadastros-actions";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
+import { formatarTelefone } from "@/lib/credenciamento";
 import { campoDaBusca, CAMPOS_BUSCA, casaBusca, documentoCompleto, normalizar } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
 
-type Linha = { id: string; codigo: string; nome: string; empresa: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; exposicoes: string[] | null; avaliou: number };
+type Linha = { id: string; codigo: string; nome: string; empresa: string | null; telefone: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; exposicoes: string[] | null; avaliou: number };
 const POR_PAGINA = 25;
 
 export default async function Produtores({ searchParams }: { searchParams: Promise<{ q?: string; pagina?: string; ok?: string; excluido?: string; ciclo?: string; total?: string; exp?: string; campo?: string }> }) {
@@ -23,7 +24,7 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
 
   const todos = await sql()<Linha[]>`
-    select (select count(*)::int from avaliacoes av where av.produtor_id = p.id) avaliou, p.id, p.codigo, p.nome, p.empresa, p.municipio, p.atividade, p.tipo_documento, p.documento,
+    select (select count(*)::int from avaliacoes av where av.produtor_id = p.id) avaliou, p.id, p.codigo, p.nome, p.empresa, p.telefone, p.municipio, p.atividade, p.tipo_documento, p.documento,
            array_remove(array_agg(regexp_replace(e.nome, '^Exposição (Agropecuária )?(de|do|da) ', '') order by e.data_inicio), null) exposicoes
     from produtores p
     left join participacoes pa on pa.produtor_id = p.id
@@ -139,6 +140,13 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
                       <div>
                         <div className="nome">{l.nome}</div>
                         <div className="doc">{documentoCompleto(l.tipo_documento, l.documento)}</div>
+                        {l.telefone && (
+                          <div className="doc" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                            <Icone nome="telefone" tamanho={14} />
+                            <a href={`tel:${l.telefone}`}><strong>{formatarTelefone(l.telefone)}</strong></a>
+                            <a href={`https://wa.me/55${l.telefone}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                          </div>
+                        )}
                         {l.municipio !== "Não informado" && <div className="doc prod-mun" style={{ display: "flex", alignItems: "center", gap: 4 }}><Icone nome="local" tamanho={14} /> {l.municipio}</div>}
                       </div>
                     </div>

@@ -9,6 +9,7 @@ type Dados = {
   id: string;
   nome: string;
   empresa: string;
+  telefone: string;
   municipio: string;
   atividade: string;
   tipo_documento: string;
@@ -16,6 +17,15 @@ type Dados = {
   participa: string[];
   avaliadas: string[];
 };
+
+/** Máscara do telefone: (88) 99999-9999 (celular) ou (88) 9999-9999 (fixo), enquanto digita. */
+function mascara(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
 
 const ATIVIDADES = [
   "Bovinocultura de leite", "Bovinocultura de corte", "Caprinocultura", "Ovinocultura", "Equinocultura",
@@ -45,6 +55,10 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         <div style={{ gridColumn: "1 / -1" }}>
           <label htmlFor="empresa">Nome da empresa <span className="suave" style={{ fontWeight: 400 }}>(opcional)</span></label>
           <input id="empresa" name="empresa" type="text" defaultValue={dados.empresa} placeholder="Ex.: Fazenda Boa Vista Ltda" />
+        </div>
+        <div>
+          <label htmlFor="telefone">Contato <span className="suave" style={{ fontWeight: 400 }}>(opcional)</span></label>
+          <input id="telefone" name="telefone" type="text" inputMode="tel" maxLength={15} defaultValue={mascara(dados.telefone)} onInput={(e) => { e.currentTarget.value = mascara(e.currentTarget.value); }} placeholder="(88) 99999-9999" />
         </div>
         <div>
           <label htmlFor="municipio">Município</label>
