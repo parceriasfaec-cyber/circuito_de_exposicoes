@@ -35,6 +35,7 @@ export default async function Telao() {
           <div className="faixa-anuncio telao-anuncio">
             <span className="faixa-anuncio-ic"><Icone nome="megafone" tamanho={34} /></span>
             <ol className="telao-itens">
+              <li><strong>Preencha</strong> seus dados bancários para pagamento.</li>
               <li><strong>Avalie</strong> as etapas do Circuito Cearense de Exposição que participou.</li>
               <li><strong>Selecione</strong> as 02 exposições para fazerem parte do Circuito Cearense de Exposição de {ano}.</li>
             </ol>
