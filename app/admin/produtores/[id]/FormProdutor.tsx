@@ -104,11 +104,11 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         </div>
         <div>
           <label htmlFor="agencia">Agência</label>
-          <input id="agencia" name="agencia" type="text" inputMode="numeric" maxLength={8} defaultValue={dados.agencia} />
+          <input id="agencia" name="agencia" type="text" inputMode="text" maxLength={8} defaultValue={dados.agencia} onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="conta">Conta (com dígito)</label>
-          <input id="conta" name="conta" type="text" inputMode="numeric" maxLength={16} defaultValue={dados.conta} />
+          <input id="conta" name="conta" type="text" inputMode="text" maxLength={16} defaultValue={dados.conta} onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>

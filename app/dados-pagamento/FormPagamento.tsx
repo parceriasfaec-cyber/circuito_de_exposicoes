@@ -58,11 +58,11 @@ export default function FormPagamento() {
         </div>
         <div>
           <label htmlFor="agencia">Agência</label>
-          <input id="agencia" name="agencia" type="text" inputMode="numeric" maxLength={8} autoComplete="off" placeholder="Ex.: 1234" />
+          <input id="agencia" name="agencia" type="text" inputMode="text" maxLength={8} autoComplete="off" placeholder="Ex.: 1234" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="conta">Conta (com dígito)</label>
-          <input id="conta" name="conta" type="text" inputMode="numeric" maxLength={16} autoComplete="off" placeholder="Ex.: 12345-6" />
+          <input id="conta" name="conta" type="text" inputMode="text" maxLength={16} autoComplete="off" placeholder="Ex.: 12345-6" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>
