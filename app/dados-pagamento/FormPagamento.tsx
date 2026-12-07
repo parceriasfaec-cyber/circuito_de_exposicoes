@@ -2,11 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
-import { salvarDadosPagamento, type EstadoPagamento } from "./actions";
+import { buscarDocumento, salvarDadosPagamento, type EstadoPagamento } from "./actions";
 
-const mascaraCpf = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const d = e.currentTarget.value.replace(/\D/g, "").slice(0, 14);
-  e.currentTarget.value = d.length <= 11
+const formatarCpf = (v: string) => {
+  const d = v.replace(/\D/g, "").slice(0, 14);
+  return d.length <= 11
     ? d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1-$2")
     : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})$/, "$1.$2.$3/$4-$5");
 };
@@ -14,6 +14,18 @@ const mascaraCpf = (e: React.ChangeEvent<HTMLInputElement>) => {
 export default function FormPagamento() {
   const [estado, acao, enviando] = useActionState<EstadoPagamento, FormData>(salvarDadosPagamento, {});
   const [pix, setPix] = useState("CPF");
+  const [ola, setOla] = useState("");
+  const [cpf, setCpf] = useState("");
+
+  /** Com os 5 números do ID, traz o nome e o CPF já cadastrados. */
+  async function aoDigitarId(e: React.FormEvent<HTMLInputElement>) {
+    const v = e.currentTarget.value.replace(/\D/g, "").slice(0, 5);
+    e.currentTarget.value = v;
+    if (v.length < 5) { setOla(""); return; }
+    const r = await buscarDocumento(v);
+    setOla(r.nome ?? "");
+    if (r.documento) setCpf(formatarCpf(r.documento));
+  }
 
   return (
     <form action={acao} className="form-credenciamento">
@@ -21,11 +33,12 @@ export default function FormPagamento() {
         <div>
           <label htmlFor="id_expositor">Seu ID</label>
           <input id="id_expositor" name="id_expositor" className="campo-id" type="text" inputMode="numeric" maxLength={5} autoComplete="off" required placeholder="5 números"
-            onInput={(e) => (e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 5))} />
+            onInput={aoDigitarId} />
+          {ola && <p className="suave" style={{ margin: "4px 0 0" }}>Olá, <strong>{ola}</strong>!</p>}
         </div>
         <div>
           <label htmlFor="cpf">CPF</label>
-          <input id="cpf" name="cpf" type="text" inputMode="numeric" maxLength={18} autoComplete="off" required placeholder="Só os números" onChange={mascaraCpf} />
+          <input id="cpf" name="cpf" type="text" inputMode="numeric" maxLength={18} autoComplete="off" required placeholder="Só os números" value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} />
         </div>
         <div className="campo-inteiro">
           <label htmlFor="banco">Banco</label>

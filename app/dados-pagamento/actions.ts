@@ -47,3 +47,23 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
     where id = ${p.id}`;
   redirect(`/dados-pagamento?ok=${encodeURIComponent(p.nome.split(" ")[0])}`);
 }
+
+/** Ao digitar o ID, traz o CPF/CNPJ já cadastrado (se houver) para o expositor só conferir. */
+export async function buscarDocumento(codigo: string): Promise<{ nome?: string; documento?: string }> {
+  const c = soDigitos(codigo);
+  if (c.length !== 5) return {};
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "desconhecido";
+  const db = sql();
+  const [{ erros }] = await db<{ erros: number }[]>`
+    select count(*)::int erros from tentativas_codigo
+    where ip = ${ip} and quando > now() - make_interval(mins => ${JANELA_MIN})`;
+  if (erros >= MAX_ERROS) return {};
+  const [p] = await db<{ nome: string; documento: string | null }[]>`select nome, documento from produtores where codigo = ${c}`;
+  if (!p) {
+    await db`insert into tentativas_codigo (ip) values (${ip})`;
+    return {};
+  }
+  const d = soDigitos(p.documento ?? "");
+  return { nome: p.nome.split(" ")[0], documento: d.length === 11 || d.length === 14 ? d : undefined };
+}
