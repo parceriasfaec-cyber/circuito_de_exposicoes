@@ -97,7 +97,7 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
 
       <h3 style={{ margin: "22px 0 4px", color: "var(--verde-escuro)" }}>Dados para pagamento <span className="suave" style={{ fontWeight: 400, fontSize: "0.8em" }}>(opcional)</span></h3>
       <p className="suave" style={{ margin: "0 0 8px" }}>O expositor também pode preencher sozinho em <strong>/dados-pagamento</strong>, com o ID e o CPF.</p>
-      <div className="form-grade">
+      <div className="form-grade grade-banco">
         <div>
           <label htmlFor="banco">Banco</label>
           <input id="banco" name="banco" type="text" maxLength={60} defaultValue={dados.banco} />
@@ -116,7 +116,7 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
             {TIPOS_PIX.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
           </select>
         </div>
-        <div style={{ gridColumn: "1 / -1" }}>
+        <div>
           <label htmlFor="pix_chave">Chave PIX</label>
           <input id="pix_chave" name="pix_chave" type="text" maxLength={80} defaultValue={dados.pix_chave} />
         </div>
