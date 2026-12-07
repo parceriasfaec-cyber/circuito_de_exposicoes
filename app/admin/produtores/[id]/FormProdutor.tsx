@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { juntarProdutores, salvarProdutor, type EstadoForm } from "../../cadastros-actions";
 import { nomeCurto } from "@/lib/texto";
+import { TIPOS_PIX } from "@/lib/dadosBancarios";
 
 type Dados = {
   id: string;
@@ -14,6 +15,11 @@ type Dados = {
   atividade: string;
   tipo_documento: string;
   documento: string;
+  banco: string;
+  agencia: string;
+  conta: string;
+  pix_tipo: string;
+  pix_chave: string;
   participa: string[];
   avaliadas: string[];
 };
@@ -88,6 +94,33 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         )}
       </div>
       {!tipo && <p className="suave" style={{ marginTop: 8 }}>Sem documento, o expositor se identifica escolhendo o próprio nome na lista (e o município, se houver nome igual).</p>}
+
+      <h3 style={{ margin: "22px 0 4px", color: "var(--verde-escuro)" }}>Dados para pagamento <span className="suave" style={{ fontWeight: 400, fontSize: "0.8em" }}>(opcional)</span></h3>
+      <p className="suave" style={{ margin: "0 0 8px" }}>O expositor também pode preencher sozinho em <strong>/dados-pagamento</strong>, com o ID e o CPF.</p>
+      <div className="form-grade">
+        <div>
+          <label htmlFor="banco">Banco</label>
+          <input id="banco" name="banco" type="text" maxLength={60} defaultValue={dados.banco} />
+        </div>
+        <div>
+          <label htmlFor="agencia">Agência</label>
+          <input id="agencia" name="agencia" type="text" inputMode="numeric" maxLength={8} defaultValue={dados.agencia} />
+        </div>
+        <div>
+          <label htmlFor="conta">Conta (com dígito)</label>
+          <input id="conta" name="conta" type="text" inputMode="numeric" maxLength={16} defaultValue={dados.conta} />
+        </div>
+        <div>
+          <label htmlFor="pix_tipo">Tipo da chave PIX</label>
+          <select id="pix_tipo" name="pix_tipo" defaultValue={dados.pix_tipo}>
+            {TIPOS_PIX.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
+          </select>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <label htmlFor="pix_chave">Chave PIX</label>
+          <input id="pix_chave" name="pix_chave" type="text" maxLength={80} defaultValue={dados.pix_chave} />
+        </div>
+      </div>
 
       <h3 style={{ margin: "22px 0 4px", color: "var(--verde-escuro)" }}>Exposições em que participou no {cicloNome}</h3>
       <p className="suave" style={{ margin: 0 }}>O expositor só avalia as exposições marcadas aqui.</p>

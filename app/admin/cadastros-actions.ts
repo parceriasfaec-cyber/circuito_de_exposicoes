@@ -7,6 +7,7 @@ import { ehAdmin } from "@/lib/sessao";
 import { ehFoto } from "@/lib/fotos";
 import { cnpjValido, cpfValido, nomeProprio, soDigitos } from "@/lib/texto";
 import { QTD_PERGUNTAS } from "@/lib/escala";
+import { lerDadosBancarios } from "@/lib/dadosBancarios";
 
 export type EstadoForm = {
   erro?: string;
@@ -114,6 +115,10 @@ export async function salvarProdutor(_: EstadoForm, form: FormData): Promise<Est
     documento = null;
   }
   if (!UUID.test(cicloProd)) return { erro: "Ciclo inválido." };
+  const lidoBanco = lerDadosBancarios((c) => String(form.get(c) ?? ""), false);
+  if ("erro" in lidoBanco) return lidoBanco;
+  const bc = lidoBanco.dados;
+  const temBanco = !!(bc.banco || bc.pix_chave);
 
   const db = sql();
   let salvoId = id;
@@ -130,11 +135,15 @@ export async function salvarProdutor(_: EstadoForm, form: FormData): Promise<Est
       if (id) {
         if (!UUID.test(id)) throw new Error("INVALIDO");
         await tx`update produtores set nome = ${nome}, empresa = ${empresa}, telefone = ${telefone}, municipio = ${municipio}, atividade = ${atividade},
-                 tipo_documento = ${tipo}, documento = ${documento} where id = ${id}`;
+                 tipo_documento = ${tipo}, documento = ${documento},
+                 banco = ${bc.banco}, agencia = ${bc.agencia}, conta = ${bc.conta}, pix_tipo = ${bc.pix_tipo}, pix_chave = ${bc.pix_chave},
+                 dados_bancarios_em = case when ${temBanco}::boolean then coalesce(dados_bancarios_em, now()) else null end
+               where id = ${id}`;
       } else {
         const [novo] = await tx<{ id: string }[]>`
-          insert into produtores (nome, empresa, telefone, municipio, atividade, tipo_documento, documento)
-          values (${nome}, ${empresa}, ${telefone}, ${municipio}, ${atividade}, ${tipo}, ${documento}) returning id`;
+          insert into produtores (nome, empresa, telefone, municipio, atividade, tipo_documento, documento, banco, agencia, conta, pix_tipo, pix_chave, dados_bancarios_em)
+          values (${nome}, ${empresa}, ${telefone}, ${municipio}, ${atividade}, ${tipo}, ${documento}, ${bc.banco}, ${bc.agencia}, ${bc.conta}, ${bc.pix_tipo}, ${bc.pix_chave},
+                  ${temBanco ? new Date() : null}) returning id`;
         produtorId = novo.id;
         salvoId = novo.id;
       }
@@ -286,8 +295,8 @@ export async function juntarProdutores(form: FormData) {
   const [{ n }] = await db<{ n: number }[]>`select count(*)::int n from avaliacoes where produtor_id = ${origem}`;
   if (n > 0) redirect(`/admin/produtores/${origem}?erro=juntar-avaliou`);
   await db.begin(async (tx) => {
-    const [o] = await tx<{ tipo_documento: string | null; documento: string | null; atividade: string | null; empresa: string | null; telefone: string | null }[]>`
-      select tipo_documento, documento, atividade, empresa, telefone from produtores where id = ${origem}`;
+    const [o] = await tx<{ tipo_documento: string | null; documento: string | null; atividade: string | null; empresa: string | null; telefone: string | null; banco: string | null; agencia: string | null; conta: string | null; pix_tipo: string | null; pix_chave: string | null }[]>`
+      select tipo_documento, documento, atividade, empresa, telefone, banco, agencia, conta, pix_tipo, pix_chave from produtores where id = ${origem}`;
     if (!o) return;
     await tx`insert into participacoes (produtor_id, exposicao_id)
              select ${destino}::uuid, exposicao_id from participacoes where produtor_id = ${origem}
@@ -301,7 +310,9 @@ export async function juntarProdutores(form: FormData) {
                documento = coalesce(documento, ${o.documento}),
                atividade = coalesce(atividade, ${o.atividade}),
                empresa = coalesce(empresa, ${o.empresa}),
-               telefone = coalesce(telefone, ${o.telefone})
+               telefone = coalesce(telefone, ${o.telefone}),
+               banco = coalesce(banco, ${o.banco}), agencia = coalesce(agencia, ${o.agencia}), conta = coalesce(conta, ${o.conta}),
+               pix_tipo = coalesce(pix_tipo, ${o.pix_tipo}), pix_chave = coalesce(pix_chave, ${o.pix_chave})
              where id = ${destino}`;
   });
   revalidatePath("/admin");

@@ -1,0 +1,59 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { TIPOS_PIX } from "@/lib/dadosBancarios";
+import { salvarDadosPagamento, type EstadoPagamento } from "./actions";
+
+const mascaraCpf = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const d = e.currentTarget.value.replace(/\D/g, "").slice(0, 14);
+  e.currentTarget.value = d.length <= 11
+    ? d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1-$2")
+    : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})$/, "$1.$2.$3/$4-$5");
+};
+
+export default function FormPagamento() {
+  const [estado, acao, enviando] = useActionState<EstadoPagamento, FormData>(salvarDadosPagamento, {});
+  const [pix, setPix] = useState("CPF");
+
+  return (
+    <form action={acao} className="form-credenciamento">
+      <div className="cred-campos">
+        <div>
+          <label htmlFor="id_expositor">Seu ID</label>
+          <input id="id_expositor" name="id_expositor" className="campo-id" type="text" inputMode="numeric" maxLength={5} autoComplete="off" required placeholder="5 números"
+            onInput={(e) => (e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 5))} />
+        </div>
+        <div>
+          <label htmlFor="cpf">CPF</label>
+          <input id="cpf" name="cpf" type="text" inputMode="numeric" maxLength={18} autoComplete="off" required placeholder="Só os números" onChange={mascaraCpf} />
+        </div>
+        <div className="campo-inteiro">
+          <label htmlFor="banco">Banco</label>
+          <input id="banco" name="banco" type="text" maxLength={60} autoComplete="off" placeholder="Ex.: Banco do Brasil" />
+        </div>
+        <div>
+          <label htmlFor="agencia">Agência</label>
+          <input id="agencia" name="agencia" type="text" inputMode="numeric" maxLength={8} autoComplete="off" placeholder="Ex.: 1234" />
+        </div>
+        <div>
+          <label htmlFor="conta">Conta (com dígito)</label>
+          <input id="conta" name="conta" type="text" inputMode="numeric" maxLength={16} autoComplete="off" placeholder="Ex.: 12345-6" />
+        </div>
+        <div>
+          <label htmlFor="pix_tipo">Tipo da chave PIX</label>
+          <select id="pix_tipo" name="pix_tipo" value={pix} onChange={(e) => setPix(e.target.value)}>
+            {TIPOS_PIX.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="pix_chave">Chave PIX</label>
+          <input id="pix_chave" name="pix_chave" type="text" maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
+        </div>
+      </div>
+      <p className="dica">Preencha o PIX ou a conta bancária (banco, agência e conta). Pode preencher os dois.</p>
+
+      {estado.erro && <div className="erro" role="alert">{estado.erro}</div>}
+      <button className="botao cheio cred-enviar" disabled={enviando}>{enviando ? "Salvando..." : "Salvar meus dados"}</button>
+    </form>
+  );
+}
