@@ -16,7 +16,9 @@ type Linha = {
 
 /** Da nota mais alta para a mais baixa: Excelente, Bom, Regular, Ruim, Muito ruim. */
 const NOTAS_ORDEM = [5, 4, 3, 2, 1] as const;
+const COR_NOTA: Record<number, string> = { 5: "#2e8b3e", 4: "#8cc063", 3: "#e6c229", 2: "#e8832a", 1: "#c0392b" };
 
+const n0 = (v: number) => v.toLocaleString("pt-BR");
 const pct = (n: number, total: number) => (total > 0 ? (n / total) * 100 : 0);
 const fmtPct = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 const fmtPp = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p.p.`;
@@ -26,7 +28,7 @@ const qtd = (l: Linha, nota: number) => l[`n${nota}` as "n1" | "n2" | "n3" | "n4
  * Quantas notas de cada tipo (Excelente, Bom, Regular, Ruim, Muito ruim) cada exposição recebeu, em %,
  * e a diferença em pontos percentuais entre 1º e 2º e entre o penúltimo e o último colocado.
  */
-export default async function NotasEmPorcentagem({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+export default async function NotasEmPorcentagem({ searchParams }: { searchParams: Promise<{ ciclo?: string; exp?: string }> }) {
   if (!(await ehAdmin())) redirect("/admin");
   const params = await searchParams;
   const { ciclo } = await cicloEscolhido(params.ciclo);
@@ -56,6 +58,10 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
 
   const geral = linhas.reduce((g, l) => ({ ...g, total: g.total + l.total, n1: g.n1 + l.n1, n2: g.n2 + l.n2, n3: g.n3 + l.n3, n4: g.n4 + l.n4, n5: g.n5 + l.n5 }), { total: 0, n1: 0, n2: 0, n3: 0, n4: 0, n5: 0 } as Linha);
 
+  const escolhida = linhas.find((l) => l.exposicao_id === params.exp) ?? null;
+  const base = escolhida ?? geral;
+  const tituloGrafico = escolhida ? nomeCurto(escolhida.nome) : "Todas as exposições (geral)";
+
   const primeiro = linhas[0];
   const segundo = linhas[1];
   const ultimo = linhas[linhas.length - 1];
@@ -68,6 +74,46 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
   return (
     <>
       <CabecalhoAdmin titulo="Notas em %" subtitulo="Quanto cada exposição recebeu de Excelente, Bom, Regular, Ruim e Muito ruim, e a diferença entre os colocados." />
+
+      <section className="bloco">
+        <h2 className="bloco-titulo"><Icone nome="grafico" tamanho={22} /> Gráfico: {tituloGrafico}</h2>
+        <form className="diag-escolha nao-imprimir" method="get">
+          {params.ciclo && <input type="hidden" name="ciclo" value={params.ciclo} />}
+          <label htmlFor="exp">Ver</label>
+          <select id="exp" name="exp" defaultValue={escolhida ? escolhida.exposicao_id : ""}>
+            <option value="">Todas as exposições (geral)</option>
+            {linhas.map((l) => <option key={l.exposicao_id} value={l.exposicao_id}>{l.posicao}º · {nomeCurto(l.nome)}</option>)}
+          </select>
+          <button className="botao secundario pequeno">Ver</button>
+        </form>
+        <p className="suave" style={{ margin: "0 0 10px" }}>
+          {base.total === 0 ? "Sem notas." : `${n0(base.total)} notas no total (${escolhida ? `${escolhida.questionarios} ${escolhida.questionarios === 1 ? "avaliação" : "avaliações"}` : `${linhas.reduce((t, l) => t + l.questionarios, 0)} avaliações em ${linhas.length} exposições`}).`}
+        </p>
+        <div role="img" aria-label="Notas em porcentagem" style={{ display: "flex", height: 34, borderRadius: 10, overflow: "hidden", border: "1.5px solid var(--borda)", marginBottom: 14 }}>
+          {NOTAS_ORDEM.map((nt) => {
+            const v = pct(qtd(base, nt), base.total);
+            return v > 0 ? (
+              <div key={nt} title={`${ROTULO_NOTA[nt]}: ${fmtPct(v)}`} style={{ width: `${v}%`, background: COR_NOTA[nt], color: nt === 3 ? "#333" : "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: "0.85rem", minWidth: 0 }}>
+                {v >= 6 ? `${Math.round(v)}%` : ""}
+              </div>
+            ) : null;
+          })}
+        </div>
+        <div style={{ display: "grid", gap: 8 }}>
+          {NOTAS_ORDEM.map((nt) => {
+            const v = pct(qtd(base, nt), base.total);
+            return (
+              <div key={nt} style={{ display: "grid", gridTemplateColumns: "110px 1fr 70px", alignItems: "center", gap: 10 }}>
+                <span style={{ fontWeight: 700 }}>{ROTULO_NOTA[nt]}</span>
+                <div style={{ background: "#eef3ea", borderRadius: 8, height: 22, overflow: "hidden" }}>
+                  <div style={{ width: `${v}%`, height: "100%", background: COR_NOTA[nt], borderRadius: 8 }} />
+                </div>
+                <strong style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{fmtPct(v)}</strong>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="bloco">
         <h2 className="bloco-titulo"><Icone nome="grafico" tamanho={22} /> Notas recebidas, em %</h2>

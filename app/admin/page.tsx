@@ -44,7 +44,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const progresso = await tentar(() => sql()<Progresso[]>`
     select nome, foto, na_lista::int, responderam::int from v_progresso where ciclo_id = ${cid} order by nome`);
   const ranking = await tentar(() => sql()<Ranking[]>`
-    select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float
+    select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float,
+    peso::float, media_p1::float, media_p6::float, media_p7::float, media_p8::float, media_p10::float
     from v_ranking where ciclo_id = ${cid} order by posicao, nome`);
   const [t] = await tentar(() => sql()<{ produtores: number; questionarios: number; respondidos: number; completos: number }[]>`
     with pa as (

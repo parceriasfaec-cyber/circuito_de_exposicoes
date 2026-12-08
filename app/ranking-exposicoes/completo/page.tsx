@@ -17,7 +17,8 @@ export default async function RankingCompleto() {
   const { ciclo } = await cicloEscolhido(undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
   const ranking = await cacheCurto(`rx-tab:${cid}`, 8000, () => tentar(() => sql()<Ranking[]>`
-    select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float
+    select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float,
+    peso::float, media_p1::float, media_p6::float, media_p7::float, media_p8::float, media_p10::float
     from v_ranking where ciclo_id = ${cid} order by posicao, nome`));
 
   return (

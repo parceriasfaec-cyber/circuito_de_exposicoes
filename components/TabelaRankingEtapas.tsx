@@ -14,6 +14,13 @@ export type Ranking = {
   media_p4: number | null;
   pontos: number;
   media_produtor: number | null;
+  // Critérios finais do desempate (vêm da v_ranking atualizada).
+  peso?: number | null;
+  media_p1?: number | null;
+  media_p6?: number | null;
+  media_p7?: number | null;
+  media_p8?: number | null;
+  media_p10?: number | null;
 };
 
 /** Ícones do cabeçalho na versão do painel. */
@@ -32,14 +39,18 @@ export default function TabelaRankingEtapas({ ranking, painel = false }: { ranki
       <span className="rk-cab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`rk-ic ${icone}`}>{ICONES[icone]}</svg>{texto}</span>
     ) : texto;
   // Exposições com a mesma média: mostra embaixo a pergunta que decidiu o desempate (a primeira entre 2, 5 e 9 com notas diferentes).
-  const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "peso" | null => {
+  const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "peso" | "cedo" | null => {
     if (r.media_produtor === null) return null;
     const grupo = ranking.filter((x) => x.media_produtor === r.media_produtor);
     if (grupo.length < 2) return null;
     for (const [pergunta, campo] of [[2, "media_p2"], [5, "media_p5"], [9, "media_p9"], [3, "media_p3"], [4, "media_p4"]] as const) {
       if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] };
     }
-    return new Set(grupo.map((x) => x.posicao)).size > 1 ? "peso" : "total";
+    if (new Set(grupo.map((x) => x.peso)).size > 1 || new Set(grupo.map((x) => x.questionarios)).size > 1) return "peso";
+    for (const [pergunta, campo] of [[1, "media_p1"], [6, "media_p6"], [7, "media_p7"], [8, "media_p8"], [10, "media_p10"]] as const) {
+      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] ?? null };
+    }
+    return new Set(grupo.map((x) => x.posicao)).size > 1 ? "cedo" : "total";
   };
   return (
     <>
@@ -76,7 +87,7 @@ export default function TabelaRankingEtapas({ ranking, painel = false }: { ranki
                     if (!d) return null;
                     return (
                       <div className="desempate-linha">
-                        {d === "peso" ? "Desempate: peso das avaliações" : d === "total" ? "Empate total: mesmas notas e mesmo peso" : <>Desempate: P{d.pergunta} ({formatarMedia(d.nota)})</>}
+                        {d === "peso" ? "Desempate: peso das avaliações" : d === "cedo" ? "Desempate: critério final (1ª avaliação ou nome)" : d === "total" ? "Empate total: mesmas notas e mesmo peso" : <>Desempate: P{d.pergunta} ({formatarMedia(d.nota)})</>}
                       </div>
                     );
                   })()}
@@ -91,7 +102,7 @@ export default function TabelaRankingEtapas({ ranking, painel = false }: { ranki
       <span className="ranking-nota-i" aria-hidden="true">i</span>
       <span>
         <strong>Pontos</strong> = soma das notas. <strong>Média</strong> = pontos ÷ expositores que avaliaram (de 10 a 50).
-        No empate, vence a maior média na pergunta 2, depois na 5, na 9, na 3 e na 4; depois o maior peso das avaliações (quem participou de mais exposições no ciclo pesa mais: 1,0 até 1 exposição; 1 + nº de exposições ÷ 10 para quem tem mais).
+        No empate, vence a maior média na pergunta 2, depois na 5, na 9, na 3 e na 4; depois o maior peso das avaliações (quem participou de mais exposições no ciclo pesa mais: 1,0 até 1 exposição; 1 + nº de exposições ÷ 10 para quem tem mais) e o maior número de avaliações; depois a maior média nas perguntas 1, 6, 7, 8 e 10; por último, quem recebeu a primeira avaliação mais cedo e, se ainda assim empatar, a ordem alfabética do nome.
       </span>
     </p>
     </>

@@ -19,6 +19,7 @@ export const metadata = { title: "Ranking das Avaliações · Circuito Cearense 
 type Ranking = {
   exposicao_id: string; posicao: number; nome: string; questionarios: number; pontos: number;
   media_produtor: number | null; media_p2: number | null; media_p5: number | null; media_p9: number | null; media_p3: number | null; media_p4: number | null;
+  peso?: number | null; media_p1?: number | null; media_p6?: number | null; media_p7?: number | null; media_p8?: number | null; media_p10?: number | null;
 };
 
 /** "EXPOCECE (Quixadá)" -> { evento: "EXPOCECE", cidade: "Quixadá" } */
@@ -37,7 +38,8 @@ export default async function RankingExposicoes() {
   const qProgresso = cacheCurto(`rx-prog:${cid}`, 8000, () => tentar(() => sql()<(Progresso & { exposicao_id: string })[]>`
     select exposicao_id, nome, foto, na_lista::int, responderam::int from v_progresso where ciclo_id = ${cid} order by nome`));
   const qRanking = cacheCurto(`rx-rank:${cid}`, 8000, () => tentar(() => sql()<Ranking[]>`
-    select exposicao_id, posicao::int, nome, questionarios::int, pontos::int, media_produtor::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float
+    select exposicao_id, posicao::int, nome, questionarios::int, pontos::int, media_produtor::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float,
+    peso::float, media_p1::float, media_p6::float, media_p7::float, media_p8::float, media_p10::float
     from v_ranking where ciclo_id = ${cid} order by posicao, nome`));
   const qTot = cacheCurto(`rx-tot:${cid}`, 8000, () => tentar(() => sql()<{ produtores: number; completos: number }[]>`
     with pa as (select pa.* from participacoes pa join exposicoes e on e.id = pa.exposicao_id where e.ciclo_id = ${cid})
@@ -78,15 +80,28 @@ export default async function RankingExposicoes() {
     for (const [pergunta, campo] of [[2, "media_p2"], [5, "media_p5"], [9, "media_p9"], [3, "media_p3"], [4, "media_p4"]] as const) {
       if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] };
     }
-    return new Set(grupo.map((x) => x.posicao)).size > 1 ? ("peso" as const) : ("total" as const);
+    if (new Set(grupo.map((x) => x.peso)).size > 1 || new Set(grupo.map((x) => x.questionarios)).size > 1) return "peso" as const;
+    for (const [pergunta, campo] of [[1, "media_p1"], [6, "media_p6"], [7, "media_p7"], [8, "media_p8"], [10, "media_p10"]] as const) {
+      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] ?? null };
+    }
+    return new Set(grupo.map((x) => x.posicao)).size > 1 ? ("cedo" as const) : ("total" as const);
   };
   const ano = ciclo?.ano ?? new Date().getFullYear();
 
   const avaliadas = ranking.filter((r) => r.media_produtor !== null);
   const podio = avaliadas.slice(0, 3);
   const resto = ranking.filter((r) => !podio.includes(r));
-  // Ordem do pódio na tela: 2º, 1º, 3º
-  const ordemPodio = [podio[1], podio[0], podio[2]].map((r, i) => (r ? { r, lugar: [2, 1, 3][i] } : null));
+  // Ordem do pódio na tela: 2º, 1º, 3º. O lugar vem da posição real do ranking: etapas empatadas (mesma média e mesmas notas)
+  // aparecem com o mesmo lugar e a etiqueta "Empate", em vez de 2º e 3º.
+  const ordemPodio = [podio[1], podio[0], podio[2]].map((r, i) =>
+    r
+      ? {
+          r,
+          lugar: Math.min(3, Math.max(1, r.posicao)) || [2, 1, 3][i],
+          empate: avaliadas.filter((x) => x.posicao === r.posicao).length > 1,
+        }
+      : null,
+  );
 
   const lista = [...progresso].sort((a, b) => b.responderam - a.responderam || b.na_lista - a.na_lista || a.nome.localeCompare(b.nome));
   const maior = Math.max(1, ...lista.map((p) => p.na_lista));
@@ -118,6 +133,7 @@ export default async function RankingExposicoes() {
                     <span className="pd-cidade">{separar(item.r.nome).cidade}</span>
                     <span className="pd-traco" />
                     <span className="pd-media"><small>Média</small>{formatarMedia(item.r.media_produtor)}</span>
+                    {item.empate && <span className="tx-chip" style={{ alignSelf: "center", marginTop: 6 }}>Empate</span>}
                   </div>
                   <span className="pd-base" />
                 </Clicavel>
@@ -144,8 +160,9 @@ export default async function RankingExposicoes() {
                       <div className="tx-linha2">
                         <div className="tx-barra"><span style={{ width: `${Math.min(100, ((r.media_produtor ?? 0) / MEDIA_MAX) * 100)}%` }} /></div>
                         <span className="tx-info">{r.questionarios} aval.</span>
-                        {d && d !== "total" && d !== "peso" && <span className="tx-chip">P{d.pergunta} {formatarMedia(d.nota)}</span>}
+                        {d && d !== "total" && d !== "peso" && d !== "cedo" && <span className="tx-chip">P{d.pergunta} {formatarMedia(d.nota)}</span>}
                         {d === "peso" && <span className="tx-chip">Peso</span>}
+                        {d === "cedo" && <span className="tx-chip">Critério final</span>}
                         {d === "total" && <span className="tx-chip">Empate</span>}
                       </div>
                     )}
@@ -199,8 +216,11 @@ export default async function RankingExposicoes() {
             <li><b>4</b> Bem-estar dos animais</li>
             <li><b>5</b> Alimentação e água</li>
             <li><b>6</b> Quem participou de mais etapas pesa mais</li>
+            <li><b>7</b> Maior número de avaliações</li>
+            <li><b>8</b> Maior nota nas perguntas 1, 6, 7, 8 e 10, nessa ordem</li>
+            <li><b>9</b> Quem recebeu a primeira avaliação mais cedo; se ainda empatar, ordem alfabética do nome</li>
           </ol>
-          <p className="tx-desempate-fim">Cada critério só vale se o anterior também empatar. Se ainda assim empatar, a organização decide.</p>
+          <p className="tx-desempate-fim">Cada critério só vale se o anterior também empatar. Assim, nunca fica empate.</p>
         </div>
       </div>
       </AvaliadoresProvider>
