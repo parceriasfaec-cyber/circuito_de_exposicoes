@@ -3912,3 +3912,16 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .tp-tabela tr { cursor: pointer; }
 .tp-tabela tr.sem { color: #8a948a; }
 .tp-tabela tr.empate td { background: #fdf3d8; }
+
+/* Rankings: com a logo do Governo ao lado das outras, o título não sobe mais para a linha das logos (não cobre a logo) */
+@media (min-width: 1200px) and (min-height: 561px) and (min-aspect-ratio: 5/4) {
+  .tx .tx-geral, .tp .tx-geral {
+    margin-top: 0.6vh; white-space: normal; font-size: min(1.9rem, 2.7vh, 2.1vw);
+  }
+}
+@media (min-width: 1200px) and (min-height: 561px) and (min-aspect-ratio: 17/10) {
+  .tx .tx-geral { margin-top: 0.6vh; }
+}
+@media (min-width: 1360px) and (min-height: 561px) and (min-aspect-ratio: 17/10) {
+  .tp .tx-geral { margin-top: 0.6vh; }
+}
