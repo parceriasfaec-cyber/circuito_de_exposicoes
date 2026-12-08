@@ -3913,12 +3913,13 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .tp-tabela tr.sem { color: #8a948a; }
 .tp-tabela tr.empate td { background: #fdf3d8; }
 
-/* Rankings: o título fica na mesma linha das logos, encostado à direita (depois da logo do Governo) */
+/* Rankings: o título fica na mesma linha das logos, encostado à direita (depois da logo do Governo); maior, em até duas linhas */
 @media (min-width: 1200px) and (min-height: 561px) and (min-aspect-ratio: 5/4) {
   .tx .tx-geral, .tp .tx-geral {
     --logos: calc(2.4vw + 47.5rem); /* onde terminam as 3 logos */
-    justify-self: end; margin-top: -7.6vh; margin-right: 2.4vw; white-space: nowrap;
+    --livre: calc(100vw - var(--logos) - 2.4vw - 2vw); /* largura que sobra ao lado das logos */
+    justify-self: end; margin-top: -7.6vh; margin-right: 2.4vw; white-space: normal; max-width: var(--livre);
   }
-  .tx .tx-geral { font-size: min(1.9rem, 2.7vh, calc((100vw - var(--logos) - 2.4vw - 4vw) / 30)); }
-  .tp .tx-geral { font-size: min(1.9rem, 2.7vh, calc((100vw - var(--logos) - 2.4vw - 4vw) / 36)); }
+  .tx .tx-geral { font-size: min(2.8rem, 4.2vh, calc(var(--livre) / 16)); }
+  .tp .tx-geral { font-size: min(2.6rem, 4vh, calc(var(--livre) / 18)); }
 }
