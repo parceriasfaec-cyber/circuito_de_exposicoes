@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 import { formatarMedia, ROTULO_NOTA } from "@/lib/escala";
 import { ehAdmin } from "@/lib/sessao";
 import { nomeCurto } from "@/lib/texto";
+import BotaoPdf from "../diagnostico/BotaoPdf";
 
 export const dynamic = "force-dynamic";
 
@@ -71,9 +72,33 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
   if (segundo) comparacoes.push({ titulo: "1º e 2º colocado", a: primeiro, b: segundo });
   if (penultimo && linhas.length >= 3) comparacoes.push({ titulo: "Penúltimo e último colocado", a: penultimo, b: ultimo });
 
+  const quando = new Date().toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).replace(",", " às");
+  const arquivo = `Notas em % - ${escolhida ? nomeCurto(escolhida.nome) : "geral"} - ${ciclo?.nome ?? "Circuito"}`;
+
   return (
-    <>
+    <div className="notas-pdf">
+      {/* Mantém as cores das barras no PDF (por padrão o navegador tira as cores de fundo ao imprimir). */}
+      <style>{`@media print { .notas-pdf, .notas-pdf * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <CabecalhoAdmin titulo="Notas em %" subtitulo="Quanto cada exposição recebeu de Excelente, Bom, Regular, Ruim e Muito ruim, e a diferença entre os colocados." />
+
+      <div className="diag-pdfs nao-imprimir" style={{ marginBottom: 14 }}>
+        <BotaoPdf rotulo={escolhida ? "PDF desta exposição e da tabela" : "Gerar PDF"} arquivo={arquivo} />
+      </div>
+
+      {/* Cabeçalho que só aparece no PDF, com as logos e a data de geração */}
+      <div className="diag-impresso so-imprimir">
+        <div className="diag-impresso-logos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" width={900} height={331} />
+          <span className="diag-impresso-sep" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+        </div>
+        <div className="diag-impresso-texto">
+          <strong>Notas em % das exposições</strong>
+          <span>{ciclo?.nome ?? ""} · gerado em {quando}</span>
+        </div>
+      </div>
 
       <section className="bloco">
         <h2 className="bloco-titulo"><Icone nome="grafico" tamanho={22} /> Gráfico: {tituloGrafico}</h2>
@@ -194,6 +219,6 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
         </section>
       ))}
       {linhas.length < 3 && <p className="suave">A comparação do penúltimo com o último aparece quando pelo menos 3 exposições tiverem avaliação.</p>}
-    </>
+    </div>
   );
 }
