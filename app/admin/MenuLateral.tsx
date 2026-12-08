@@ -141,6 +141,11 @@ export default function MenuLateral({ anoProximo, operador = false }: { anoProxi
       <div className="lateral-marcas">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="sistema" src="/marcas/sistema-todo-branco.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" width={900} height={331} />
+        {/* Logo colorido do Governo num quadro branco, para aparecer sobre o fundo verde do menu */}
+        <div className="lateral-sde">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
+        </div>
       </div>
     </aside>
   );

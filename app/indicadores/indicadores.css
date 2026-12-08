@@ -283,3 +283,6 @@
 
 /* Número de inscritos ao lado do nome da etapa */
 .ind-insc { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 9px; border-radius: 99px; background: #e3f3d6; color: #155a2c; font-size: 0.85rem; font-weight: 900; vertical-align: middle; white-space: nowrap; }
+
+/* Logo do Governo do Estado do Ceará no alto do painel */
+.ind-sde { display: block; margin: 10px auto 0; height: 2.6rem; width: auto; background: #fff; padding: 6px 12px; border-radius: 10px; }

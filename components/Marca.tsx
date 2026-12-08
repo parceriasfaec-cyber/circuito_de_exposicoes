@@ -54,6 +54,9 @@ export function Topo() {
         <span className="topo-claro-sep" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="circuito" src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+        <span className="topo-claro-sep" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sistema sde" src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
       </div>
       <svg className="topo-claro-onda" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 150 C 260 140, 560 70, 900 0 L900 34 C 600 92, 300 148, 0 156 Z" fill="#7cc242" />
@@ -69,6 +72,8 @@ export function LogoCircuito({ compacto = false }: { compacto?: boolean }) {
       <span className="logo-linha" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="logo-img" src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="logo-sde" src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
       <span className="logo-linha" />
     </div>
   );

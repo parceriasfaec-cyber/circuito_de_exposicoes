@@ -141,6 +141,8 @@ export default async function Indicadores() {
             <span>{anoCircuito}</span>
           </h1>
           <span className="ind-selo">Painel ao vivo</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ind-sde" src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
         </div>
       </header>
 
