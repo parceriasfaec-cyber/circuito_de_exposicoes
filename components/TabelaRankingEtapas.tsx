@@ -1,5 +1,6 @@
 import MedalhaPodio from "@/components/MedalhaPodio";
 import { formatarMedia } from "@/lib/escala";
+import { desempate } from "@/lib/desempate";
 import { nomeCurto } from "@/lib/texto";
 
 export type Ranking = {
@@ -38,20 +39,7 @@ export default function TabelaRankingEtapas({ ranking, painel = false }: { ranki
     painel ? (
       <span className="rk-cab"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`rk-ic ${icone}`}>{ICONES[icone]}</svg>{texto}</span>
     ) : texto;
-  // Exposições com a mesma média: mostra embaixo a pergunta que decidiu o desempate (a primeira entre 2, 5 e 9 com notas diferentes).
-  const desempate = (r: Ranking): { pergunta: number; nota: number | null } | "total" | "peso" | "cedo" | null => {
-    if (r.media_produtor === null) return null;
-    const grupo = ranking.filter((x) => x.media_produtor === r.media_produtor);
-    if (grupo.length < 2) return null;
-    for (const [pergunta, campo] of [[2, "media_p2"], [5, "media_p5"], [9, "media_p9"], [3, "media_p3"], [4, "media_p4"]] as const) {
-      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] };
-    }
-    if (new Set(grupo.map((x) => x.peso)).size > 1 || new Set(grupo.map((x) => x.questionarios)).size > 1) return "peso";
-    for (const [pergunta, campo] of [[1, "media_p1"], [6, "media_p6"], [7, "media_p7"], [8, "media_p8"], [10, "media_p10"]] as const) {
-      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] ?? null };
-    }
-    return new Set(grupo.map((x) => x.posicao)).size > 1 ? "cedo" : "total";
-  };
+  // Exposições com a mesma média: mostra embaixo o critério que separou cada uma da vizinha (ver lib/desempate.ts).
   return (
     <>
     <div className="tabela">
@@ -83,7 +71,7 @@ export default function TabelaRankingEtapas({ ranking, painel = false }: { ranki
                 <td className="num">
                   <strong className={medalha ? `media-pill ${medalha}` : undefined}>{formatarMedia(r.media_produtor)}</strong>
                   {(() => {
-                    const d = desempate(r);
+                    const d = desempate(r, ranking);
                     if (!d) return null;
                     return (
                       <div className="desempate-linha">

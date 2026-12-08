@@ -11,6 +11,7 @@ import { cicloEscolhido } from "@/lib/ciclo";
 import { cacheCurto, sql, tentar } from "@/lib/db";
 import { formatarMedia } from "@/lib/escala";
 import { ehAdmin } from "@/lib/sessao";
+import { desempate } from "@/lib/desempate";
 import { nomeCurto } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
@@ -72,20 +73,6 @@ export default async function RankingExposicoes() {
     if (!etapas[p.exposicao_id]) etapas[p.exposicao_id] = { titulo: separar(p.nome).evento, sub: "Aguardando avaliações", linhas: [] };
   }
 
-  // Mesma regra do painel: no empate de média, mostra a pergunta que decidiu (2, depois 5, depois 9).
-  const desempate = (r: Ranking) => {
-    if (r.media_produtor === null) return null;
-    const grupo = ranking.filter((x) => x.media_produtor === r.media_produtor);
-    if (grupo.length < 2) return null;
-    for (const [pergunta, campo] of [[2, "media_p2"], [5, "media_p5"], [9, "media_p9"], [3, "media_p3"], [4, "media_p4"]] as const) {
-      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] };
-    }
-    if (new Set(grupo.map((x) => x.peso)).size > 1 || new Set(grupo.map((x) => x.questionarios)).size > 1) return "peso" as const;
-    for (const [pergunta, campo] of [[1, "media_p1"], [6, "media_p6"], [7, "media_p7"], [8, "media_p8"], [10, "media_p10"]] as const) {
-      if (new Set(grupo.map((x) => x[campo])).size > 1) return { pergunta, nota: r[campo] ?? null };
-    }
-    return new Set(grupo.map((x) => x.posicao)).size > 1 ? ("cedo" as const) : ("total" as const);
-  };
   const ano = ciclo?.ano ?? new Date().getFullYear();
 
   const avaliadas = ranking.filter((r) => r.media_produtor !== null);
@@ -146,7 +133,7 @@ export default async function RankingExposicoes() {
           <ol className="tx-lista">
             {resto.map((r) => {
               const { evento, cidade } = separar(r.nome);
-              const d = desempate(r);
+              const d = desempate(r, ranking);
               const sem = r.media_produtor === null;
               return (
                 <Clicavel como="li" key={r.nome} id={r.exposicao_id} className={sem ? "sem" : undefined}>
