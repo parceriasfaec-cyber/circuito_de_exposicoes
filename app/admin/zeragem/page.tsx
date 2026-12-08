@@ -71,6 +71,9 @@ export default async function Zeragem() {
           <span className="diag-impresso-sep" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
+          <span className="diag-impresso-sep" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
         </div>
         <div className="diag-impresso-texto">
           <strong>Comprovante de zeragem do banco de dados</strong>
