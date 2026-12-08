@@ -26,6 +26,7 @@ export default async function RankingTempoReal() {
         ano={ano}
         aberta={votacao.cidades_aberta}
         ranking={ranking.filter((r) => r.posicao <= 10 || (vagas !== null && r.posicao <= vagas)).slice(0, Math.max(10, vagas ?? 0))}
+        completo={ranking}
         vagas={vagas}
         votantes={votantes}
         totalVotos={totalVotos}

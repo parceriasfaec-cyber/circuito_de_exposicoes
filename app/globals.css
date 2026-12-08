@@ -3903,3 +3903,12 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .logo-faixa.compacto .logo-sde { height: 2.8rem; }
 .lateral-sde { background: #fff; border-radius: 10px; padding: 8px 10px; width: 150px; box-sizing: border-box; }
 .lateral-marcas .lateral-sde img { width: 100%; height: auto; }
+
+/* Tabela completa dos municípios (ranking ao vivo) */
+.tp-tabela-wrap { overflow-x: auto; margin-top: 10px; }
+.tp-tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tp-tabela th { text-align: left; padding: 8px 10px; background: #e8f1e6; color: #1d5e2c; position: sticky; top: 0; }
+.tp-tabela td { padding: 8px 10px; border-bottom: 1px solid #e1e6df; }
+.tp-tabela tr { cursor: pointer; }
+.tp-tabela tr.sem { color: #8a948a; }
+.tp-tabela tr.empate td { background: #fdf3d8; }

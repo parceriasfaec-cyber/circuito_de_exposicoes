@@ -25,9 +25,9 @@ function Medidor({ pct }: { pct: number }) {
 
 /** Ranking das cidades no telão, em formato de pódio para as classificadas e lista para as demais. */
 export default function RankingPodio({
-  ano, aberta, ranking, vagas, votantes, totalVotos, elegiveis, presentes, listaVotantes,
+  ano, aberta, ranking, completo, vagas, votantes, totalVotos, elegiveis, presentes, listaVotantes,
 }: {
-  ano: number; aberta: boolean; ranking: CidadeRanking[]; vagas: number | null;
+  ano: number; aberta: boolean; ranking: CidadeRanking[]; completo: CidadeRanking[]; vagas: number | null;
   votantes: number; totalVotos: number; elegiveis: number; presentes: number; listaVotantes: VotanteCidade[];
 }) {
   const router = useRouter();
@@ -79,7 +79,8 @@ export default function RankingPodio({
           {ordem.length === 0 && <p className="tp-vazio">Ainda não há votos.</p>}
           {ordem.map((r) => {
             const lugar = Math.min(3, r.posicao);
-            const empatada = r.votos > 0 && ranking.filter((x) => x.posicao === r.posicao).length > 1;
+            const empatada = r.votos > 0 && completo.filter((x) => x.posicao === r.posicao).length > 1;
+            const desempatada = !empatada && r.votos > 0 && completo.some((x) => x !== r && x.votos === r.votos);
             return (
               <button key={r.credenciamento_id} type="button" className={`pd-item lugar-${lugar}`} onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
                 <MedalhaPodio lugar={lugar} />
@@ -87,7 +88,9 @@ export default function RankingPodio({
                   <strong className="pd-nome" style={letrasDoNome(r.municipio)}>{r.municipio}</strong>
                   <span className="pd-traco" />
                   <span className="pd-dado forte"><Icone nome="urna" tamanho={22} />{votosTxt(r.votos)}</span>
-                  {empatada && <span className="pd-empate">Empate</span>}
+                  <span className="pd-dado menor">{pts(r.pontos)} pontos</span>
+                  {empatada && <span className="tx-chip" style={{ alignSelf: "center", marginTop: 6 }}>Empate</span>}
+                  {desempatada && <span className="tx-chip" style={{ alignSelf: "center", marginTop: 6 }}>Desempate: pontos</span>}
                 </span>
                 <span className="pd-base" />
               </button>
@@ -101,28 +104,35 @@ export default function RankingPodio({
 
         {resto.length > 0 && (
           <button type="button" className={`tx-mais${verResto ? " aberto" : ""}`} onClick={() => setVerResto((v) => !v)} aria-expanded={verResto}>
-            {verResto ? "Voltar ao pódio" : `Ver demais municípios (${resto.length})`}
+            {verResto ? "Voltar ao pódio" : `Ver tabela completa (${completo.length} municípios)`}
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
         )}
 
         {verResto && (
-        <ol className="tp-lista">
-          {resto.map((r) => (
-            <li key={r.credenciamento_id}>
-              <button type="button" onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`} className={r.votos === 0 ? "sem" : undefined}>
-                <span className="tp-pos">{r.posicao}º</span>
-                <span className="tp-item">
-                  <span className="tp-linha1">
-                    <strong>{r.municipio}</strong>
-                    <span><b>{votosTxt(r.votos)}</b></span>
-                  </span>
-                  <span className="tp-barra"><span style={{ width: `${(r.votos / max) * 100}%` }} /></span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <div className="tp-tabela-wrap">
+          <table className="tp-tabela">
+            <thead>
+              <tr><th>Pos.</th><th>Município</th><th>Votos</th><th>Pontos</th><th>Como foi decidido</th></tr>
+            </thead>
+            <tbody>
+              {completo.map((r) => {
+                const mesmos = completo.filter((x) => x.votos === r.votos);
+                const mesmaPos = completo.filter((x) => x.posicao === r.posicao).length > 1;
+                const motivo = r.votos === 0 ? "Sem votos" : mesmaPos ? "Empate total: a organização decide" : mesmos.length > 1 ? "Desempate: pontos" : "Mais votos";
+                return (
+                  <tr key={r.credenciamento_id} className={r.votos === 0 ? "sem" : mesmaPos ? "empate" : undefined} onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
+                    <td>{r.posicao}º</td>
+                    <td><strong>{r.municipio}</strong></td>
+                    <td>{r.votos}</td>
+                    <td>{pts(r.pontos)}</td>
+                    <td>{motivo}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         )}
       </section>
 
