@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icone from "@/components/Icone";
@@ -32,7 +33,6 @@ export default function RankingPodio({
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState<string | null>(null);
-  const [verResto, setVerResto] = useState(false); // as demais cidades só aparecem quando a pessoa clica
   const escolhida = ranking.find((r) => r.credenciamento_id === aberto) ?? null;
   const deles = listaVotantes.filter((v) => v.credenciamento_id === aberto);
 
@@ -50,12 +50,10 @@ export default function RankingPodio({
     return () => window.removeEventListener("keydown", f);
   }, [aberto]);
 
-  const max = Math.max(1, ...ranking.map((r) => r.votos));
   const pct = elegiveis > 0 ? (votantes / elegiveis) * 100 : 0;
   // Pódio: as que estão dentro das vagas (com voto); no máximo 3. Ordem na tela: 2º, 1º, 3º.
   const nVagas = Math.min(3, Math.max(1, vagas ?? 2));
   const podio = ranking.filter((r) => r.votos > 0).slice(0, nVagas);
-  const resto = ranking.filter((r) => !podio.includes(r));
   const ordem = podio.length === 3 ? [podio[1], podio[0], podio[2]] : podio.length === 2 ? [podio[1], podio[0]] : podio;
 
   return (
@@ -74,7 +72,7 @@ export default function RankingPodio({
         </h2>
         {!aberta && <p className="tp-aviso">A votação está fechada. Os números são os registrados até agora.</p>}
 
-        {!verResto && (
+        {(
         <div className={`pd n${ordem.length}`}>
           {ordem.length === 0 && <p className="tp-vazio">Ainda não há votos.</p>}
           {ordem.map((r) => {
@@ -100,40 +98,14 @@ export default function RankingPodio({
 
         )}
 
-        {!verResto && <div className="tp-corte"><span>Linha de corte · Circuito {ano}</span></div>}
+        {<div className="tp-corte"><span>Linha de corte · Circuito {ano}</span></div>}
 
-        {resto.length > 0 && (
-          <button type="button" className={`tx-mais${verResto ? " aberto" : ""}`} onClick={() => setVerResto((v) => !v)} aria-expanded={verResto}>
-            {verResto ? "Voltar ao pódio" : `Ver tabela completa (${completo.length} municípios)`}
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-          </button>
-        )}
+        <Link href="/ranking/completo" className="tx-mais">
+          {`Ver tabela completa (${completo.length} municípios)`}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </Link>
 
-        {verResto && (
-        <div className="tp-tabela-wrap">
-          <table className="tp-tabela">
-            <thead>
-              <tr><th>Pos.</th><th>Município</th><th>Votos</th><th>Pontos</th><th>Como foi decidido</th></tr>
-            </thead>
-            <tbody>
-              {completo.map((r) => {
-                const mesmos = completo.filter((x) => x.votos === r.votos);
-                const mesmaPos = completo.filter((x) => x.posicao === r.posicao).length > 1;
-                const motivo = r.votos === 0 ? "Sem votos" : mesmaPos ? "Empate total: a organização decide" : mesmos.length > 1 ? "Desempate: pontos" : "Mais votos";
-                return (
-                  <tr key={r.credenciamento_id} className={r.votos === 0 ? "sem" : mesmaPos ? "empate" : undefined} onClick={() => setAberto(r.credenciamento_id)} title={`Ver quem votou em ${r.municipio}`}>
-                    <td>{r.posicao}º</td>
-                    <td><strong>{r.municipio}</strong></td>
-                    <td>{r.votos}</td>
-                    <td>{pts(r.pontos)}</td>
-                    <td>{motivo}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        )}
+
       </section>
 
       <aside className="tp-card tp-lado">

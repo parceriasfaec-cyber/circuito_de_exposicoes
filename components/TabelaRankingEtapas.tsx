@@ -25,7 +25,7 @@ export type Ranking = {
 };
 
 /** Ícones do cabeçalho na versão do painel. */
-const ICONES = {
+export const ICONES = {
   posicao: <path d="M4 20v-8h4v8zM10 20V4h4v16zM16 20v-11h4v11z" />,
   exposicao: <path fillRule="evenodd" d="M12 2l9 6v13H3V8zm-5 9v8h10v-8zm1.8 1l3.2 2.7 3.2-2.7.9 1-2.8 2.4 2.8 2.4-.9 1-3.2-2.7-3.2 2.7-.9-1 2.8-2.4-2.8-2.4z" />,
   avaliacoes: <path fillRule="evenodd" d="M9 2h6v2h4v18H5V4h4zm1.5 15.5l6-6-1.6-1.6-4.4 4.4-1.9-1.9L7 14z" />,
