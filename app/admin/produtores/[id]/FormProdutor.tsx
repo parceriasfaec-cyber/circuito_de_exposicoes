@@ -20,6 +20,8 @@ type Dados = {
   conta: string;
   pix_tipo: string;
   pix_chave: string;
+  conta_terceiro_nome: string;
+  conta_terceiro_parentesco: string;
   participa: string[];
   avaliadas: string[];
 };
@@ -41,6 +43,7 @@ const ATIVIDADES = [
 export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, voltar = "", admin = true }: { dados: Dados; exposicoes: { id: string; nome: string }[]; cicloId: string; cicloNome: string; voltar?: string; admin?: boolean }) {
   const [estado, acao, salvando] = useActionState<EstadoForm, FormData>(salvarProdutor, {});
   const [tipo, setTipo] = useState(dados.tipo_documento);
+  const [contaDe, setContaDe] = useState(dados.conta_terceiro_nome ? "TERCEIRO" : "TITULAR");
   const novo = !dados.id;
   const avaliadas = new Set(dados.avaliadas);
   const participa = new Set(dados.participa);
@@ -110,6 +113,25 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
           <label htmlFor="conta">Conta (com dígito)</label>
           <input id="conta" name="conta" type="text" inputMode="text" maxLength={16} defaultValue={dados.conta} onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9xX-]/g, ""); }} />
         </div>
+        <div>
+          <label htmlFor="conta_de">A conta é de</label>
+          <select id="conta_de" name="conta_de" value={contaDe} onChange={(e) => setContaDe(e.target.value)}>
+            <option value="TITULAR">Do expositor (titular)</option>
+            <option value="TERCEIRO">De terceiro</option>
+          </select>
+        </div>
+        {contaDe === "TERCEIRO" && (
+          <>
+            <div>
+              <label htmlFor="terceiro_nome">Nome completo do titular da conta</label>
+              <input id="terceiro_nome" name="terceiro_nome" type="text" maxLength={100} defaultValue={dados.conta_terceiro_nome} />
+            </div>
+            <div>
+              <label htmlFor="terceiro_parentesco">Grau de parentesco</label>
+              <input id="terceiro_parentesco" name="terceiro_parentesco" type="text" maxLength={40} defaultValue={dados.conta_terceiro_parentesco} />
+            </div>
+          </>
+        )}
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>
           <select id="pix_tipo" name="pix_tipo" defaultValue={dados.pix_tipo}>

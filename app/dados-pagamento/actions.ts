@@ -48,6 +48,7 @@ export async function salvarDadosPagamento(_: EstadoPagamento, form: FormData): 
 
   await db`
     update produtores set banco = ${d.banco}, agencia = ${d.agencia}, conta = ${d.conta}, pix_tipo = ${d.pix_tipo}, pix_chave = ${d.pix_chave},
+           conta_terceiro_nome = ${d.conta_terceiro_nome}, conta_terceiro_parentesco = ${d.conta_terceiro_parentesco},
            dados_bancarios_em = now(),
            telefone = coalesce(${telefone}, telefone),
            tipo_documento = coalesce(tipo_documento, ${cpf.length === 11 ? "CPF" : "CNPJ"}),

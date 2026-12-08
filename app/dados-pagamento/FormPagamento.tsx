@@ -24,6 +24,7 @@ export default function FormPagamento({ idInicial }: { idInicial?: string }) {
   const [cpf, setCpf] = useState("");
   const [tel, setTel] = useState("");
   const [semPresenca, setSemPresenca] = useState(false);
+  const [contaDe, setContaDe] = useState<"TITULAR" | "TERCEIRO">("TITULAR");
 
   /** Com os 5 números do ID, traz o nome e o CPF já cadastrados. */
   async function trazer(v: string) {
@@ -61,6 +62,25 @@ export default function FormPagamento({ idInicial }: { idInicial?: string }) {
           <input id="telefone" name="telefone" type="text" inputMode="tel" maxLength={15} autoComplete="tel" placeholder="(85) 99999-9999" value={tel} onChange={(e) => setTel(formatarTel(e.target.value))} />
         </div>
         <div className="campo-inteiro">
+          <label>A conta bancária é de quem?</label>
+          <div className="marcar" style={{ marginTop: 6 }}>
+            <label><input type="radio" name="conta_de" value="TITULAR" checked={contaDe === "TITULAR"} onChange={() => setContaDe("TITULAR")} /> <span>Do expositor (titular)</span></label>
+            <label><input type="radio" name="conta_de" value="TERCEIRO" checked={contaDe === "TERCEIRO"} onChange={() => setContaDe("TERCEIRO")} /> <span>De terceiro</span></label>
+          </div>
+        </div>
+        {contaDe === "TERCEIRO" && (
+          <>
+            <div className="campo-inteiro">
+              <label htmlFor="terceiro_nome">Nome completo do titular da conta</label>
+              <input id="terceiro_nome" name="terceiro_nome" required type="text" maxLength={100} autoComplete="off" placeholder="Nome completo de quem é dono da conta" />
+            </div>
+            <div className="campo-inteiro">
+              <label htmlFor="terceiro_parentesco">Grau de parentesco</label>
+              <input id="terceiro_parentesco" name="terceiro_parentesco" required type="text" maxLength={40} autoComplete="off" placeholder="Ex.: esposa, filho, irmão, pai" />
+            </div>
+          </>
+        )}
+        <div className="campo-inteiro">
           <label htmlFor="banco">Banco</label>
           <input id="banco" name="banco" required type="text" maxLength={60} autoComplete="off" placeholder="Ex.: Banco do Brasil" />
         </div>
@@ -83,7 +103,7 @@ export default function FormPagamento({ idInicial }: { idInicial?: string }) {
           <input id="pix_chave" name="pix_chave" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} onInput={(e) => { if (pix === "EMAIL" || pix === "ALEATORIA") e.currentTarget.value = e.currentTarget.value.toLowerCase(); }} maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
         </div>
       </div>
-      <p className="dica">Banco, agência e conta são obrigatórios. A chave PIX é opcional.</p>
+      <p className="dica">Banco, agência e conta são obrigatórios. A chave PIX é opcional. Se a conta for de terceiro, a chave PIX também deve ser do titular da conta.</p>
 
       {estado.erro && <div className="erro" role="alert">{estado.erro}</div>}
       <button className="botao cheio cred-enviar" disabled={enviando}>{enviando ? "Salvando..." : "Salvar meus dados"}</button>

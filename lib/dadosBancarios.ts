@@ -14,6 +14,9 @@ export type DadosBancarios = {
   conta: string | null;
   pix_tipo: string | null;
   pix_chave: string | null;
+  /** Conta de terceiro: nome completo do titular e grau de parentesco (vazios = conta do próprio expositor). */
+  conta_terceiro_nome: string | null;
+  conta_terceiro_parentesco: string | null;
 };
 
 const limpo = (s: string) => s.trim().replace(/\s+/g, " ");
@@ -28,13 +31,16 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
   const conta = get("conta").toUpperCase().replace(/[^0-9X-]/g, "");
   const pixTipo = get("pix_tipo");
   let pixChave = limpo(get("pix_chave"));
+  const terceiro = get("conta_de") === "TERCEIRO";
+  const terceiroNome = limpo(get("terceiro_nome")).slice(0, 100);
+  const terceiroParentesco = limpo(get("terceiro_parentesco")).slice(0, 40);
 
   const temConta = !!(banco || agencia || conta);
   const temPix = !!pixChave;
   if (!temConta && !temPix) {
     return obrigatorio
       ? { erro: "Preencha banco, agência e conta." }
-      : { dados: { banco: null, agencia: null, conta: null, pix_tipo: null, pix_chave: null } };
+      : { dados: { banco: null, agencia: null, conta: null, pix_tipo: null, pix_chave: null, conta_terceiro_nome: null, conta_terceiro_parentesco: null } };
   }
 
   if (obrigatorio && !temConta) return { erro: "Preencha banco, agência e conta." };
@@ -42,6 +48,10 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
     if (!banco || !agencia || !conta) return { erro: "Para a conta bancária, preencha banco, agência e conta." };
     if (soDigitos(agencia).length < 3 || soDigitos(agencia).length > 6) return { erro: "Agência inválida. Confira os números." };
     if (soDigitos(conta).length < 3 || soDigitos(conta).length > 14) return { erro: "Conta inválida. Digite o número com o dígito." };
+    if (terceiro) {
+      if (terceiroNome.split(" ").filter((x) => x.length > 1).length < 2) return { erro: "A conta é de terceiro: digite o nome completo do titular da conta." };
+      if (terceiroParentesco.length < 3) return { erro: "A conta é de terceiro: informe o grau de parentesco com o titular." };
+    }
   }
 
   let tipo: string | null = null;
@@ -66,5 +76,5 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
     }
   }
 
-  return { dados: { banco: temConta ? banco : null, agencia: temConta ? agencia : null, conta: temConta ? conta : null, pix_tipo: tipo, pix_chave: temPix ? pixChave : null } };
+  return { dados: { banco: temConta ? banco : null, agencia: temConta ? agencia : null, conta: temConta ? conta : null, pix_tipo: tipo, pix_chave: temPix ? pixChave : null, conta_terceiro_nome: temConta && terceiro ? terceiroNome : null, conta_terceiro_parentesco: temConta && terceiro ? terceiroParentesco : null } };
 }

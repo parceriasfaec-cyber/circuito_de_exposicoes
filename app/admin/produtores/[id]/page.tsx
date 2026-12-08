@@ -25,10 +25,10 @@ export default async function EditarProdutor({ params, searchParams }: { params:
   const db = sql();
   const exposicoes = await db<{ id: string; nome: string }[]>`select id, nome from exposicoes where ciclo_id = ${cid} order by data_inicio, nome`;
 
-  let dados = { id: "", codigo: "", nome: "", empresa: "", telefone: "", municipio: "", atividade: "", tipo_documento: "CPF", documento: "", banco: "", agencia: "", conta: "", pix_tipo: "CPF", pix_chave: "", participa: [] as string[], avaliadas: [] as string[] };
+  let dados = { id: "", codigo: "", nome: "", empresa: "", telefone: "", municipio: "", atividade: "", tipo_documento: "CPF", documento: "", banco: "", agencia: "", conta: "", pix_tipo: "CPF", pix_chave: "", conta_terceiro_nome: "", conta_terceiro_parentesco: "", participa: [] as string[], avaliadas: [] as string[] };
   if (!novo) {
-    const [p] = await db<{ codigo: string; nome: string; empresa: string | null; telefone: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; banco: string | null; agencia: string | null; conta: string | null; pix_tipo: string | null; pix_chave: string | null }[]>`
-      select codigo, nome, empresa, telefone, municipio, atividade, tipo_documento, documento, banco, agencia, conta, pix_tipo, pix_chave from produtores where id = ${id}`;
+    const [p] = await db<{ codigo: string; nome: string; empresa: string | null; telefone: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; banco: string | null; agencia: string | null; conta: string | null; pix_tipo: string | null; pix_chave: string | null; conta_terceiro_nome: string | null; conta_terceiro_parentesco: string | null }[]>`
+      select codigo, nome, empresa, telefone, municipio, atividade, tipo_documento, documento, banco, agencia, conta, pix_tipo, pix_chave, conta_terceiro_nome, conta_terceiro_parentesco from produtores where id = ${id}`;
     if (!p) notFound();
     const part = await db<{ exposicao_id: string }[]>`select exposicao_id from participacoes where produtor_id = ${id}`;
     const aval = await db<{ exposicao_id: string }[]>`select exposicao_id from avaliacoes where produtor_id = ${id}`;
@@ -47,6 +47,8 @@ export default async function EditarProdutor({ params, searchParams }: { params:
       conta: p.conta ?? "",
       pix_tipo: p.pix_tipo ?? "CPF",
       pix_chave: p.pix_chave ?? "",
+      conta_terceiro_nome: p.conta_terceiro_nome ?? "",
+      conta_terceiro_parentesco: p.conta_terceiro_parentesco ?? "",
       participa: part.map((x) => x.exposicao_id),
       avaliadas: aval.map((x) => x.exposicao_id),
     };
