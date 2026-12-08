@@ -5,14 +5,15 @@ import Icone from "@/components/Icone";
 import ModoEmbutido from "@/components/ModoEmbutido";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehEquipe } from "@/lib/sessao";
 import { excluirProdutor } from "../../cadastros-actions";
 import FormProdutor from "./FormProdutor";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditarProdutor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string; ciclo?: string; juntado?: string; ok?: string; voltar?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehEquipe())) redirect("/admin");
+  const admin = await ehAdmin();
   const { id } = await params;
   const { erro, ciclo: cicloParam, juntado, ok, voltar } = await searchParams;
   const daPresenca = voltar === "presenca";
@@ -59,7 +60,7 @@ export default async function EditarProdutor({ params, searchParams }: { params:
         {daPresenca
           ? <Link href={`/admin/presenca?ciclo=${cid}`} className="acao-link"><Icone nome="voltar" tamanho={18} /> Voltar para Presença</Link>
           : <Link href={`/admin/produtores?ciclo=${cid}`} className="acao-link"><Icone nome="voltar" tamanho={18} /> Voltar para Expositores</Link>}
-        {!novo && <Link href={`/admin/avaliacoes/${id}?ciclo=${cid}`} className="acao-link"><Icone nome="olho" tamanho={18} /> Ver avaliação</Link>}
+        {!novo && admin && <Link href={`/admin/avaliacoes/${id}?ciclo=${cid}`} className="acao-link"><Icone nome="olho" tamanho={18} /> Ver avaliação</Link>}
       </div>
 
       {erro === "avaliou" && <div className="erro" style={{ marginBottom: 14 }}>Este expositor já avaliou e não pode ser excluído.</div>}
@@ -67,9 +68,9 @@ export default async function EditarProdutor({ params, searchParams }: { params:
       {ok && <div className="ok">Alterações salvas.</div>}
       {juntado && <div className="ok">Cadastros juntados. As exposições dos dois estão marcadas abaixo.</div>}
 
-      <FormProdutor key={ok ?? "inicio"} dados={dados} exposicoes={exposicoes} cicloId={cid} cicloNome={ciclo?.nome ?? ""} voltar={daPresenca ? "presenca" : ""} />
+      <FormProdutor key={ok ?? "inicio"} dados={dados} exposicoes={exposicoes} cicloId={cid} cicloNome={ciclo?.nome ?? ""} voltar={daPresenca ? "presenca" : ""} admin={admin} />
 
-      {!novo && (
+      {!novo && admin && (
         <section className="bloco" style={{ paddingTop: 14 }}>
           <strong>Excluir expositor</strong>
           {dados.avaliadas.length > 0 ? (

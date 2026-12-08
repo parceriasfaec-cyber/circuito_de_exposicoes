@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehEquipe } from "@/lib/sessao";
 import { ehFoto } from "@/lib/fotos";
 import { cnpjValido, cpfValido, nomeProprio, soDigitos } from "@/lib/texto";
 import { QTD_PERGUNTAS } from "@/lib/escala";
@@ -87,7 +87,8 @@ export async function excluirExposicao(form: FormData) {
 /* ------------------------------ Produtores ------------------------------ */
 
 export async function salvarProdutor(_: EstadoForm, form: FormData): Promise<EstadoForm> {
-  await exigirAdmin();
+  // Operador e admin podem cadastrar e editar expositores; excluir e juntar cadastros é só do admin.
+  if (!(await ehEquipe())) redirect("/admin");
   const id = texto(form, "id");
   const nome = nomeProprio(texto(form, "nome"));
   const municipio = texto(form, "municipio");

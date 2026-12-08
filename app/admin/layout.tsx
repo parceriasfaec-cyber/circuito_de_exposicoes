@@ -12,7 +12,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
   return (
     <div className="admin">
-      <MenuLateral anoProximo={await anoCredenciamento()} />
+      <MenuLateral anoProximo={await anoCredenciamento()} operador={admin.perfil !== "admin"} />
       <div className="admin-principal">{children}</div>
     </div>
   );

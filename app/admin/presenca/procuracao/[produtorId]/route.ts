@@ -1,12 +1,12 @@
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehEquipe } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Abre a procuração anexada (só para o organizador logado). */
 export async function GET(req: Request, { params }: { params: Promise<{ produtorId: string }> }) {
-  if (!(await ehAdmin())) return new Response("Entre no painel do organizador.", { status: 401 });
+  if (!(await ehEquipe())) return new Response("Entre no painel do organizador.", { status: 401 });
   const { produtorId } = await params;
   const ciclo = new URL(req.url).searchParams.get("ciclo") ?? "";
   if (!UUID.test(produtorId) || !UUID.test(ciclo)) return new Response("Não encontrado.", { status: 404 });

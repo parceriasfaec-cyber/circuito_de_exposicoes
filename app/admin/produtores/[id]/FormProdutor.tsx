@@ -38,7 +38,7 @@ const ATIVIDADES = [
   "Avicultura", "Suinocultura", "Apicultura", "Agricultura familiar", "Fruticultura",
 ];
 
-export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, voltar = "" }: { dados: Dados; exposicoes: { id: string; nome: string }[]; cicloId: string; cicloNome: string; voltar?: string }) {
+export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, voltar = "", admin = true }: { dados: Dados; exposicoes: { id: string; nome: string }[]; cicloId: string; cicloNome: string; voltar?: string; admin?: boolean }) {
   const [estado, acao, salvando] = useActionState<EstadoForm, FormData>(salvarProdutor, {});
   const [tipo, setTipo] = useState(dados.tipo_documento);
   const novo = !dados.id;
@@ -145,7 +145,7 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
       </div>
     </form>
 
-    {h && (
+    {h && admin && (
       <section className="bloco juntar-produtor">
         <h3 style={{ margin: "0 0 6px", color: "var(--verde-escuro)" }}>É a mesma pessoa?</h3>
         <p style={{ margin: "0 0 8px" }}>

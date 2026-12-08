@@ -4,7 +4,14 @@ import { randomBytes, scryptSync } from "crypto";
 import { readFileSync } from "fs";
 import postgres from "postgres";
 
-const [usuario, senha, ...resto] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const perfilArg = args.find((a) => a.startsWith("--perfil="));
+const perfil = perfilArg ? perfilArg.slice("--perfil=".length) : "admin";
+if (!["admin", "operador"].includes(perfil)) {
+  console.error('O perfil precisa ser "admin" ou "operador".');
+  process.exit(1);
+}
+const [usuario, senha, ...resto] = args.filter((a) => !a.startsWith("--perfil="));
 const nome = resto.join(" ") || usuario;
 if (!usuario || !senha) {
   console.error('Uso: npm run criar-admin -- <usuario> <senha> "<Nome completo>"');
@@ -36,9 +43,9 @@ const hash = `scrypt$${sal.toString("base64")}$${scryptSync(senha, sal, 64).toSt
 
 const sql = postgres(url, { prepare: false, max: 1 });
 const [r] = await sql`
-  insert into exposicao_cearense.administradores (usuario, nome, senha_hash)
-  values (${usuario}, ${nome}, ${hash})
-  on conflict (lower(usuario)) do update set senha_hash = excluded.senha_hash, nome = excluded.nome, ativo = true
+  insert into exposicao_cearense.administradores (usuario, nome, senha_hash, perfil)
+  values (${usuario}, ${nome}, ${hash}, ${perfil})
+  on conflict (lower(usuario)) do update set senha_hash = excluded.senha_hash, nome = excluded.nome, perfil = excluded.perfil, ativo = true
   returning usuario, nome`;
 await sql.end();
-console.log(`Administrador pronto: ${r.usuario} (${r.nome})`);
+console.log(`Usuário pronto: ${r.usuario} (${r.nome}), perfil ${perfil}`);

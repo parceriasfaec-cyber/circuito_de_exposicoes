@@ -83,18 +83,24 @@ export async function iniciarSessaoAdmin(adminId: string) {
 }
 
 /** Administrador logado (e ainda ativo no banco), ou null. */
-export async function adminLogado(): Promise<{ id: string; nome: string; usuario: string } | null> {
+export async function adminLogado(): Promise<{ id: string; nome: string; usuario: string; perfil: string } | null> {
   const v = verificar((await cookies()).get(COOKIE_ADMIN)?.value);
   if (!v) return null;
   const [id, t] = v.split("|");
   if (Date.now() - Number(t) > 12 * 60 * 60 * 1000) return null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const [a] = await tentar(() => sql()<{ id: string; nome: string; usuario: string }[]>`
-    select id, nome, usuario from exposicao_cearense.administradores where id = ${id} and ativo`);
+  const [a] = await tentar(() => sql()<{ id: string; nome: string; usuario: string; perfil: string }[]>`
+    select id, nome, usuario, perfil from exposicao_cearense.administradores where id = ${id} and ativo`);
   return a ?? null;
 }
 
+/** Administrador com acesso total (perfil "admin"). O operador NÃO passa aqui. */
 export async function ehAdmin() {
+  return (await adminLogado())?.perfil === "admin";
+}
+
+/** Qualquer pessoa da equipe logada: admin ou operador (Expositores, Presença e Relatórios). */
+export async function ehEquipe() {
   return (await adminLogado()) !== null;
 }
 

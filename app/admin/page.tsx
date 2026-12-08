@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { nomeCurto } from "@/lib/texto";
 import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
 import { FaixaTitulo } from "@/components/Marca";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { lerVotacao, sql, tentar } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehEquipe } from "@/lib/sessao";
 import { encerrarVotacao, liberarVotacao } from "./actions";
 import FormConfirmar from "./FormConfirmar";
 import { type Progresso } from "@/components/ParticipacaoExposicoes";
@@ -20,6 +21,7 @@ const dataHora = (d: Date | null) =>
   d ? d.toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" }).replace(",", " às") : "—";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+  if (!(await ehAdmin()) && (await ehEquipe())) redirect("/admin/presenca");
   if (!(await ehAdmin())) {
     return (
       <>

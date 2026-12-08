@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehEquipe } from "@/lib/sessao";
 import { formatarData, normalizar } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +59,7 @@ function estilizar(ws: ExcelJS.Worksheet, larguras: number[]) {
  * Respeita os filtros da tela (busca, exposição e total de exposições).
  */
 export async function GET(req: Request) {
-  if (!(await ehAdmin())) return new Response("Acesso restrito ao organizador.", { status: 401 });
+  if (!(await ehEquipe())) return new Response("Acesso restrito ao organizador.", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const { ciclo } = await cicloEscolhido(sp.get("ciclo") ?? undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";

@@ -42,7 +42,7 @@ const avaliou = (e:{ total_exposicoes: number; avaliadas: number }) => e.total_e
 const POR_PAGINA = 20;
 
 /** Lista com todos os expositores do ciclo: busca por ID, nome ou município e um toque marca (ou desmarca) a presença. */
-export default function MarcarPresenca({ cicloId, expositores: doServidor, avalInicial = "todos" }: { cicloId: string; expositores: Expositor[]; avalInicial?: FiltroAval }) {
+export default function MarcarPresenca({ cicloId, expositores: doServidor, avalInicial = "todos", admin = false }: { cicloId: string; expositores: Expositor[]; avalInicial?: FiltroAval; admin?: boolean }) {
   // Cópia local: a linha, o contador e os filtros mudam na hora, sem recarregar a página.
   const [expositores, setExpositores] = useState(doServidor);
   // O que foi mudado aqui (clique de presença) vale mais do que uma lista antiga que chegue do servidor depois.
@@ -245,7 +245,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
             <button key={c.id} type="button" className={`campo-busca${campoBusca === c.id ? " ativo" : ""}`} aria-pressed={campoBusca === c.id} onClick={() => { setCampoBusca(c.id); setPagina(0); }}>{c.rotulo}</button>
           ))}
         </div>
-        {presentes > 0 && (
+        {admin && presentes > 0 && (
           <button type="button" className="filtro desmarcar-todos" onClick={desmarcarTodos}>Desmarcar todos</button>
         )}
       </div>
@@ -337,6 +337,8 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                   >
                     <Icone nome="usuarios" tamanho={20} />
                   </button>
+                  {admin && (
+                    <>
                   <a
                     className="pres-acao editar"
                     href={`/admin/avaliacoes/${e.id}?ciclo=${cicloId}`}
@@ -345,6 +347,8 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                   >
                     <Icone nome="olho" tamanho={20} />
                   </a>
+                    </>
+                  )}
                   <a
                     className="pres-acao editar"
                     href={`/admin/produtores/${e.id}?ciclo=${cicloId}&voltar=presenca`}
@@ -354,7 +358,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                   >
                     <Icone nome="lapis" tamanho={20} />
                   </a>
-                </td>
+                                    </td>
               </tr>
             ))}
           </tbody>

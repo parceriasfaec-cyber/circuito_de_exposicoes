@@ -7,7 +7,7 @@ import FormConfirmar from "@/app/admin/FormConfirmar";
 import { excluirProdutor } from "@/app/admin/cadastros-actions";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehEquipe } from "@/lib/sessao";
 import { formatarTelefone } from "@/lib/credenciamento";
 import { campoDaBusca, CAMPOS_BUSCA, casaBusca, documentoCompleto, normalizar } from "@/lib/texto";
 
@@ -17,7 +17,8 @@ type Linha = { id: string; codigo: string; nome: string; empresa: string | null;
 const POR_PAGINA = 25;
 
 export default async function Produtores({ searchParams }: { searchParams: Promise<{ q?: string; pagina?: string; ok?: string; excluido?: string; ciclo?: string; total?: string; exp?: string; campo?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehEquipe())) redirect("/admin");
+  const admin = await ehAdmin();
   const params = await searchParams;
   const busca = (params.q ?? "").trim();
   const { ciclo, ciclos } = await cicloEscolhido(params.ciclo);
@@ -159,8 +160,12 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
                   </td>
                   <td className="c-acoes">
                     <div className="prod-acoes">
+                      {admin && (
                       <Link href={`/admin/avaliacoes/${l.id}?ciclo=${cid}`} className="botao-detalhes so-icone verde" title="Ver avaliação" aria-label={`Ver avaliação de ${l.nome}`}><Icone nome="olho" tamanho={15} /></Link>
+                      )}
                       <Link href={`/admin/produtores/${l.id}?ciclo=${cid}`} className="botao-detalhes so-icone" title="Editar" aria-label={`Editar ${l.nome}`}><Icone nome="lapis" tamanho={15} /></Link>
+                      {admin && (
+                        <>
                       {l.avaliou > 0 ? (
                         <span className="botao-detalhes so-icone desativado" title="Não pode excluir: já enviou avaliação" aria-label="Exclusão indisponível"><Icone nome="lixeira" tamanho={15} /></span>
                       ) : (
@@ -168,6 +173,8 @@ export default async function Produtores({ searchParams }: { searchParams: Promi
                           <input type="hidden" name="id" value={l.id} />
                           <button className="botao-detalhes so-icone perigo" title="Excluir" aria-label={`Excluir ${l.nome}`}><Icone nome="lixeira" tamanho={15} /></button>
                         </FormConfirmar>
+                      )}
+                        </>
                       )}
                     </div>
                   </td>

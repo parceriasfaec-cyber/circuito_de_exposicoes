@@ -2,7 +2,7 @@
 
 import { anoCredenciamento } from "@/lib/credenciamento";
 import { sql, tentar } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehEquipe } from "@/lib/sessao";
 import { cpfValido, nomeProprio, soDigitos } from "@/lib/texto";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -15,7 +15,7 @@ const hora = (d: Date) => d.toLocaleTimeString("pt-BR", { timeZone: "America/For
 
 /** Marca a presença na hora: pelo ID de 5 dígitos (digitado) ou pelo expositor escolhido na busca por nome. */
 export async function marcarPresenca(cicloId: string, quem: { codigo?: string; id?: string }): Promise<ResultadoPresenca> {
-  if (!(await ehAdmin())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
+  if (!(await ehEquipe())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
   if (!UUID.test(cicloId)) return { ok: false, erro: "Escolha o ciclo." };
   const codigo = (quem.codigo ?? "").replace(/\D/g, "");
   if (!quem.id && !/^\d{5}$/.test(codigo)) return { ok: false, erro: "O ID tem 5 números. Confira e digite de novo." };
@@ -55,7 +55,7 @@ export async function desmarcarTodasPresencas(cicloId: string): Promise<{ ok: bo
 
 /** Desfaz uma presença marcada por engano. */
 export async function desmarcarPresenca(cicloId: string, produtorId: string): Promise<{ ok: boolean; erro?: string }> {
-  if (!(await ehAdmin())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
+  if (!(await ehEquipe())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
   if (!UUID.test(cicloId) || !UUID.test(produtorId)) return { ok: false, erro: "Expositor não encontrado." };
   const ano = await anoCredenciamento();
   const apagadas = await sql()`
@@ -69,7 +69,7 @@ const TIPOS_PROCURACAO = ["application/pdf", "image/jpeg", "image/png", "image/w
 
 /** Marca a presença do expositor por um representante (nome, empresa e CPF) e guarda a procuração, se já veio. */
 export async function marcarPresencaRepresentante(cicloId: string, produtorId: string, dados: FormData): Promise<{ ok: true; hora: string; marcadoEm: string } | { ok: false; erro: string }> {
-  if (!(await ehAdmin())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
+  if (!(await ehEquipe())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
   if (!UUID.test(cicloId) || !UUID.test(produtorId)) return { ok: false, erro: "Expositor não encontrado." };
   const nome = nomeProprio(String(dados.get("nome") ?? "").trim());
   const empresa = String(dados.get("empresa") ?? "").trim() || null;
@@ -115,7 +115,7 @@ export async function marcarPresencaRepresentante(cicloId: string, produtorId: s
 
 /** Volta a presença para "o próprio expositor" (tira o representante e a procuração). */
 export async function tirarRepresentante(cicloId: string, produtorId: string): Promise<{ ok: boolean; erro?: string }> {
-  if (!(await ehAdmin())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
+  if (!(await ehEquipe())) return { ok: false, erro: "Sua sessão expirou. Entre de novo no painel." };
   if (!UUID.test(cicloId) || !UUID.test(produtorId)) return { ok: false, erro: "Expositor não encontrado." };
   const db = sql();
   await db`delete from presencas_procuracao where ciclo_id = ${cicloId} and produtor_id = ${produtorId}`;

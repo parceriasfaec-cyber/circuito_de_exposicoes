@@ -12,7 +12,7 @@ type Grupo = { id: string; titulo: string; icone: NomeIcone; itens: Item[] };
 
 /** Início solto no topo e quatro grupos recolhíveis: etapas e expositores, avaliações, votação dos municípios e telas públicas. */
 const inicio: Item = { href: "/admin", rotulo: "Painel do Organizador", icone: "painel", exato: true };
-const grupos: Grupo[] = [
+const todosGrupos: Grupo[] = [
   {
     id: "circuito", titulo: "Circuito e Expositores", icone: "trofeu",
     itens: [
@@ -53,8 +53,14 @@ const grupos: Grupo[] = [
 const CHAVE = "menu-organizador-grupos";
 const ativoEm = (i: Item, caminho: string) => (i.exato ? caminho === i.href : caminho.startsWith(i.href));
 
-export default function MenuLateral({ anoProximo }: { anoProximo: number }) {
+const DO_OPERADOR = ["/admin/produtores", "/admin/presenca", "/admin/relatorios"];
+
+export default function MenuLateral({ anoProximo, operador = false }: { anoProximo: number; operador?: boolean }) {
   void anoProximo;
+  // Operador: só Expositores, Presença e Relatórios. Admin: tudo.
+  const grupos = operador
+    ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => DO_OPERADOR.includes(i.href)) })).filter((g) => g.itens.length > 0)
+    : todosGrupos;
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   // Por padrão só o grupo da página atual fica aberto; depois lembramos o que a pessoa abriu ou fechou.
@@ -77,7 +83,7 @@ export default function MenuLateral({ anoProximo }: { anoProximo: number }) {
   return (
     <aside className={`lateral${aberto ? " aberto" : ""}`}>
       <div className="lateral-topo">
-        <Link href="/admin" className="lateral-marca" aria-label="Circuito Cearense de Exposição">
+        <Link href={operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </Link>
@@ -87,12 +93,12 @@ export default function MenuLateral({ anoProximo }: { anoProximo: number }) {
       </div>
 
       <nav className="lateral-menu">
-        <div className="lateral-grupo">
+        {!operador && <div className="lateral-grupo">
           <Link href={inicio.href} className={ativoEm(inicio, caminho) ? "ativo" : undefined} onClick={() => setAberto(false)}>
             <Icone nome={inicio.icone} tamanho={20} />
             {inicio.rotulo}
           </Link>
-        </div>
+        </div>}
         {grupos.map((g) => {
           const estaAberto = !!abertos[g.id];
           const temAtivo = g.itens.some((i) => !i.novaAba && ativoEm(i, caminho));
