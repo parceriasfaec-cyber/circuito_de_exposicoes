@@ -19,7 +19,7 @@ const formatarCpf = (v: string) => {
 
 export default function FormPagamento({ idInicial }: { idInicial?: string }) {
   const [estado, acao, enviando] = useActionState<EstadoPagamento, FormData>(salvarDadosPagamento, {});
-  const [pix, setPix] = useState("CPF");
+  const [pix, setPix] = useState("");
   const [ola, setOla] = useState("");
   const [cpf, setCpf] = useState("");
   const [tel, setTel] = useState("");
@@ -94,16 +94,20 @@ export default function FormPagamento({ idInicial }: { idInicial?: string }) {
         </div>
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>
-          <select id="pix_tipo" name="pix_tipo" value={pix} onChange={(e) => setPix(e.target.value)}>
+          <select id="pix_tipo" name="pix_tipo" required value={pix} onChange={(e) => setPix(e.target.value)}>
+            <option value="" disabled>Escolha...</option>
+            <option value="NENHUMA">Não possui chave PIX</option>
             {TIPOS_PIX.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
           </select>
         </div>
+        {pix !== "" && pix !== "NENHUMA" && (
         <div>
-          <label htmlFor="pix_chave">Chave PIX <span className="suave" style={{ fontWeight: 400 }}>(opcional)</span></label>
-          <input id="pix_chave" name="pix_chave" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} onInput={(e) => { if (pix === "EMAIL" || pix === "ALEATORIA") e.currentTarget.value = e.currentTarget.value.toLowerCase(); }} maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
+          <label htmlFor="pix_chave">Chave PIX</label>
+          <input id="pix_chave" name="pix_chave" required type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} onInput={(e) => { if (pix === "EMAIL" || pix === "ALEATORIA") e.currentTarget.value = e.currentTarget.value.toLowerCase(); }} maxLength={80} autoComplete="off" inputMode={pix === "EMAIL" || pix === "ALEATORIA" ? "text" : "numeric"} placeholder="Sua chave PIX" />
         </div>
+        )}
       </div>
-      <p className="dica">Banco, agência e conta são obrigatórios. A chave PIX é opcional. Se a conta for de terceiro, a chave PIX também deve ser do titular da conta.</p>
+      <p className="dica">Banco, agência e conta são obrigatórios. Se não tiver chave PIX, escolha “Não possui chave PIX”. Se a conta for de terceiro, a chave PIX também deve ser do titular da conta.</p>
 
       {estado.erro && <div className="erro" role="alert">{estado.erro}</div>}
       <button className="botao cheio cred-enviar" disabled={enviando}>{enviando ? "Salvando..." : "Salvar meus dados"}</button>

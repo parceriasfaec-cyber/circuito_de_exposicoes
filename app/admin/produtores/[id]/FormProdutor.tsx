@@ -135,6 +135,7 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         <div>
           <label htmlFor="pix_tipo">Tipo da chave PIX</label>
           <select id="pix_tipo" name="pix_tipo" defaultValue={dados.pix_tipo}>
+            <option value="NENHUMA">Não possui chave PIX</option>
             {TIPOS_PIX.map((t) => <option key={t.id} value={t.id}>{t.rotulo}</option>)}
           </select>
         </div>

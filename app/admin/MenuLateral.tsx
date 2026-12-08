@@ -29,6 +29,7 @@ const todosGrupos: Grupo[] = [
       { href: "/admin/horario", rotulo: "Horário da Avaliação", icone: "relogio" },
       { href: "/admin/perguntas", rotulo: "Perguntas", icone: "documento" },
       { href: "/admin/diagnostico", rotulo: "Resultado das Etapas", icone: "grafico" },
+      { href: "/admin/notas", rotulo: "Notas em %", icone: "grafico" },
       { href: "/ranking-exposicoes", rotulo: "Ranking das Avaliações", icone: "estrela", novaAba: true },
     ],
   },

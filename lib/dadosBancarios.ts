@@ -31,6 +31,9 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
   const conta = get("conta").toUpperCase().replace(/[^0-9X-]/g, "");
   const pixTipo = get("pix_tipo");
   let pixChave = limpo(get("pix_chave"));
+  // "Não possui" chave PIX: ignora qualquer chave digitada.
+  const semPix = pixTipo === "NENHUMA";
+  if (semPix) pixChave = "";
   const terceiro = get("conta_de") === "TERCEIRO";
   const terceiroNome = limpo(get("terceiro_nome")).slice(0, 100);
   const terceiroParentesco = limpo(get("terceiro_parentesco")).slice(0, 40);
@@ -52,6 +55,11 @@ export function lerDadosBancarios(get: (campo: string) => string, obrigatorio: b
       if (terceiroNome.split(" ").filter((x) => x.length > 1).length < 2) return { erro: "A conta é de terceiro: digite o nome completo do titular da conta." };
       if (terceiroParentesco.length < 3) return { erro: "A conta é de terceiro: informe o grau de parentesco com o titular." };
     }
+  }
+
+  if (obrigatorio && !semPix) {
+    if (!TIPOS_PIX.some((t) => t.id === pixTipo)) return { erro: "Escolha o tipo da chave PIX ou marque \"Não possui\"." };
+    if (!temPix) return { erro: "Digite a chave PIX ou escolha \"Não possui\"." };
   }
 
   let tipo: string | null = null;
