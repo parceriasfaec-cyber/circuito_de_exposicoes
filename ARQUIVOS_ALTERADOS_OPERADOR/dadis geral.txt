@@ -1,0 +1,7 @@
+Usuário: operador
+Nova senha: nY4Bt9Srbc
+
+
+cd /c/Exposicao/circuito_de_exposicoes
+npm run criar-admin -- operador SUA_SENHA "Operador" --perfil=operador
+

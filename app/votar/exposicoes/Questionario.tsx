@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { nomeCurto } from "@/lib/texto";
 import { NOTAS, ROTULO_NOTA, partesPergunta } from "@/lib/escala";
 import { avaliarTudo, type EstadoAvaliacao } from "../actions";
@@ -61,17 +61,6 @@ export default function Questionario({ exposicoes }: { exposicoes: ExposicaoQues
     return false;
   }
 
-  // Ao terminar as perguntas de uma exposição, vai para a próxima que ainda falta.
-  const ultimaResposta = useRef<string | null>(null);
-  useEffect(() => {
-    const e = exposicoes[ativa];
-    if (!e || !ultimaResposta.current?.startsWith(e.id) || !completa(e)) return;
-    ultimaResposta.current = null;
-    const proxima = exposicoes.findIndex((x, i) => i !== ativa && !completa(x));
-    if (proxima >= 0) setTimeout(() => irPara(proxima), 450);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [respostas]);
-
   return (
     <form action={acao}>
       <div ref={topoRef} className="abas-exp" role="tablist" aria-label="Exposições">
@@ -126,7 +115,6 @@ export default function Questionario({ exposicoes }: { exposicoes: ExposicaoQues
                         name={`nota_${chave}`}
                         value={n}
                         onChange={() => {
-                          ultimaResposta.current = chave;
                           setAviso("");
                           setRespostas((r) => ({ ...r, [chave]: n }));
                         }}
