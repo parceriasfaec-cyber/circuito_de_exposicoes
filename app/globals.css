@@ -3890,3 +3890,9 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .pres-tabela .pres-status, .pres-tabela .pres-aval { padding: 4px 9px; font-size: 0.78rem; gap: 4px; }
   .pres-acao { width: 30px; height: 30px; }
 }
+
+/* Representante: campo da procuração no mesmo padrão dos outros campos */
+.repr-caixa input[type="file"] { width: 100%; font: inherit; font-size: 0.95rem; color: var(--suave); padding: 8px 10px; border: 1.5px dashed var(--verde-borda); border-radius: 10px; background: var(--verde-claro); cursor: pointer; }
+.repr-caixa input[type="file"]:hover { border-color: var(--verde); }
+.repr-caixa input[type="file"]::file-selector-button { font: inherit; font-weight: 800; margin-right: 12px; padding: 9px 18px; border: 0; border-radius: 999px; background: var(--verde-escuro); color: #fff; cursor: pointer; }
+.repr-caixa input[type="file"]::file-selector-button:hover { background: var(--verde); }
