@@ -51,6 +51,10 @@ export default async function ConteudoAvaliacao({ s, ok, cidadesAberta }: { s: {
     order by e.data_inicio`;
 
   const pendentes = lista.filter((l) => !l.avaliada);
+  // Votação dos municípios ainda fechada: quem já votou vê só o agradecimento; quem não votou vê o pedido para aguardar.
+  const votouMunicipios = cidadesAberta
+    ? jaVotou.n > 0
+    : pendentes.length === 0 && (await db<{ n: number }[]>`select count(*)::int n from votos_cidades where produtor_id = ${s.produtorId} and ano = ${ano}`)[0].n > 0;
   let questionarios: ExposicaoQuestionario[] = [];
   if (pendentes.length > 0) {
     const perguntas = await db<{ exposicao_id: string; ordem: number; texto: string }[]>`
@@ -76,7 +80,10 @@ export default async function ConteudoAvaliacao({ s, ok, cidadesAberta }: { s: {
         <>
           <div style={{ marginBottom: 14 }}>
             <Aviso titulo={params.ok ? "Avaliação enviada. Obrigado!" : "Você já avaliou todas as exposições."} sucesso>
-              <p>Muito obrigado pela sua opinião.{cidadesAberta ? "" : " Pode fechar esta página."}</p>
+              <p>Muito obrigado pela sua opinião.{cidadesAberta ? "" : votouMunicipios ? " Pode fechar esta página." : ""}</p>
+              {!cidadesAberta && !votouMunicipios && (
+                <p><strong>Aguarde a liberação dos municípios para votação.</strong> Quando for liberada, leia o QR Code de novo ou atualize esta página.</p>
+              )}
             </Aviso>
             {cidadesAberta && podeVotarCidades && (
               <div className={`cartao-cidades${jaVotou.n > 0 ? " feito" : ""}`}>

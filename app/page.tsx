@@ -49,6 +49,10 @@ export default async function Inicio() {
   // Já votou e não falta nada: troca o convite do topo por um agradecimento.
   const concluido = !!s && votacao.cidades_aberta && !faltaAvaliar && !faltaVotar && !semVoto;
   const avaliou = concluido && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
+  // Votação dos municípios fechada: quem já votou vê o agradecimento; quem não votou vê o pedido para aguardar a liberação.
+  const votouMunicipios = !!s && votacao.aberta && !votacao.cidades_aberta && !faltaAvaliar
+    ? (await sql()<{ n: number }[]>`select count(*)::int n from votos_cidades where produtor_id = ${s.produtorId} and ano = ${ano}`)[0].n > 0
+    : false;
 
   return (
     <MolduraVoto
@@ -80,11 +84,16 @@ export default async function Inicio() {
               </p>
               <p>Pode fechar esta página.</p>
             </Aviso>
+          ) : votouMunicipios ? (
+            <Aviso titulo="Está tudo feito. Obrigado!" sucesso>
+              <p>Você já votou nos municípios de {ano}. Obrigado pela sua participação!</p>
+              <p>Pode fechar esta página.</p>
+            </Aviso>
           ) : (
             // Avaliou tudo, mas a votação das cidades ainda não foi liberada: avisa que ainda vai poder votar.
             <Aviso titulo="Avaliação concluída. Obrigado!" sucesso>
-              <p>Agora falta selecionar as 02 exposições de {ano}, mas essa votação ainda não foi liberada.</p>
-              <p>Assim que for liberada, leia o QR Code de novo ou atualize esta página para votar.</p>
+              <p><strong>Aguarde a liberação dos municípios para votação.</strong></p>
+              <p>Agora falta selecionar as 02 exposições de {ano}, mas essa votação ainda não foi liberada. Assim que for liberada, leia o QR Code de novo ou atualize esta página para votar.</p>
             </Aviso>
           )}
           <form action={sair} style={{ marginTop: 20 }}>
