@@ -3923,3 +3923,10 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
   .tx .tx-geral { font-size: min(2.8rem, 5vh, calc(var(--livre) / 35)); }
   .tp .tx-geral { font-size: min(2.6rem, 5vh, calc(var(--livre) / 41)); }
 }
+
+/* Tela do QR Code (telão): faixa verde igual à Folha do QR Code */
+.telao-hero { background: linear-gradient(180deg, #1c6c32, #0f4a24); color: #fff; border-radius: 26px; padding: 1.6vh 3.2vw; box-shadow: 0 8px 22px rgba(18, 61, 34, 0.3); }
+.telao-hero h1 { margin: 0; font-size: clamp(1.6rem, 4.4vh, 3rem); line-height: 1.2; font-weight: 800; }
+.telao-hero h1 b { color: #7cc242; }
+.telao-hero p { margin: 0.4vh 0 0; font-size: clamp(1rem, 2.4vh, 1.6rem); }
+.telao-passo small { font-size: 0.8em; color: #3b5a45; }
