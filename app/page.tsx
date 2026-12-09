@@ -46,13 +46,14 @@ export default async function Inicio() {
     if (faltaVotar && !faltaAvaliar) redirect("/votar");
   }
 
-  // Já votou e não falta nada: troca o convite do topo por um agradecimento.
-  const concluido = !!s && votacao.cidades_aberta && !faltaAvaliar && !faltaVotar && !semVoto;
-  const avaliou = concluido && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
   // Votação dos municípios fechada: quem já votou vê o agradecimento; quem não votou vê o pedido para aguardar a liberação.
   const votouMunicipios = !!s && votacao.aberta && !votacao.cidades_aberta && !faltaAvaliar
     ? (await sql()<{ n: number }[]>`select count(*)::int n from votos_cidades where produtor_id = ${s.produtorId} and ano = ${ano}`)[0].n > 0
     : false;
+
+  // Já votou e não falta nada: troca o convite do topo por um agradecimento.
+  const concluido = !!s && ((votacao.cidades_aberta && !faltaAvaliar && !faltaVotar && !semVoto) || votouMunicipios);
+  const avaliou = concluido && votacao.cidades_aberta && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
 
   return (
     <MolduraVoto
