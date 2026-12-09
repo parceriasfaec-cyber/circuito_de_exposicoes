@@ -53,7 +53,7 @@ export default async function Inicio() {
 
   // Já votou e não falta nada: troca o convite do topo por um agradecimento.
   const concluido = !!s && ((votacao.cidades_aberta && !faltaAvaliar && !faltaVotar && !semVoto) || votouMunicipios);
-  const avaliou = concluido && votacao.cidades_aberta && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
+  const avaliou = concluido && (await situacaoDoProdutor(s.produtorId, ano)).avaliou;
 
   return (
     <MolduraVoto
@@ -87,7 +87,11 @@ export default async function Inicio() {
             </Aviso>
           ) : votouMunicipios ? (
             <Aviso titulo="Está tudo feito. Obrigado!" sucesso>
-              <p>Você já votou nos municípios de {ano}. Obrigado pela sua participação!</p>
+              <p>
+                {avaliou
+                  ? "Você já avaliou as exposições e já votou nos municípios de " + ano + ". Obrigado pela sua participação!"
+                  : "Você já votou nos municípios de " + ano + ". Obrigado pela sua participação!"}
+              </p>
               <p>Pode fechar esta página.</p>
             </Aviso>
           ) : (
