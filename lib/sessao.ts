@@ -126,3 +126,25 @@ export function chaveGestorValida(chave: string | null) {
   const b = Buffer.from(certa);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/**
+ * Segunda rodada da votação dos municípios: sessão própria (cookie à parte), para não mexer no login da votação normal.
+ * Vale 3 horas e só é aceita enquanto a segunda rodada estiver aberta (isso é conferido na tela e no banco).
+ */
+const COOKIE_RODADA2 = "rodada2";
+
+export async function iniciarSessaoRodada2(produtorId: string) {
+  (await cookies()).set(COOKIE_RODADA2, assinar(`r2|${produtorId}|${Date.now()}`), { ...base, maxAge: 60 * 60 * 3 });
+}
+
+export async function produtorDaRodada2(): Promise<string | null> {
+  const v = verificar((await cookies()).get(COOKIE_RODADA2)?.value);
+  if (!v || !v.startsWith("r2|")) return null;
+  const [, id, t] = v.split("|");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || Date.now() - Number(t) > 3 * 60 * 60 * 1000) return null;
+  return id;
+}
+
+export async function encerrarSessaoRodada2() {
+  (await cookies()).delete(COOKIE_RODADA2);
+}

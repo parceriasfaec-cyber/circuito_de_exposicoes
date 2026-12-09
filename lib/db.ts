@@ -140,9 +140,21 @@ export async function estaPresente(produtorId: string): Promise<boolean> {
  */
 export async function codigoSeFaltaPagamento(produtorId: string): Promise<string | null> {
   if (!(await estaPresente(produtorId))) return null;
-  const [p] = await sql()<{ codigo: string; ok: boolean }[]>`
-    select codigo, (banco is not null and agencia is not null and conta is not null) ok
-    from exposicao_cearense.produtores where id = ${produtorId}`;
+  type Linha = { codigo: string; ok: boolean; exigir: boolean | null };
+  let p: Linha | undefined;
+  try {
+    // Uma consulta só: já traz também a chave "exigir dados bancários" do Painel de Votação.
+    [p] = await sql()<Linha[]>`
+      select codigo, (banco is not null and agencia is not null and conta is not null) ok,
+             (select exigir_dados_pagamento from exposicao_cearense.votacao where id = 1) exigir
+      from exposicao_cearense.produtores where id = ${produtorId}`;
+  } catch {
+    // Se o SQL da chave ainda não foi rodado, segue como sempre: dados bancários obrigatórios.
+    [p] = await sql()<Linha[]>`
+      select codigo, (banco is not null and agencia is not null and conta is not null) ok, true as exigir
+      from exposicao_cearense.produtores where id = ${produtorId}`;
+  }
+  if (p?.exigir === false) return null;
   return p && !p.ok ? p.codigo : null;
 }
 
@@ -201,4 +213,14 @@ export async function situacaoDoProdutor(produtorId: string, ano: number): Promi
     left join avaliacoes a on a.produtor_id = pa.produtor_id and a.exposicao_id = pa.exposicao_id
     where pa.produtor_id = ${produtorId}`;
   return { votou: r.votos > 0, avaliou: r.avaliadas > 0 && r.pendentes === 0 };
+}
+
+/** A organização exige os dados bancários na entrada? (Painel de Votação). Se a chave não existir no banco, exige. */
+export async function exigirDadosPagamento(): Promise<boolean> {
+  try {
+    const [v] = await sql()<{ e: boolean }[]>`select exigir_dados_pagamento e from exposicao_cearense.votacao where id = 1`;
+    return v?.e !== false;
+  } catch {
+    return true;
+  }
 }

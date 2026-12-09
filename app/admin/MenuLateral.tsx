@@ -40,7 +40,9 @@ const todosGrupos: Grupo[] = [
       { href: "/admin/proximo", rotulo: "Painel de Votação", icone: "grafico", exato: true },
       { href: "/admin/proximo/credenciados", rotulo: "Credenciados", icone: "escudo" },
       { href: "/admin/proximo/prazos", rotulo: "Prazos do Credenciamento", icone: "calendario" },
+      { href: "/admin/rodada2", rotulo: "Segunda rodada (desempate)", icone: "urna" },
       { href: "/ranking", rotulo: "Ranking dos Municípios", icone: "estrela", novaAba: true },
+      { href: "/segunda-rodada/resultado", rotulo: "Ranking da segunda rodada", icone: "estrela", novaAba: true },
     ],
   },
   {

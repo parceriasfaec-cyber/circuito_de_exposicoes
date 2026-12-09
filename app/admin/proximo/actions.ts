@@ -120,3 +120,17 @@ export async function salvarCredenciado(_: EstadoEdicao, form: FormData): Promis
   revalidatePath("/credenciamento");
   redirect(`/admin/proximo/credenciados/${id}?ok=${Date.now()}`);
 }
+
+/** Liga ou desliga a exigência dos dados bancários na entrada do expositor presente (vale na hora). */
+export async function alterarExigirPagamento(form: FormData) {
+  if (!(await ehAdmin())) redirect("/admin");
+  const exigir = form.get("exigir") !== "nao";
+  try {
+    await sql()`update exposicao_cearense.votacao set exigir_dados_pagamento = ${exigir} where id = 1`;
+  } catch (e) {
+    console.error(e);
+    redirect("/admin/proximo?pag=erro");
+  }
+  revalidatePath("/admin/proximo");
+  redirect("/admin/proximo?pag=1");
+}

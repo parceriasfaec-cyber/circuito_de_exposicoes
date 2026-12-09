@@ -4,15 +4,15 @@ import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
 import RankingCidades from "@/components/RankingCidades";
 import { anoCredenciamento, diaMes, empateNaVaga, lerPrazo, prazoTexto, resultadoCidades, votantesPorCidade } from "@/lib/credenciamento";
-import { lerVotacao, sql } from "@/lib/db";
+import { exigirDadosPagamento, lerVotacao, sql } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 import { alterarQuemVota, encerrarVotacao, liberarVotacao } from "../actions";
-import { salvarVagas } from "./actions";
+import { alterarExigirPagamento, salvarVagas } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 /** Painel das exposições do próximo ano: credenciados, apresentações e votação das cidades. */
-export default async function PainelProximoAno({ searchParams }: { searchParams: Promise<{ vagas?: string; quem?: string }> }) {
+export default async function PainelProximoAno({ searchParams }: { searchParams: Promise<{ vagas?: string; quem?: string; pag?: string }> }) {
   if (!(await ehAdmin())) redirect("/admin");
   const ano = await anoCredenciamento();
   const params = await searchParams;
@@ -22,6 +22,7 @@ export default async function PainelProximoAno({ searchParams }: { searchParams:
     from credenciamentos where ano = ${ano}`;
   const { prazo, aberto, apresentacao } = await lerPrazo(ano);
   const votacao = await lerVotacao();
+  const exigePagamento = await exigirDadosPagamento();
   const votacaoCidades = votacao.cidades_aberta;
   const [resultado, votantes] = await Promise.all([resultadoCidades(ano), votantesPorCidade(ano)]);
   const [p] = await sql()<{ produtores: number; avaliaram: number; presentes: number }[]>`
@@ -152,6 +153,25 @@ export default async function PainelProximoAno({ searchParams }: { searchParams:
               <small className="suave">Sem marcar nada, todos votam ({p.produtores}).</small>
               {votacaoCidades && <button className="botao secundario pequeno" form="form-quem">Salvar quem pode votar</button>}
             </fieldset>
+
+            <form action={alterarExigirPagamento} className="vc2-grupo">
+              <fieldset className="vc2-grupo">
+                <legend className="vc2-rotulo">Dados bancários na entrada</legend>
+                <label className="vc2-check">
+                  <input type="radio" name="exigir" value="sim" defaultChecked={exigePagamento} />
+                  Obrigatórios
+                </label>
+                <label className="vc2-check">
+                  <input type="radio" name="exigir" value="nao" defaultChecked={!exigePagamento} />
+                  Não pedir agora
+                </label>
+                <small className="suave">
+                  {params.pag === "erro" ? "Não foi possível salvar: rode o SQL da chave no Supabase. " : params.pag ? "Salvo. " : ""}
+                  Vale na hora para quem está presente. Quem já preencheu não é afetado.
+                </small>
+                <button className="botao secundario pequeno">Salvar dados bancários</button>
+              </fieldset>
+            </form>
 
             <p className="vc2-nota">
               Entram na votação só os municípios marcados como Apresentou:{" "}
