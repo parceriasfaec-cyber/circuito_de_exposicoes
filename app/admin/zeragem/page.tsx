@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
+import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 import BotaoPdf from "../diagnostico/BotaoPdf";
@@ -36,6 +37,26 @@ export default async function Zeragem() {
       (select count(*) from produtores)::int expositores,
       (select count(*) from credenciamentos)::int credenciamentos,
       (select min(enviada_em) from avaliacoes) primeira_avaliacao`;
+
+  type LinhaExp = { nome: string; empresa: string | null; tipo: string | null; documento: string | null; representante: string | null; representante_cpf: string | null; presente: boolean };
+  const { ciclo } = await cicloEscolhido(undefined);
+  const cicloAtual = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
+  const lista = await db<LinhaExp[]>`
+    select p.nome, p.empresa, p.tipo_documento tipo, p.documento,
+           pr.representante_nome representante, pr.representante_cpf, (pr.produtor_id is not null) presente
+    from produtores p
+    left join lateral (
+      select produtor_id, representante_nome, representante_cpf from presencas x
+      where x.produtor_id = p.id and x.ciclo_id = ${cicloAtual}
+      order by x.marcado_em desc limit 1
+    ) pr on true
+    order by p.nome`;
+  const formatarDoc = (tipo: string | null, v: string | null) => {
+    const d = (v ?? "").replace(/\D/g, "");
+    if (tipo === "CNPJ" && d.length === 14) return `CNPJ ${d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")}`;
+    if (d.length === 11) return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+    return v ?? "";
+  };
 
   const itens = [
     { nome: "Avaliações das exposições enviadas", valor: c.avaliacoes },
@@ -130,6 +151,28 @@ export default async function Zeragem() {
         </div>
         <p className="suave" style={{ margin: "10px 0 0" }}>
           Os números foram lidos do banco no instante em que esta página foi aberta. Para um comprovante novo, atualize a página e gere o PDF de novo.
+        </p>
+      </section>
+
+      <section className="bloco">
+        <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Expositores cadastrados (ordem alfabética)</h2>
+        <div className="tabela">
+          <table className="tabela-simples diag-tabela">
+            <thead><tr><th>Expositor</th><th>Representante</th><th>CPF</th><th style={{ width: "30%" }}>Assinatura</th></tr></thead>
+            <tbody>
+              {lista.map((x, i) => (
+                <tr key={i} style={{ breakInside: "avoid" }}>
+                  <td>{x.nome}{x.empresa && <small> · {x.empresa}</small>}</td>
+                  <td>{x.representante ?? "—"}</td>
+                  <td>{x.representante ? formatarDoc("CPF", x.representante_cpf) || "—" : formatarDoc(x.tipo, x.documento) || "—"}</td>
+                  <td style={x.presente ? { height: 38, borderBottom: "1px solid #555" } : { fontStyle: "italic", color: "#777" }}>{x.presente ? "" : "Não compareceu"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="suave" style={{ margin: "10px 0 0" }}>
+          {lista.length} expositores. Assinam os expositores presentes; quem não marcou presença aparece como "Não compareceu". Quando há representante, o CPF mostrado é o do representante; sem representante, é o do próprio expositor.
         </p>
       </section>
 
