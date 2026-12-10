@@ -69,6 +69,21 @@ export default async function Zeragem() {
         <BotaoPdf rotulo="Gerar PDF do comprovante" arquivo={arquivo} />
       </div>
 
+      <style>{`
+        @media print {
+          @page { size: A4 landscape; margin: 8mm; }
+          .zer-folha { zoom: 0.62; }
+          .zer-folha .bloco { margin: 6px 0 !important; padding: 0 !important; break-inside: avoid; }
+          .zer-folha .bloco-titulo { font-size: 14px !important; margin: 0 0 4px !important; }
+          .zer-folha .diag-destaque { margin: 6px 0 !important; padding: 8px 12px !important; }
+          .zer-folha .diag-destaque h2 { font-size: 16px !important; }
+          .zer-folha .diag-impresso { margin-bottom: 6px !important; }
+          .zer-folha .diag-impresso-logos img { max-height: 46px !important; width: auto !important; }
+          .zer-folha table td, .zer-folha table th { padding: 4px 8px !important; }
+          .zer-folha .suave { font-size: 11px !important; margin: 4px 0 0 !important; }
+        }
+      `}</style>
+      <div className="zer-folha">
       <div className="diag-impresso so-imprimir">
         <div className="diag-impresso-logos">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -141,18 +156,22 @@ export default async function Zeragem() {
 
       <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
         <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Representantes das exposições</h2>
-        <div className="tabela">
-          <table className="tabela-simples diag-tabela">
-            <thead><tr><th>Representante da exposição</th><th style={{ width: "17%" }}>Compareceu?</th><th>Nome completo</th><th>CPF</th><th style={{ width: "22%" }}>Assinatura</th></tr></thead>
+        <div className="tabela" style={{ overflow: "visible" }}>
+          <table className="tabela-simples diag-tabela" style={{ width: "100%", tableLayout: "fixed", fontSize: 12 }}>
+            <colgroup>
+              <col style={{ width: "22%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "20%" }} />
+              <col style={{ width: "15%" }} />
+              <col style={{ width: "30%" }} />
+            </colgroup>
+            <thead><tr><th>Representante da exposição</th><th>Compareceu?</th><th>Nome completo</th><th>CPF</th><th>Assinatura</th></tr></thead>
             <tbody>
               {exposicoes.map((e) => (
                 <tr key={e.id} style={{ breakInside: "avoid" }}>
-                  <td><strong>Representante {e.nome}</strong></td>
-                  <td style={{ whiteSpace: "nowrap", lineHeight: 1.7 }}>
-                    <div>☐ Compareceu</div>
-                    <div>☐ Não compareceu</div>
-                  </td>
-                  <td style={{ height: 52 }} />
+                  <td style={{ wordBreak: "break-word" }}><strong>Representante {e.nome}</strong></td>
+                  <td style={{ whiteSpace: "nowrap", fontSize: 13 }}>☐ Sim&nbsp;&nbsp;☐ Não</td>
+                  <td style={{ height: 46 }} />
                   <td />
                   <td />
                 </tr>
@@ -160,27 +179,28 @@ export default async function Zeragem() {
             </tbody>
           </table>
         </div>
-        <p className="suave" style={{ margin: "10px 0 0" }}>Preencher à mão no dia da verificação: marcar se compareceu ou não e, se compareceu, nome completo, CPF e assinatura de quem representa a exposição.</p>
+        <p className="suave" style={{ margin: "10px 0 0" }}>Preencher à mão no dia da verificação: marcar Sim ou Não para o comparecimento e, se compareceu, nome completo, CPF e assinatura de quem representa a exposição.</p>
       </section>
 
       <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
         <h2 className="bloco-titulo"><Icone nome="check" tamanho={22} /> Testemunhas</h2>
-        <p className="suave" style={{ margin: "0 0 18px" }}>
+        <p className="suave" style={{ margin: "0 0 8px" }}>
           As testemunhas abaixo conferiram a verificação e assinam este comprovante.
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "36px 40px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 40px" }}>
           {[1, 2].map((k) => (
             <div key={k} style={{ breakInside: "avoid" }}>
-              <div style={{ borderBottom: "1.5px solid #333", height: 48 }} />
+              <div style={{ borderBottom: "1.5px solid #333", height: 36 }} />
               <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Testemunha {k}: assinatura</p>
-              <div style={{ borderBottom: "1px solid #888", height: 30, marginTop: 14 }} />
+              <div style={{ borderBottom: "1px solid #888", height: 24, marginTop: 8 }} />
               <p style={{ margin: "4px 0 0" }}>Nome completo</p>
-              <div style={{ borderBottom: "1px solid #888", height: 30, marginTop: 14 }} />
+              <div style={{ borderBottom: "1px solid #888", height: 24, marginTop: 8 }} />
               <p style={{ margin: "4px 0 0" }}>CPF</p>
             </div>
           ))}
         </div>
       </section>
+      </div>
     </>
   );
 }
