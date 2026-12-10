@@ -89,8 +89,8 @@ export default async function ConteudoAvaliacao({ s, ok, cidadesAberta }: { s: {
               <div className={`cartao-cidades${jaVotou.n > 0 ? " feito" : ""}`}>
                 <span className="cartao-cidades-icone" aria-hidden="true">🏆</span>
                 <div className="cartao-cidades-texto">
-                  <strong>{jaVotou.n > 0 ? "Votação dos Municípios" : "Votação das Exposições"} {ano}</strong>
-                  <span>{jaVotou.n > 0 ? "Você já votou nos municípios. Obrigado!" : "Está liberada! Selecione as 02 exposições para fazerem parte do Circuito."}</span>
+                  <strong>{jaVotou.n > 0 ? "Votação dos Municípios" : "Votação dos Municípios"} {ano}</strong>
+                  <span>{jaVotou.n > 0 ? "Você já votou nos municípios. Obrigado!" : "Está liberada! Selecione os 02 municípios que irão fazer parte do Circuito."}</span>
                 </div>
                 {jaVotou.n === 0 && (
                   <Link href="/votar" className="botao">Escolher os municípios →</Link>

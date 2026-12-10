@@ -20,7 +20,7 @@ export default function Identificacao({ destino, ano }: { destino: "inicio" | "a
           </li>
           <li>
             <span className="passo-icone"><Icone nome="urna" tamanho={26} /></span>
-            <span><strong>Selecione</strong> as 02 exposições para fazerem parte do Circuito Cearense de Exposição{ano ? ` de ${ano}` : ""}.</span>
+            <span><strong>Selecione</strong> os 02 municípios que irão fazer parte do Circuito Cearense de Exposição{ano ? ` de ${ano}` : ""}.</span>
           </li>
         </ol>
       )}

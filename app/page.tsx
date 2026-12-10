@@ -67,7 +67,7 @@ export default async function Inicio() {
     >
       {!votacao.aberta ? (
         <Aviso titulo="Nenhuma votação está liberada agora.">
-          <p>A organização libera a avaliação e a votação das exposições nos momentos certos.</p>
+          <p>A organização libera a avaliação das exposições e a votação dos municípios nos momentos certos.</p>
           <p>Quando for liberada, leia de novo o QR Code ou atualize esta página.</p>
         </Aviso>
       ) : s && !faltaAvaliar && !faltaVotar ? (
@@ -98,7 +98,7 @@ export default async function Inicio() {
             // Avaliou tudo, mas a votação das cidades ainda não foi liberada: avisa que ainda vai poder votar.
             <Aviso titulo="Avaliação concluída. Obrigado!" sucesso>
               <p><strong>Aguarde a liberação dos municípios para votação.</strong></p>
-              <p>Agora falta selecionar as 02 exposições de {ano}, mas essa votação ainda não foi liberada. Assim que for liberada, leia o QR Code de novo ou atualize esta página para votar.</p>
+              <p>Agora falta selecionar os 02 municípios de {ano}, mas essa votação ainda não foi liberada. Assim que for liberada, leia o QR Code de novo ou atualize esta página para votar.</p>
             </Aviso>
           )}
           <form action={sair} style={{ marginTop: 20 }}>
@@ -116,7 +116,7 @@ export default async function Inicio() {
             </Link>
             <Link href="/votar" className="escolha-voto-opcao">
               <Icone nome="trofeu" tamanho={36} />
-              <strong>Votar nas exposições</strong>
+              <strong>Votar nos municípios</strong>
               <small>Escolha de 1 a 2 municípios para o Circuito {ano}.</small>
             </Link>
           </div>

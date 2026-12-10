@@ -55,7 +55,7 @@ export default function RankingAoVivo({
         <header className="aovivo-cab">
           <h1>Ranking dos municípios para a etapa do Circuito Cearense de Exposição {ano}</h1>
         </header>
-        {!aberta && <p className="aovivo-aviso">A votação das exposições está fechada. Os números abaixo são os registrados até agora.</p>}
+        {!aberta && <p className="aovivo-aviso">A votação dos municípios está fechada. Os números abaixo são os registrados até agora.</p>}
         {ranking.length === 0 ? (
           <p className="aovivo-vazio">Nenhum município marcado como “Se apresentou” ainda.</p>
         ) : (

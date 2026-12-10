@@ -36,7 +36,7 @@ export default async function DadosPagamento({ searchParams }: { searchParams: P
                 </li>
                 <li>
                   <span className="passo-icone"><Icone nome="urna" tamanho={26} /></span>
-                  <span><b className="passo-num">03</b> <strong>Selecione</strong> as 02 exposições para fazerem parte do Circuito Cearense de Exposição de {ano}.</span>
+                  <span><b className="passo-num">03</b> <strong>Selecione</strong> os 02 municípios que irão fazer parte do Circuito Cearense de Exposição de {ano}.</span>
                 </li>
               </ol>
               {idInicial && <p className="lema" style={{ color: "#b45309" }}>Falta só o passo 01: preencha seus dados para pagamento e continue.</p>}
