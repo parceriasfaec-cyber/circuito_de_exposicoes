@@ -49,7 +49,6 @@ export default async function Zeragem() {
     { nome: "Presenças marcadas", valor: c.presencas },
     { nome: "Presenças com representante", valor: c.representantes },
     { nome: "Procurações anexadas", valor: c.procuracoes },
-    { nome: "Expositores com dados para pagamento preenchidos", valor: c.dados_bancarios },
   ];
 
   const quando = agora.toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "full", timeStyle: "medium" });
@@ -132,6 +131,25 @@ export default async function Zeragem() {
         <p className="suave" style={{ margin: "10px 0 0" }}>
           Os números foram lidos do banco no instante em que esta página foi aberta. Para um comprovante novo, atualize a página e gere o PDF de novo.
         </p>
+      </section>
+
+      <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+        <h2 className="bloco-titulo"><Icone nome="check" tamanho={22} /> Testemunhas</h2>
+        <p className="suave" style={{ margin: "0 0 18px" }}>
+          As testemunhas abaixo conferiram a verificação e assinam este comprovante.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "36px 40px" }}>
+          {[1, 2].map((k) => (
+            <div key={k} style={{ breakInside: "avoid" }}>
+              <div style={{ borderBottom: "1.5px solid #333", height: 48 }} />
+              <p style={{ margin: "6px 0 0", fontWeight: 700 }}>Testemunha {k}: assinatura</p>
+              <div style={{ borderBottom: "1px solid #888", height: 30, marginTop: 14 }} />
+              <p style={{ margin: "4px 0 0" }}>Nome completo</p>
+              <div style={{ borderBottom: "1px solid #888", height: 30, marginTop: 14 }} />
+              <p style={{ margin: "4px 0 0" }}>CPF</p>
+            </div>
+          ))}
+        </div>
       </section>
     </>
   );
