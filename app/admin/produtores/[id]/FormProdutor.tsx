@@ -27,6 +27,18 @@ type Dados = {
 };
 
 /** Máscara do telefone: (88) 99999-9999 (celular) ou (88) 9999-9999 (fixo), enquanto digita. */
+function mascaraDoc(tipo: string, v: string) {
+  if (tipo === "CPF") {
+    const d = v.replace(/\D/g, "").slice(0, 11);
+    return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
+  }
+  if (tipo === "CNPJ") {
+    const d = v.replace(/\D/g, "").slice(0, 14);
+    return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{2})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3/$4").replace(/^(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})(\d)/, "$1.$2.$3/$4-$5");
+  }
+  return v;
+}
+
 function mascara(v: string) {
   const d = v.replace(/\D/g, "").slice(0, 11);
   if (d.length <= 2) return d ? `(${d}` : "";
@@ -92,7 +104,16 @@ export default function FormProdutor({ dados, exposicoes, cicloId, cicloNome, vo
         {tipo && (
           <div>
             <label htmlFor="documento">Número</label>
-            <input id="documento" name="documento" type="text" inputMode={tipo === "OUTRO" ? "text" : "numeric"} defaultValue={dados.documento} required />
+            <input
+              key={tipo}
+              id="documento" name="documento" type="text"
+              inputMode={tipo === "OUTRO" ? "text" : "numeric"}
+              maxLength={tipo === "CPF" ? 14 : tipo === "CNPJ" ? 18 : undefined}
+              placeholder={tipo === "CPF" ? "000.000.000-00" : tipo === "CNPJ" ? "00.000.000/0000-00" : undefined}
+              defaultValue={mascaraDoc(tipo, dados.documento ?? "")}
+              onInput={(e) => { e.currentTarget.value = mascaraDoc(tipo, e.currentTarget.value); }}
+              required
+            />
           </div>
         )}
       </div>
