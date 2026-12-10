@@ -72,9 +72,8 @@ export default async function Zeragem() {
       <style>{`
         @media print {
           @page { size: A4 landscape; margin: 8mm; }
-          .zer-folha { zoom: 0.92; }
-          .zer-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
-          .zer-topo > * { margin: 0 !important; }
+          .zer-folha { zoom: 0.72; break-inside: avoid; page-break-inside: avoid; }
+          .zer-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
           .zer-folha .bloco { margin: 6px 0 !important; padding: 0 !important; break-inside: avoid; }
           .zer-folha .bloco-titulo { font-size: 14px !important; margin: 0 0 4px !important; }
           .zer-folha .diag-destaque { margin: 6px 0 !important; padding: 8px 12px !important; }
@@ -82,7 +81,7 @@ export default async function Zeragem() {
           .zer-folha .diag-impresso { margin-bottom: 6px !important; }
           .zer-folha .diag-impresso-logos img { max-height: 46px !important; width: auto !important; }
           .zer-folha table td, .zer-folha table th { padding: 4px 8px !important; }
-          .zer-folha .suave { font-size: 11px !important; margin: 4px 0 0 !important; }
+          .zer-folha .suave { font-size: 13px !important; margin: 4px 0 0 !important; }
         }
       `}</style>
       <div className="zer-folha">
@@ -104,6 +103,7 @@ export default async function Zeragem() {
       </div>
 
       <div className="zer-topo">
+        <div className="zer-col">
       <section className="diag-destaque" style={{ borderColor: zerado ? "#2e8b3e" : "#a3341b" }}>
         <div className="diag-destaque-corpo">
           <span className="diag-etiqueta">{zerado ? "Situação verificada" : "Atenção"}</span>
@@ -140,9 +140,9 @@ export default async function Zeragem() {
         </div>
       </section>
 
-      </div>
-
-      <section className="bloco nao-imprimir">
+        </div>
+        <div className="zer-col">
+      <section className="bloco">
         <h2 className="bloco-titulo"><Icone nome="documento" tamanho={22} /> Informativo (não precisa estar zerado)</h2>
         <div className="tabela">
           <table className="tabela-simples diag-tabela">
@@ -159,10 +159,13 @@ export default async function Zeragem() {
         </p>
       </section>
 
+        </div>
+      </div>
+
       <section className="bloco">
         <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Representantes das exposições</h2>
         <div className="tabela" style={{ overflow: "visible" }}>
-          <table className="tabela-simples diag-tabela" style={{ width: "100%", tableLayout: "fixed", fontSize: 14 }}>
+          <table className="tabela-simples diag-tabela" style={{ width: "100%", tableLayout: "fixed", fontSize: 16 }}>
             <colgroup>
               <col style={{ width: "22%" }} />
               <col style={{ width: "13%" }} />
@@ -175,7 +178,7 @@ export default async function Zeragem() {
               {exposicoes.map((e) => (
                 <tr key={e.id} style={{ breakInside: "avoid" }}>
                   <td style={{ wordBreak: "break-word" }}><strong>Representante {e.nome}</strong></td>
-                  <td style={{ whiteSpace: "nowrap", fontSize: 15 }}>☐ Sim&nbsp;&nbsp;☐ Não</td>
+                  <td style={{ whiteSpace: "nowrap", fontSize: 17 }}>☐ Sim&nbsp;&nbsp;☐ Não</td>
                   <td style={{ height: 30 }} />
                   <td />
                   <td />
@@ -189,18 +192,30 @@ export default async function Zeragem() {
 
       <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
         <h2 className="bloco-titulo"><Icone nome="check" tamanho={22} /> Testemunhas</h2>
-        <p className="suave" style={{ margin: "0 0 8px" }}>
-          As testemunhas abaixo conferiram a verificação e assinam este comprovante.
-        </p>
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1.2fr 0.8fr", gap: "0 28px", alignItems: "end" }}>
-          {[1, 2].map((k) => (
-            <div key={k} style={{ display: "contents" }}>
-              <div style={{ borderBottom: "1.5px solid #333", height: 34, marginTop: 6, fontSize: 13 }}>Testemunha {k} (assinatura)</div>
-              <div style={{ borderBottom: "1px solid #888", height: 34, marginTop: 6, fontSize: 13 }}>Nome completo</div>
-              <div style={{ borderBottom: "1px solid #888", height: 34, marginTop: 6, fontSize: 13 }}>CPF</div>
-            </div>
-          ))}
+        <div className="tabela" style={{ overflow: "visible" }}>
+          <table className="tabela-simples diag-tabela" style={{ width: "100%", tableLayout: "fixed", fontSize: 16 }}>
+            <colgroup>
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "30%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "36%" }} />
+            </colgroup>
+            <thead><tr><th>Testemunha</th><th>Nome completo</th><th>CPF</th><th>Assinatura</th></tr></thead>
+            <tbody>
+              {[1, 2].map((k) => (
+                <tr key={k} style={{ breakInside: "avoid" }}>
+                  <td><strong>Testemunha {k}</strong></td>
+                  <td style={{ height: 40 }} />
+                  <td />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+        <p className="suave" style={{ margin: "8px 0 0" }}>
+          Este comprovante registra a situação apresentada pelo sistema no momento da geração. As assinaturas atestam a conferência das informações acima.
+        </p>
       </section>
       </div>
     </>

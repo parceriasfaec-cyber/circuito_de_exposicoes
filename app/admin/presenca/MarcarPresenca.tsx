@@ -327,9 +327,9 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                         <div className="pres-repr" title={`CPF ${mascaraCpf(e.representante_cpf ?? "")}`}>
                           <b>Representante:</b> {e.representante_nome}
                           {e.tem_procuracao ? (
-                            <> · <a href={`/admin/presenca/procuracao/${e.id}?ciclo=${cicloId}`} target="_blank" rel="noreferrer">ver procuração</a></>
+                            <><br /><a href={`/admin/presenca/procuracao/${e.id}?ciclo=${cicloId}`} target="_blank" rel="noreferrer">ver procuração</a></>
                           ) : (
-                            <> · <button type="button" className="pres-repr-link" onClick={() => { setReprErro(null); setReprId(e.id); }}>anexar procuração</button></>
+                            <><br /><button type="button" className="pres-repr-link" onClick={() => { setReprErro(null); setReprId(e.id); }}>anexar procuração</button></>
                           )}
                         </div>
                       )}
