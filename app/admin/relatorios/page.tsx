@@ -72,7 +72,8 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
     if (e) x.exposicoes.push(e.nome);
     expositores.set(l.codigo, x);
   }
-  const listaExpositores = [...expositores.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const idsDaEscolhida = new Set(escolhida ? linhas.filter((l) => l.exposicao_id === escolhida.id).map((l) => l.codigo) : []);
+  const listaExpositores = [...expositores.values()].filter((x) => !escolhida || idsDaEscolhida.has(x.codigo)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const qsVisao = (visao?: string) => {
     const sp = new URLSearchParams();
     if (ciclo) sp.set("ciclo", ciclo.id);
@@ -83,6 +84,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const qs = (expo?: string) => {
     const sp = new URLSearchParams();
     if (ciclo) sp.set("ciclo", ciclo.id);
+    if (porExpositor) sp.set("visao", "expositores");
     if (expo) sp.set("expo", expo);
     const s = sp.toString();
     return `/admin/relatorios${s ? `?${s}` : ""}`;
@@ -91,7 +93,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
     const sp = new URLSearchParams();
     if (ciclo) sp.set("ciclo", ciclo.id);
     if (porExpositor) sp.set("visao", "expositores");
-    else if (escolhida) sp.set("expo", escolhida.id);
+    if (escolhida) sp.set("expo", escolhida.id);
     return `/admin/relatorios/excel?${sp.toString()}`;
   };
   const gerado = new Date().toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).replace(",", " às");
@@ -100,7 +102,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
     <>
       <CabecalhoAdmin
         titulo="Relatórios"
-        subtitulo="Por exposição: quem participa, quem está presente e quem já avaliou. Escolha uma etapa ou todas e toque em imprimir."
+        subtitulo="Por exposição: lista dos expositores que participam. Escolha uma etapa ou todas e toque em imprimir."
         ciclos={ciclos}
         ciclo={ciclo}
       />
@@ -111,7 +113,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           <Link href={qsVisao()} className={`campo-busca${!porExpositor ? " ativo" : ""}`} aria-current={!porExpositor}>Por exposição</Link>
           <Link href={qsVisao("expositores")} className={`campo-busca${porExpositor ? " ativo" : ""}`} aria-current={porExpositor}>Todos os expositores</Link>
         </div>
-        {!porExpositor && (
+        {(
           <SeletorExposicao
             opcoes={[
               { href: qs(), rotulo: "Todas as exposições", detalhe: `${expos.length} exposições`, ativo: !escolhida },
@@ -125,17 +127,17 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           className="botao secundario com-icone pequeno nao-imprimir" download
           title={porExpositor ? "Baixa a lista de todos os expositores em Excel" : escolhida ? `Baixa o relatório de ${escolhida.nome} em Excel` : "Baixa o resumo e uma aba para cada exposição"}
         ><Icone nome="documento" tamanho={18} /> {porExpositor ? "Excel de todos os expositores" : escolhida ? "Excel desta exposição" : "Excel (uma aba por exposição)"}</a>
-        <BotaoPdf arquivo={porExpositor ? "Relatorio todos os expositores" : `Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
+        <BotaoPdf arquivo={porExpositor ? `Relatorio expositores${escolhida ? " " + escolhida.nome : ""}` : `Relatorio ${escolhida ? escolhida.nome : "todas as exposicoes"}`} rotulo="Imprimir / salvar PDF" />
       </div>
       <p className="suave nao-imprimir" style={{ margin: "0 0 14px" }}>
         {porExpositor
           ? "Lista de todos os expositores do ano, cada um com as exposições em que participou."
-          : "Para cada exposição: quem participa, quem está presente e quem já avaliou. Escolha uma exposição ou veja todas."}
+          : "Para cada exposição: os expositores que participam. Escolha uma exposição ou veja todas."}
       </p>
 
       {porExpositor && (
         <section className="rel-secao">
-          <h2 className="rel-titulo">Todos os expositores <small>{listaExpositores.length} expositores · {ciclo?.nome} · gerado em {gerado}</small></h2>
+          <h2 className="rel-titulo">{escolhida ? `Expositores de ${escolhida.nome}` : "Todos os expositores"} <small>{listaExpositores.length} expositores · {ciclo?.nome} · gerado em {gerado}</small></h2>
           <div className="rel-resumo">
             <div><Icone nome="usuarios" tamanho={40} /><p><b>{listaExpositores.length}</b><span>expositores no total</span></p></div>
             {expos.map((e) => (
@@ -164,10 +166,6 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
 
       {!porExpositor && mostrar.map((e, i) => {
         const lista = linhas.filter((l) => l.exposicao_id === e.id);
-        const presentes = lista.filter((l) => l.presente).length;
-        const avaliaram = lista.filter((l) => l.avaliou).length;
-        const votaram = lista.filter((l) => l.votou).length;
-        const presentesSem = lista.filter((l) => l.presente && !l.avaliou).length;
         return (
           <section key={e.id} className={`rel-secao${i > 0 ? " rel-nova-pagina" : ""}`}>
             <div className="diag-impresso so-imprimir">
@@ -191,10 +189,6 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
             {e.responsavel && <p className="rel-resp">Responsável: <b>{e.responsavel}</b></p>}
             <div className="rel-resumo">
               <div><Icone nome="usuarios" tamanho={40} /><p><b>{lista.length}</b><span>participantes</span></p></div>
-              <div><Icone nome="calendario" tamanho={40} /><p><b>{presentes}</b><span>presentes ({pct(presentes, lista.length)})</span></p></div>
-              <div><Icone nome="apresentacao" tamanho={40} /><p><b>{avaliaram}</b><span>avaliaram as exposições ({pct(avaliaram, lista.length)})</span></p></div>
-              <div><Icone nome="check" tamanho={40} /><p><b>{votaram}</b><span>votaram nos municípios ({pct(votaram, lista.length)})</span></p></div>
-              <div><Icone nome="estrela" tamanho={40} /><p><b>{presentesSem}</b><span>presentes que não avaliaram</span></p></div>
             </div>
 
             {lista.length === 0 ? (
@@ -203,7 +197,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               <div className="rel-quadro">
               <table className="rel-tabela">
                 <thead>
-                  <tr><th>ID</th><th>Expositor</th><th className="centro">Presente</th><th className="centro">Avaliou exposições</th><th className="centro">Votou nos municípios</th></tr>
+                  <tr><th>ID</th><th>Expositor</th></tr>
                 </thead>
                 <tbody>
                   {lista.map((l) => (
@@ -212,11 +206,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
                       <td>
                         {l.nome}
                         {l.empresa && <small> · {l.empresa}</small>}
-                        {l.representante_nome && <small className="rel-repr">Representante: {l.representante_nome}</small>}
                       </td>
-                      <td className="centro"><Etiqueta sim={l.presente} hora={l.hora} /></td>
-                      <td className="centro"><Etiqueta sim={l.avaliou} /></td>
-                      <td className="centro"><Etiqueta sim={l.votou} /></td>
                     </tr>
                   ))}
                 </tbody>

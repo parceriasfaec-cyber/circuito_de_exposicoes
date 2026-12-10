@@ -117,7 +117,9 @@ export async function GET(req: Request) {
       if (n) x.exposicoes.push(n);
       mapa.set(l.codigo, x);
     }
-    const lista = [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    const so = sp.get("expo");
+    const ids = new Set(so ? linhas.filter((l) => l.exposicao_id === so).map((l) => l.codigo) : []);
+    const lista = [...mapa.values()].filter((x) => !so || ids.has(x.codigo)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     titulo(ws, 6, "Todos os expositores", `${cicloNome} · ${lista.length} expositores · gerado em ${gerado}`);
     ws.getRow(4).values = ["ID", "Expositor", "Empresa", "Município", "Qtd. exposições", "Exposições em que participou"];
     cabecalho(ws, 4);
