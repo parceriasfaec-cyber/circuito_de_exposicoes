@@ -120,12 +120,12 @@ export async function GET(req: Request) {
     const so = sp.get("expo");
     const ids = new Set(so ? linhas.filter((l) => l.exposicao_id === so).map((l) => l.codigo) : []);
     const lista = [...mapa.values()].filter((x) => !so || ids.has(x.codigo)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-    titulo(ws, 6, "Todos os expositores", `${cicloNome} · ${lista.length} expositores · gerado em ${gerado}`);
-    ws.getRow(4).values = ["ID", "Expositor", "Empresa", "Município", "Qtd. exposições", "Exposições em que participou"];
+    titulo(ws, 5, "Todos os expositores", `${cicloNome} · ${lista.length} expositores · gerado em ${gerado}`);
+    ws.getRow(4).values = ["Expositor", "Empresa", "Município", "Qtd. exposições", "Exposições em que participou"];
     cabecalho(ws, 4);
-    for (const x of lista) ws.addRow([x.codigo, x.nome, x.empresa ?? "", x.municipio, x.exposicoes.length, x.exposicoes.join("; ")]);
-    ws.columns.forEach((c, i) => (c.width = [9, 42, 32, 20, 12, 70][i]));
-    corpo(ws, 5, [1, 5]);
+    for (const x of lista) ws.addRow([x.nome, x.empresa ?? "", x.municipio, x.exposicoes.length, x.exposicoes.join("; ")]);
+    ws.columns.forEach((c, i) => (c.width = [42, 32, 20, 12, 70][i]));
+    corpo(ws, 5, [4]);
     ws.views = [{ state: "frozen", ySplit: 4 }];
   } else {
     const escolhida = sp.get("expo") ? expos.find((e) => e.id === sp.get("expo")) : null;
@@ -167,15 +167,15 @@ export async function GET(req: Request) {
       const resumo = ws.getCell(3, 1);
       resumo.value = `${lista.length} participantes · ${presentes} presentes (${pct(presentes, lista.length)}) · ${avaliaram} avaliaram as exposições (${pct(avaliaram, lista.length)}) · ${votaram} votaram nos municípios (${pct(votaram, lista.length)})`;
       resumo.font = { name: "Arial", size: 10, bold: true };
-      ws.getRow(5).values = ["ID", "Expositor", "Empresa", "Município", "Presente", "Hora da presença", "Representante", "Avaliou exposições", "Votou nos municípios"];
+      ws.getRow(5).values = ["Expositor", "Empresa", "Município", "Presente", "Hora da presença", "Representante", "Avaliou exposições", "Votou nos municípios"];
       cabecalho(ws, 5);
       for (const l of lista) {
-        ws.addRow([l.codigo, l.nome, l.empresa ?? "", l.municipio, sim(l.presente), l.presente ? l.hora ?? "" : "", l.representante_nome ?? "", sim(l.avaliou), sim(l.votou)]);
+        ws.addRow([l.nome, l.empresa ?? "", l.municipio, sim(l.presente), l.presente ? l.hora ?? "" : "", l.representante_nome ?? "", sim(l.avaliou), sim(l.votou)]);
       }
-      ws.columns.forEach((c, i) => (c.width = [9, 40, 30, 20, 11, 16, 28, 14, 14][i]));
-      corpo(ws, 6, [1, 5, 6, 8, 9]);
+      ws.columns.forEach((c, i) => (c.width = [40, 30, 20, 11, 16, 28, 14, 14][i]));
+      corpo(ws, 6, [4, 5, 7, 8]);
       ws.views = [{ state: "frozen", ySplit: 5 }];
-      ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5, column: 9 } };
+      ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5, column: 8 } };
     }
     if (mostrar.length === 0) wb.addWorksheet("Sem exposições").addRow(["Nenhuma exposição neste ano."]);
   }

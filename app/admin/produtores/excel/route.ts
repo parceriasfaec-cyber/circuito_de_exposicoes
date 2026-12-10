@@ -95,7 +95,7 @@ export async function GET(req: Request) {
 
   // Aba 1: um produtor por linha, com todas as exposições dele
   const porExpositor = wb.addWorksheet("Por expositor");
-  porExpositor.addRow(["ID", "Expositor", "Empresa", "Contato", "CPF / CNPJ", "Município", "Atividade", "Qtd. exposições", "Exposições"]);
+  porExpositor.addRow(["Expositor", "Empresa", "Contato", "CPF / CNPJ", "Município", "Atividade", "Qtd. exposições", "Exposições"]);
   const pessoas = new Map<string, { l: Linha; exps: Set<string> }>();
   for (const l of linhas) {
     const k = `${l.expositor}|${l.documento ?? ""}|${l.municipio}`;
@@ -105,24 +105,23 @@ export async function GET(req: Request) {
   }
   for (const { l, exps } of [...pessoas.values()].sort((a, b) => comparar(a.l.expositor, b.l.expositor))) {
     const lista = [...exps].sort(comparar);
-    porExpositor.addRow([l.codigo, l.expositor, l.empresa ?? "", l.telefone ?? "", doc(l.tipo, l.documento), l.municipio, l.atividade ?? "", lista.length, lista.join("; ")]);
+    porExpositor.addRow([l.expositor, l.empresa ?? "", l.telefone ?? "", doc(l.tipo, l.documento), l.municipio, l.atividade ?? "", lista.length, lista.join("; ")]);
   }
-  estilizar(porExpositor, [9, 42, 32, 16, 22, 18, 22, 10, 70]);
+  estilizar(porExpositor, [42, 32, 16, 22, 18, 22, 10, 70]);
 
   // Aba 2: exposição em ordem alfabética e, dentro dela, os expositores
   const porExposicao = wb.addWorksheet("Por exposição");
-  porExposicao.addRow(["Exposição", "Período", "ID", "Expositor", "CPF / CNPJ", "Município"]);
+  porExposicao.addRow(["Exposição", "Período", "Expositor", "CPF / CNPJ", "Município"]);
   for (const l of linhas.filter((x) => x.exposicao && (!exp || x.exposicao_curta === exp)).sort((a, b) => comparar(a.exposicao!, b.exposicao!) || comparar(a.expositor, b.expositor))) {
     porExposicao.addRow([
       l.exposicao,
       l.data_inicio && l.data_fim ? `${formatarData(l.data_inicio)} a ${formatarData(l.data_fim)}` : "",
-      l.codigo,
       l.expositor,
       doc(l.tipo, l.documento),
       l.municipio,
     ]);
   }
-  estilizar(porExposicao, [32, 25, 9, 42, 22, 18]);
+  estilizar(porExposicao, [32, 25, 42, 22, 18]);
 
   const arquivo = await wb.xlsx.writeBuffer();
   const base = [ciclo?.nome ?? "circuito", exp ?? "", total !== null ? `${total}-exposicoes` : ""].filter(Boolean).join(" ");
