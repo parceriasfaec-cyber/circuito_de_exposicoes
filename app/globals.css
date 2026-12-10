@@ -2111,11 +2111,34 @@ button.filtro { font: inherit; font-weight: 700; font-size: 0.95rem; cursor: poi
 .pres-acao svg { width: 18px; height: 18px; }
 .pres-tabela td:last-child { white-space: nowrap; }
 .pres-acao:disabled { opacity: 0.5; cursor: wait; }
+/* Presença no celular: cada expositor vira um cartão (no computador continua a tabela) */
 @media (max-width: 760px) {
-  .pres-tabela { min-width: 860px; }
-  .pres-tabela thead { display: table-header-group; }
-  .pres-tabela tbody tr { display: table-row; border: 0; padding: 0; margin: 0; }
-  .pres-tabela td { display: table-cell; padding: 10px 8px; border-bottom: 1px solid var(--borda); }
+  .prod-quadro:has(.pres-tabela) { border: 0; box-shadow: none; background: transparent; overflow: visible; }
+  .pres-tabela { min-width: 0; width: 100%; display: block; border: 0; border-radius: 0; overflow: visible; background: transparent; }
+  .pres-tabela thead { display: none; }
+  .pres-tabela tbody { display: grid; gap: 12px; }
+  .pres-tabela tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 16px; margin: 0; border: 1.5px solid var(--borda); border-radius: 18px; background: #fff; box-shadow: 0 2px 8px rgba(29, 94, 44, 0.06); }
+  .pres-tabela tbody tr.presente { background: #f3faee; border-color: var(--verde-borda); }
+  .pres-tabela td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; background: transparent !important; white-space: normal; }
+  .pres-tabela td:nth-child(1), .pres-tabela td:nth-child(4) { display: none; }
+  .pres-tabela td:nth-child(2) { grid-column: 1 / 2; grid-row: 1; }
+  .pres-tabela td:nth-child(2) .nome { font-size: 1.1rem; }
+  .pres-tabela td:nth-child(3) { grid-column: 2 / 3; grid-row: 1; text-align: right !important; }
+  .pres-tabela td:nth-child(5), .pres-tabela td:nth-child(6) { grid-row: 2; }
+  .pres-tabela td:nth-child(5) { grid-column: 1; }
+  .pres-tabela td:nth-child(6) { grid-column: 2; }
+  .pres-tabela td:nth-child(5)::before { content: "Avaliação"; display: block; font-size: 0.78rem; font-weight: 700; color: var(--suave); margin-bottom: 4px; }
+  .pres-tabela td:nth-child(6)::before { content: "Votação municípios"; display: block; font-size: 0.78rem; font-weight: 700; color: var(--suave); margin-bottom: 4px; }
+  .pres-tabela td:nth-child(7) { grid-column: 1 / -1; grid-row: 3; padding-top: 10px !important; border-top: 1px solid var(--borda) !important; font-size: 1.05rem; }
+  .pres-tabela td:nth-child(8) { grid-column: 1 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: 10px; }
+  .pres-tabela .pres-acao { width: 52px; height: 52px; margin: 0; border-radius: 14px; }
+  .pres-tabela .pres-acao svg { width: 22px; height: 22px; }
+  /* botão principal: grande e com texto */
+  .pres-tabela button.pres-acao:first-of-type { flex: 1 1 100%; width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 800; font-size: 1.05rem; }
+  .pres-tabela button.pres-acao:first-of-type::after { content: "Marcar presença"; }
+  .pres-tabela button.pres-acao.desfazer:first-of-type { background: #fff; border-color: var(--borda); color: var(--verde-escuro); }
+  .pres-tabela button.pres-acao.desfazer:first-of-type::after { content: "Desfazer presença"; }
+  .pres-tabela .pres-acao.editar { margin: 0; }
 }
 .filtro.desmarcar-todos { margin-left: auto; border-color: #f0b48f; color: var(--alerta); background: #fff; }
 .filtro.desmarcar-todos:hover { background: var(--alerta-claro); }
