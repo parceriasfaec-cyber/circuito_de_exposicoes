@@ -10,7 +10,7 @@ import { type Progresso } from "@/components/ParticipacaoExposicoes";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { cacheCurto, sql, tentar } from "@/lib/db";
 import { formatarMedia } from "@/lib/escala";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import { desempate } from "@/lib/desempate";
 import { nomeCurto } from "@/lib/texto";
 
@@ -33,7 +33,7 @@ const MEDIA_MAX = 50;
 
 /** Tela do telão: pódio e lista do ranking das avaliações das etapas, e participantes por etapa (atualiza sozinha). */
 export default async function RankingExposicoes() {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const { ciclo } = await cicloEscolhido(undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
   const qProgresso = cacheCurto(`rx-prog:${cid}`, 8000, () => tentar(() => sql()<(Progresso & { exposicao_id: string })[]>`

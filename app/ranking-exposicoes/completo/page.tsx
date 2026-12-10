@@ -6,14 +6,14 @@ import Icone from "@/components/Icone";
 import TabelaRankingEtapas, { type Ranking } from "@/components/TabelaRankingEtapas";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { cacheCurto, sql, tentar } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ranking completo das Etapas · Circuito Cearense de Exposição" };
 
 /** Só a tabela do ranking das etapas, grande, para projetar (atualiza sozinha). */
 export default async function RankingCompleto() {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const { ciclo } = await cicloEscolhido(undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
   const ranking = await cacheCurto(`rx-tab:${cid}`, 8000, () => tentar(() => sql()<Ranking[]>`

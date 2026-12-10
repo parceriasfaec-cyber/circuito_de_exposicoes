@@ -58,12 +58,16 @@ const CHAVE = "menu-organizador-grupos";
 const ativoEm = (i: Item, caminho: string) => (i.exato ? caminho === i.href : caminho.startsWith(i.href));
 
 const DO_OPERADOR = ["/admin/produtores", "/admin/presenca", "/admin/relatorios"];
+// Gestor: só leitura (relatórios, resultados, notas e rankings)
+const DO_GESTOR = ["/admin/relatorios", "/admin/diagnostico", "/admin/notas", "/ranking-exposicoes", "/ranking", "/segunda-rodada/resultado"];
 
-export default function MenuLateral({ anoProximo, operador = false }: { anoProximo: number; operador?: boolean }) {
+export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProximo: number; perfil?: string }) {
+  const operador = perfil !== "admin";
   void anoProximo;
   // Operador: só Expositores, Presença e Relatórios. Admin: tudo.
+  const permitidos = perfil === "gestor" ? DO_GESTOR : DO_OPERADOR;
   const grupos = operador
-    ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => DO_OPERADOR.includes(i.href)) })).filter((g) => g.itens.length > 0)
+    ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => permitidos.includes(i.href)) })).filter((g) => g.itens.length > 0)
     : todosGrupos;
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
@@ -87,7 +91,7 @@ export default function MenuLateral({ anoProximo, operador = false }: { anoProxi
   return (
     <aside className={`lateral${aberto ? " aberto" : ""}`}>
       <div className="lateral-topo">
-        <Link href={operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
+        <Link href={perfil === "gestor" ? "/admin/relatorios" : operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </Link>

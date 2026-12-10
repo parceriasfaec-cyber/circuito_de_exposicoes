@@ -4,7 +4,7 @@ import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import Icone from "@/components/Icone";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import { formatarData, documentoCompleto } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ type Exp = {
 const classeNota = (n: number) => (n <= 2 ? "baixa" : n === 3 ? "media" : "");
 
 export default async function DetalheProdutor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ciclo?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { ciclo, ciclos } = await cicloEscolhido((await searchParams).ciclo);

@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { anoCredenciamento } from "@/lib/credenciamento";
 import { sql } from "@/lib/db";
-import { ehEquipe } from "@/lib/sessao";
+import { ehEquipe, ehLeitura } from "@/lib/sessao";
 import { normalizar } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +73,7 @@ function titulo(ws: ExcelJS.Worksheet, colunas: number, texto: string, sub: stri
  * - ?visao=expositores: uma aba com todos os expositores e as exposições em que participaram.
  */
 export async function GET(req: Request) {
-  if (!(await ehEquipe())) return new Response("Acesso restrito ao organizador.", { status: 401 });
+  if (!(await ehLeitura())) return new Response("Acesso restrito ao organizador.", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const { ciclo } = await cicloEscolhido(sp.get("ciclo") ?? undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";

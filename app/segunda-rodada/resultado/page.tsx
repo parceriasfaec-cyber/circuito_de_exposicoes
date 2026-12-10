@@ -3,7 +3,7 @@ import PaginaPublica from "@/components/PaginaPublica";
 import { anoCredenciamento } from "@/lib/credenciamento";
 import { sql } from "@/lib/db";
 import { lerRodada2, resultadoRodada2 } from "@/lib/rodada2";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import PodioSegundaRodada from "./PodioSegundaRodada";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const metadata = { title: "Ranking da segunda rodada · Circuito Cearense
 
 /** Tela do telão com o resultado da segunda rodada (desempate). Só para a organização projetar; o ranking oficial não muda. */
 export default async function ResultadoSegundaRodada() {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const ano = await anoCredenciamento();
   const r = await lerRodada2();
   const linhas = r ? await resultadoRodada2() : [];

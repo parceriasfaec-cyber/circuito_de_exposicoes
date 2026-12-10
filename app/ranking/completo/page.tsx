@@ -5,14 +5,14 @@ import AtualizarSozinho from "@/components/AtualizarSozinho";
 import Icone from "@/components/Icone";
 import TabelaRankingCidades from "@/components/TabelaRankingCidades";
 import { anoCredenciamento, resultadoCidades } from "@/lib/credenciamento";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ranking completo dos Municípios · Circuito Cearense de Exposição" };
 
 /** Só a tabela do ranking dos municípios, grande, para projetar (atualiza sozinha). */
 export default async function RankingCidadesCompleto() {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const ano = await anoCredenciamento();
   const { ranking } = await resultadoCidades(ano);
 

@@ -4,7 +4,7 @@ import Icone from "@/components/Icone";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
 import { formatarMedia, ROTULO_NOTA } from "@/lib/escala";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import { nomeCurto } from "@/lib/texto";
 import BotaoPdf from "../diagnostico/BotaoPdf";
 
@@ -30,7 +30,7 @@ const qtd = (l: Linha, nota: number) => l[`n${nota}` as "n1" | "n2" | "n3" | "n4
  * e a diferença em pontos percentuais entre 1º e 2º e entre o penúltimo e o último colocado.
  */
 export default async function NotasEmPorcentagem({ searchParams }: { searchParams: Promise<{ ciclo?: string; exp?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const params = await searchParams;
   const { ciclo } = await cicloEscolhido(params.ciclo);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";

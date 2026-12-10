@@ -5,7 +5,7 @@ import Icone from "@/components/Icone";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { sql } from "@/lib/db";
 import { formatarMedia, partesPergunta } from "@/lib/escala";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import { nomeCurto } from "@/lib/texto";
 import BotaoPdf, { ImprimirAoAbrir } from "./BotaoPdf";
 
@@ -22,7 +22,7 @@ const sinal = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatarMedia
  * posição, distância para a penúltima e, pergunta por pergunta, a nota dela comparada com a média do Circuito.
  */
 export default async function Diagnostico({ searchParams }: { searchParams: Promise<{ ciclo?: string; exp?: string; todas?: string; imprimir?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const params = await searchParams;
   const { ciclo } = await cicloEscolhido(params.ciclo);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";

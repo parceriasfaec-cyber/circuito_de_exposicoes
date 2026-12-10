@@ -3,7 +3,7 @@ import PaginaPublica from "@/components/PaginaPublica";
 import { anoCredenciamento } from "@/lib/credenciamento";
 import { lerVotacaoCache } from "@/lib/db";
 import { dadosRankingCidades } from "@/lib/rankingCidades";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehLeitura } from "@/lib/sessao";
 import RankingAoVivo from "./RankingAoVivo";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const esconderNome = (nome: string) =>
 
 /** Tela separada do ranking das cidades em tempo real (para projetar): top 10, linha de corte e participação. */
 export default async function RankingTempoRealClassico() {
-  if (!(await ehAdmin())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const ano = await anoCredenciamento();
   const votacao = await lerVotacaoCache();
 

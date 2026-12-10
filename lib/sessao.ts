@@ -99,9 +99,16 @@ export async function ehAdmin() {
   return (await adminLogado())?.perfil === "admin";
 }
 
-/** Qualquer pessoa da equipe logada: admin ou operador (Expositores, Presença e Relatórios). */
+/** Equipe que pode alterar dados: admin ou operador (Expositores, Presença e Relatórios). O gestor NÃO passa aqui. */
 export async function ehEquipe() {
-  return (await adminLogado()) !== null;
+  const a = await adminLogado();
+  return a !== null && a.perfil !== "gestor";
+}
+
+/** Só leitura: admin ou gestor logado. Use apenas em telas que mostram dados, sem alterar nem excluir nada. */
+export async function ehLeitura() {
+  const p = (await adminLogado())?.perfil;
+  return p === "admin" || p === "gestor";
 }
 
 export async function sairAdmin() {

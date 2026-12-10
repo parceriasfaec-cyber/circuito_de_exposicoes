@@ -7,8 +7,8 @@ import postgres from "postgres";
 const args = process.argv.slice(2);
 const perfilArg = args.find((a) => a.startsWith("--perfil="));
 const perfil = perfilArg ? perfilArg.slice("--perfil=".length) : "admin";
-if (!["admin", "operador"].includes(perfil)) {
-  console.error('O perfil precisa ser "admin" ou "operador".');
+if (!["admin", "operador", "gestor"].includes(perfil)) {
+  console.error('O perfil precisa ser "admin", "operador" ou "gestor".');
   process.exit(1);
 }
 const [usuario, senha, ...resto] = args.filter((a) => !a.startsWith("--perfil="));

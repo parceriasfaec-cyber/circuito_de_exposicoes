@@ -4,7 +4,7 @@ import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { anoCredenciamento } from "@/lib/credenciamento";
 import { sql, tentar } from "@/lib/db";
-import { ehEquipe } from "@/lib/sessao";
+import { ehEquipe, ehLeitura } from "@/lib/sessao";
 import BotaoPdf from "../diagnostico/BotaoPdf";
 import Icone from "@/components/Icone";
 import SeletorExposicao from "./SeletorExposicao";
@@ -34,7 +34,7 @@ const pct = (n: number, t: number) => (t ? `${Math.round((n / t) * 100)}%` : "0%
 
 /** Relatório para imprimir: por exposição, quem participa, quem está presente e quem já avaliou. */
 export default async function Relatorios({ searchParams }: { searchParams: Promise<{ ciclo?: string; expo?: string; visao?: string }> }) {
-  if (!(await ehEquipe())) redirect("/admin");
+  if (!(await ehLeitura())) redirect("/admin");
   const params = await searchParams;
   const { ciclo, ciclos } = await cicloEscolhido(params.ciclo);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
