@@ -38,25 +38,10 @@ export default async function Zeragem() {
       (select count(*) from credenciamentos)::int credenciamentos,
       (select min(enviada_em) from avaliacoes) primeira_avaliacao`;
 
-  type LinhaExp = { nome: string; empresa: string | null; tipo: string | null; documento: string | null; representante: string | null; representante_cpf: string | null; presente: boolean };
   const { ciclo } = await cicloEscolhido(undefined);
   const cicloAtual = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
-  const lista = await db<LinhaExp[]>`
-    select p.nome, p.empresa, p.tipo_documento tipo, p.documento,
-           pr.representante_nome representante, pr.representante_cpf, (pr.produtor_id is not null) presente
-    from produtores p
-    left join lateral (
-      select produtor_id, representante_nome, representante_cpf from presencas x
-      where x.produtor_id = p.id and x.ciclo_id = ${cicloAtual}
-      order by x.marcado_em desc limit 1
-    ) pr on true
-    order by p.nome`;
-  const formatarDoc = (tipo: string | null, v: string | null) => {
-    const d = (v ?? "").replace(/\D/g, "");
-    if (tipo === "CNPJ" && d.length === 14) return `CNPJ ${d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")}`;
-    if (d.length === 11) return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
-    return v ?? "";
-  };
+  const exposicoes = await db<{ id: string; nome: string }[]>`
+    select id, nome from exposicoes where ciclo_id = ${cicloAtual} order by data_inicio, nome`;
 
   const itens = [
     { nome: "Avaliações das exposições enviadas", valor: c.avaliacoes },
@@ -154,26 +139,28 @@ export default async function Zeragem() {
         </p>
       </section>
 
-      <section className="bloco">
-        <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Expositores cadastrados (ordem alfabética)</h2>
+      <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+        <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Representantes das exposições</h2>
         <div className="tabela">
           <table className="tabela-simples diag-tabela">
-            <thead><tr><th>Expositor</th><th>Representante</th><th>CPF</th><th style={{ width: "30%" }}>Assinatura</th></tr></thead>
+            <thead><tr><th>Representante da exposição</th><th style={{ width: "17%" }}>Compareceu?</th><th>Nome completo</th><th>CPF</th><th style={{ width: "22%" }}>Assinatura</th></tr></thead>
             <tbody>
-              {lista.map((x, i) => (
-                <tr key={i} style={{ breakInside: "avoid" }}>
-                  <td>{x.nome}{x.empresa && <small> · {x.empresa}</small>}</td>
-                  <td>{x.representante ?? "—"}</td>
-                  <td>{x.representante ? formatarDoc("CPF", x.representante_cpf) || "—" : formatarDoc(x.tipo, x.documento) || "—"}</td>
-                  <td style={x.presente ? { height: 38, borderBottom: "1px solid #555" } : { fontStyle: "italic", color: "#777" }}>{x.presente ? "" : "Não compareceu"}</td>
+              {exposicoes.map((e) => (
+                <tr key={e.id} style={{ breakInside: "avoid" }}>
+                  <td><strong>Representante {e.nome}</strong></td>
+                  <td style={{ whiteSpace: "nowrap", lineHeight: 1.7 }}>
+                    <div>☐ Compareceu</div>
+                    <div>☐ Não compareceu</div>
+                  </td>
+                  <td style={{ height: 52 }} />
+                  <td />
+                  <td />
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="suave" style={{ margin: "10px 0 0" }}>
-          {lista.length} expositores. Assinam os expositores presentes; quem não marcou presença aparece como "Não compareceu". Quando há representante, o CPF mostrado é o do representante; sem representante, é o do próprio expositor.
-        </p>
+        <p className="suave" style={{ margin: "10px 0 0" }}>Preencher à mão no dia da verificação: marcar se compareceu ou não e, se compareceu, nome completo, CPF e assinatura de quem representa a exposição.</p>
       </section>
 
       <section className="bloco" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
