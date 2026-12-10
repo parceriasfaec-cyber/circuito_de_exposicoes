@@ -197,7 +197,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               <div className="rel-quadro">
               <table className="rel-tabela">
                 <thead>
-                  <tr><th>ID</th><th>Expositor</th></tr>
+                  <tr><th>ID</th><th>Expositor</th><th className="centro">Qtd.</th><th>Exposições em que participou</th></tr>
                 </thead>
                 <tbody>
                   {lista.map((l) => (
@@ -207,6 +207,8 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
                         {l.nome}
                         {l.empresa && <small> · {l.empresa}</small>}
                       </td>
+                      <td className="centro">{expositores.get(l.codigo)?.exposicoes.length ?? 1}</td>
+                      <td>{(expositores.get(l.codigo)?.exposicoes ?? [e.nome]).join(" · ")}</td>
                     </tr>
                   ))}
                 </tbody>
