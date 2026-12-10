@@ -45,6 +45,27 @@ const POR_PAGINA = 20;
 export default function MarcarPresenca({ cicloId, expositores: doServidor, avalInicial = "todos", admin = false }: { cicloId: string; expositores: Expositor[]; avalInicial?: FiltroAval; admin?: boolean }) {
   // Cópia local: a linha, o contador e os filtros mudam na hora, sem recarregar a página.
   const [expositores, setExpositores] = useState(doServidor);
+  // Procuração: foto tirada na hora com a câmera do celular (reduzida para caber no limite de 4 MB)
+  const arquivoProcRef = useRef<HTMLInputElement>(null);
+  const [fotoProc, setFotoProc] = useState<string | null>(null);
+  const usarFotoProcuracao = async (arq: File | undefined) => {
+    if (!arq || !arquivoProcRef.current) return;
+    try {
+      const bmp = await createImageBitmap(arq);
+      const esc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * esc);
+      cv.height = Math.round(bmp.height * esc);
+      cv.getContext("2d")!.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob: Blob | null = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.8));
+      if (!blob) return;
+      const f = new File([blob], `procuracao-${Date.now()}.jpg`, { type: "image/jpeg" });
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      arquivoProcRef.current.files = dt.files;
+      setFotoProc(f.name);
+    } catch { /* se o aparelho não suportar, use "Escolher arquivo" */ }
+  };
   // O que foi mudado aqui (clique de presença) vale mais do que uma lista antiga que chegue do servidor depois.
   const locais = useRef<Record<string, Partial<Expositor>>>({});
   const comLocais = (lista: Expositor[]) => lista.map((x) => (locais.current[x.id] ? { ...x, ...locais.current[x.id] } : x));
@@ -382,8 +403,15 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
               <input name="cpf" required inputMode="numeric" placeholder="000.000.000-00" maxLength={14} defaultValue={mascaraCpf(reprExp.representante_cpf ?? "")} autoComplete="off" onChange={(ev) => { ev.currentTarget.value = mascaraCpf(ev.currentTarget.value); }} />
             </label>
             <label>Procuração (PDF ou foto, até 4 MB){reprExp.tem_procuracao && <> — já anexada; escolha outra para trocar</>}
-              <input name="procuracao" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+              <input ref={arquivoProcRef} name="procuracao" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={() => setFotoProc(null)} />
             </label>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "4px 0 6px" }}>
+              <label className="filtro" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                📷 Tirar foto agora
+                <input type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={(ev) => { void usarFotoProcuracao(ev.target.files?.[0]); ev.target.value = ""; }} />
+              </label>
+              {fotoProc && <span className="suave" style={{ fontSize: "0.85rem" }}>Foto anexada: {fotoProc}</span>}
+            </div>
             <p className="suave" style={{ fontSize: "0.85rem" }}>Pode salvar sem a procuração agora e anexar depois.</p>
             {reprErro && <div className="erro" role="alert">{reprErro}</div>}
             <div className="repr-botoes">
