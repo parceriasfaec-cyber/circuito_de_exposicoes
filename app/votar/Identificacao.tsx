@@ -15,10 +15,6 @@ export default function Identificacao({ destino, ano }: { destino: "inicio" | "a
       {(
         <ol className="passos-entrada">
           <li>
-            <span className="passo-icone"><Icone nome="documento" tamanho={26} /></span>
-            <span><strong>Preencha</strong> seus dados bancários para pagamento.</span>
-          </li>
-          <li>
             <span className="passo-icone"><Icone nome="prancheta" tamanho={26} /></span>
             <span><strong>Avalie</strong> as etapas do Circuito Cearense de Exposição que participou.</span>
           </li>
