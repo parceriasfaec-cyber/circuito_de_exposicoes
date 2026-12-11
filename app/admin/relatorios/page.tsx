@@ -34,7 +34,7 @@ const pct = (n: number, t: number) => (t ? `${Math.round((n / t) * 100)}%` : "0%
 
 /** Relatório para imprimir: por exposição, quem participa, quem está presente e quem já avaliou. */
 export default async function Relatorios({ searchParams }: { searchParams: Promise<{ ciclo?: string; expo?: string; visao?: string }> }) {
-  if (!(await ehLeitura())) redirect("/admin");
+  if (!((await ehEquipe()) || (await ehLeitura()))) redirect("/admin");
   const params = await searchParams;
   const { ciclo, ciclos } = await cicloEscolhido(params.ciclo);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";

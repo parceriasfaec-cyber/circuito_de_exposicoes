@@ -73,7 +73,7 @@ function titulo(ws: ExcelJS.Worksheet, colunas: number, texto: string, sub: stri
  * - ?visao=expositores: uma aba com todos os expositores e as exposições em que participaram.
  */
 export async function GET(req: Request) {
-  if (!(await ehLeitura())) return new Response("Acesso restrito ao organizador.", { status: 401 });
+  if (!((await ehEquipe()) || (await ehLeitura()))) return new Response("Acesso restrito ao organizador.", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const { ciclo } = await cicloEscolhido(sp.get("ciclo") ?? undefined);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
