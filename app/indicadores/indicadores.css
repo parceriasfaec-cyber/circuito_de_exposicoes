@@ -286,3 +286,15 @@
 
 /* Logo do Governo do Estado do Ceará no alto do painel */
 .ind-sde { display: block; margin: 10px auto 0; height: 2.6rem; width: auto; background: #fff; padding: 6px 12px; border-radius: 10px; }
+
+/* Notas de cada etapa em % (Excelente, Bom, Regular, Ruim, Muito ruim) */
+.ind-notas { margin-top: 6px; }
+.ind-notas-barra { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #e8efe4; }
+.ind-notas-barra span { display: block; height: 100%; }
+.ind-notas-leg { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; font-weight: 600; color: #4d5f4e; }
+.ind-notas-leg li { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ind-notas-leg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.ind-notas-leg b { color: #155a2c; font-weight: 900; }
+.ind-notas-det summary { cursor: pointer; list-style: none; }
+.ind-notas-det summary::-webkit-details-marker { display: none; }
+.ind-notas-det[open] .ind-notas { animation: none; }

@@ -110,6 +110,51 @@ export default async function Indicadores() {
     avaliacoes: l.avaliacoes, participantes: l.participantes, atual: i === iAtual,
   }));
 
+  // Notas de cada etapa: quanto foi Excelente (5), Bom (4), Regular (3), Ruim (2) e Muito ruim (1)
+  const notasLinhas = await cacheCurto(`ind-notas:${cid}`, 8000, () => tentar(() => sql()<{ exposicao_id: string; nota: number; n: number }[]>`
+    select rp.exposicao_id, rp.nota::int nota, count(*)::int n
+    from respostas rp join exposicoes e on e.id = rp.exposicao_id
+    where e.ciclo_id = ${cid} group by rp.exposicao_id, rp.nota`));
+  const notasPorEtapa = new Map<string, Record<number, number>>();
+  for (const l of notasLinhas) {
+    const m = notasPorEtapa.get(l.exposicao_id) ?? {};
+    m[l.nota] = l.n;
+    notasPorEtapa.set(l.exposicao_id, m);
+  }
+  const NOTAS = [
+    { nota: 5, rotulo: "Excelente", cor: "#2e8b3e" },
+    { nota: 4, rotulo: "Bom", cor: "#8cc063" },
+    { nota: 3, rotulo: "Regular", cor: "#e6c229" },
+    { nota: 2, rotulo: "Ruim", cor: "#e8832a" },
+    { nota: 1, rotulo: "Muito ruim", cor: "#c0392b" },
+  ];
+  const itemEtapa = (e: (typeof etapas)[number], sub: string) => {
+    const m = notasPorEtapa.get(e.exposicao_id);
+    const total = m ? Object.values(m).reduce((a, b) => a + b, 0) : 0;
+    const topo = (
+      <>
+        <div className="ind-linha"><strong>{nomeCurto(e.nome)} {inscritos(e.exposicao_id)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
+        <small className="ind-sub">{sub}</small>
+      </>
+    );
+    if (!m || total === 0) return <div className="ind-item">{topo}</div>;
+    const pct = (n: number) => Math.round((n / total) * 1000) / 10;
+    const fmt = (v: number) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+    return (
+      <details className="ind-item ind-notas-det">
+        <summary>{topo}</summary>
+        <div className="ind-notas">
+          <div className="ind-notas-barra" role="img" aria-label="Distribuição das notas">
+            {NOTAS.map((x) => (m[x.nota] ?? 0) > 0 && <span key={x.nota} style={{ width: `${pct(m[x.nota])}%`, background: x.cor }} />)}
+          </div>
+          <ul className="ind-notas-leg">
+            {NOTAS.map((x) => (m[x.nota] ?? 0) > 0 && <li key={x.nota}><i style={{ background: x.cor }} />{x.rotulo} <b>{fmt(pct(m[x.nota]))}</b></li>)}
+          </ul>
+        </div>
+      </details>
+    );
+  };
+
   const { ranking, vagas, votantes, totalVotos, elegiveis, presentes } = cidades;
   const pct = elegiveis > 0 ? Math.min(100, (votantes / elegiveis) * 100) : 0;
   const nVagas = Math.min(3, Math.max(1, vagas ?? 2));
@@ -188,10 +233,7 @@ export default async function Indicadores() {
             {avaliadas.map((e, i) => (
               <li key={e.exposicao_id}>
                 <span className={`ind-medalha ${medalha[i]}`}>{e.posicao}º</span>
-                <div className="ind-item">
-                  <div className="ind-linha"><strong>{nomeCurto(e.nome)} {inscritos(e.exposicao_id)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
-                  <small className="ind-sub">{e.questionarios} {e.questionarios === 1 ? "avaliação" : "avaliações"}</small>
-                </div>
+                {itemEtapa(e, `${e.questionarios} ${e.questionarios === 1 ? "avaliação" : "avaliações"}`)}
               </li>
             ))}
           </ol>
@@ -202,10 +244,7 @@ export default async function Indicadores() {
                 {etapas.filter((e) => !avaliadas.includes(e)).map((e) => (
                   <li key={e.exposicao_id}>
                     <span className="ind-medalha">{e.media_produtor === null ? "–" : `${e.posicao}º`}</span>
-                    <div className="ind-item">
-                      <div className="ind-linha"><strong>{nomeCurto(e.nome)} {inscritos(e.exposicao_id)}</strong><span>{formatarMedia(e.media_produtor)}</span></div>
-                      <small className="ind-sub">{e.media_produtor === null ? "Aguardando avaliações" : `${e.questionarios} ${e.questionarios === 1 ? "avaliação" : "avaliações"}`}</small>
-                    </div>
+                    {itemEtapa(e, e.media_produtor === null ? "Aguardando avaliações" : `${e.questionarios} ${e.questionarios === 1 ? "avaliação" : "avaliações"}`)}
                   </li>
                 ))}
               </ol>
