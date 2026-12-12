@@ -23,15 +23,20 @@ export default async function EditarProdutor({ params, searchParams }: { params:
   if (!novo && !/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const db = sql();
-  const exposicoes = await db<{ id: string; nome: string }[]>`select id, nome from exposicoes where ciclo_id = ${cid} order by data_inicio, nome`;
+  // As consultas não dependem umas das outras: rodam juntas para a tela abrir mais rápido.
+  const consultaExposicoes = db<{ id: string; nome: string }[]>`select id, nome from exposicoes where ciclo_id = ${cid} order by data_inicio, nome`;
+  const consultaProdutor = novo ? null : Promise.all([
+    db<{ codigo: string; nome: string; empresa: string | null; telefone: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; banco: string | null; agencia: string | null; conta: string | null; pix_tipo: string | null; pix_chave: string | null; conta_terceiro_nome: string | null; conta_terceiro_parentesco: string | null }[]>`
+      select codigo, nome, empresa, telefone, municipio, atividade, tipo_documento, documento, banco, agencia, conta, pix_tipo, pix_chave, conta_terceiro_nome, conta_terceiro_parentesco from produtores where id = ${id}`,
+    db<{ exposicao_id: string }[]>`select exposicao_id from participacoes where produtor_id = ${id}`,
+    db<{ exposicao_id: string }[]>`select exposicao_id from avaliacoes where produtor_id = ${id}`,
+  ]);
+  const exposicoes = await consultaExposicoes;
 
   let dados = { id: "", codigo: "", nome: "", empresa: "", telefone: "", municipio: "", atividade: "", tipo_documento: "CPF", documento: "", banco: "", agencia: "", conta: "", pix_tipo: "CPF", pix_chave: "", conta_terceiro_nome: "", conta_terceiro_parentesco: "", participa: [] as string[], avaliadas: [] as string[] };
-  if (!novo) {
-    const [p] = await db<{ codigo: string; nome: string; empresa: string | null; telefone: string | null; municipio: string; atividade: string | null; tipo_documento: string | null; documento: string | null; banco: string | null; agencia: string | null; conta: string | null; pix_tipo: string | null; pix_chave: string | null; conta_terceiro_nome: string | null; conta_terceiro_parentesco: string | null }[]>`
-      select codigo, nome, empresa, telefone, municipio, atividade, tipo_documento, documento, banco, agencia, conta, pix_tipo, pix_chave, conta_terceiro_nome, conta_terceiro_parentesco from produtores where id = ${id}`;
+  if (consultaProdutor) {
+    const [[p], part, aval] = await consultaProdutor;
     if (!p) notFound();
-    const part = await db<{ exposicao_id: string }[]>`select exposicao_id from participacoes where produtor_id = ${id}`;
-    const aval = await db<{ exposicao_id: string }[]>`select exposicao_id from avaliacoes where produtor_id = ${id}`;
     dados = {
       id,
       codigo: p.codigo,

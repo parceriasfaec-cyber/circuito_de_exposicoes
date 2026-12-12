@@ -373,7 +373,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
                   <a
                     className="pres-acao editar"
                     href={`/admin/produtores/${e.id}?ciclo=${cicloId}&voltar=presenca`}
-                    onClick={(ev) => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); setEditandoId(e.id); }}
+                    onClick={(ev) => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; if (window.matchMedia("(max-width: 760px)").matches) return; /* celular: abre a página de edição direto, sem janela */ ev.preventDefault(); setEditandoId(e.id); }}
                     title="Editar cadastro (abre aqui mesmo)"
                     aria-label={`Editar cadastro de ${e.nome}`}
                   >

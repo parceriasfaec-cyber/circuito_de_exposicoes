@@ -12,6 +12,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
   return (
     <div className="admin">
+      {/* Dentro da janela de edição (iframe) o menu some já na primeira pintura, sem esperar o carregamento terminar. */}
+      <script dangerouslySetInnerHTML={{ __html: "try{if(window.self!==window.top)document.documentElement.classList.add('embutido')}catch(e){}" }} />
       <MenuLateral anoProximo={await anoCredenciamento()} perfil={admin.perfil} />
       <div className="admin-principal">{children}</div>
     </div>
