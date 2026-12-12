@@ -2,34 +2,26 @@ import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import BotaoPdfTelao from "@/components/BotaoPdfTelao";
 import Icone from "@/components/Icone";
-import { FaixaTitulo, LogoCircuito } from "@/components/Marca";
+import { LogoCircuito } from "@/components/Marca";
 import PaginaPublica from "@/components/PaginaPublica";
-import RankingCidades from "@/components/RankingCidades";
-import { anoCredenciamento, resultadoCidades } from "@/lib/credenciamento";
-import { lerVotacao } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 
 export default async function Telao() {
   if (!(await ehAdmin())) redirect("/admin");
-  const votacao = await lerVotacao();
-  const ano = await anoCredenciamento();
 
   // QR Code leva direto para a avaliação, no endereço oficial.
   // Sempre o endereço publicado (o mesmo do cartaz): o celular não abre "localhost".
   const url = process.env.SITE_URL || "https://circuitodeexposicaocearense.faec.org.br/";
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
 
-  // Nada aberto: o telão mostra o resultado das cidades, se já houve votos (durante a votação, só o QR Code, para não influenciar).
-  const resultado = !votacao.aberta ? await resultadoCidades(ano) : null;
-
   return (
     <PaginaPublica>
     <div className="telao">
       <BotaoPdfTelao />
       <LogoCircuito />
-      {votacao.aberta ? (
+      {/* O QR Code abre sempre, com a votação dos municípios aberta ou fechada. */}
         <>
           {/* Mesmo visual e frases da Folha do QR Code */}
           <div className="telao-hero">
@@ -50,21 +42,6 @@ export default async function Telao() {
           </div>
           <p className="telao-frase">Sua opinião é muito importante!</p>
         </>
-      ) : (
-        <>
-          <FaixaTitulo>{`Votação dos municípios do Circuito ${ano}`}</FaixaTitulo>
-          {resultado && resultado.votantes > 0 ? (
-            <div className="telao-resultado">
-              <p style={{ fontSize: "1.3rem", margin: "0 0 12px" }}>
-                Resultado: {resultado.votantes} {resultado.votantes === 1 ? "expositor votou" : "expositores votaram"}
-              </p>
-              <RankingCidades ranking={resultado.ranking} vagas={resultado.vagas} porPagina={10} />
-            </div>
-          ) : (
-            <p style={{ fontSize: "1.5rem" }}>A votação está fechada.</p>
-          )}
-        </>
-      )}
     </div>
     </PaginaPublica>
   );
