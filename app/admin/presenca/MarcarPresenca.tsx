@@ -116,12 +116,27 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
     if (!reprExp || reprEnviando) return;
     setReprErro(null);
     setReprEnviando(true);
+    const fd = new FormData(ev.currentTarget);
+    const idRepr = reprExp.id;
     try {
       const r = await Promise.race([
-        marcarPresencaRepresentante(cicloId, reprExp.id, new FormData(ev.currentTarget)),
+        marcarPresencaRepresentante(cicloId, idRepr, fd),
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error("tempo")), 30000)),
       ]);
       if (!r.ok) { setReprErro(r.erro); return; }
+      // Mostra o representante na lista na hora, sem precisar recarregar a página.
+      const arq = fd.get("procuracao");
+      const nomeRepr = String(fd.get("nome") ?? "").trim();
+      const empRepr = String(fd.get("empresa") ?? "").trim();
+      atualizar(idRepr, {
+        presente: true,
+        hora: r.hora,
+        marcado_em: new Date(r.marcadoEm),
+        representante_nome: nomeRepr,
+        representante_empresa: empRepr || null,
+        representante_cpf: String(fd.get("cpf") ?? "").replace(/\D/g, ""),
+        ...(arq instanceof File && arq.size > 0 ? { tem_procuracao: true } : {}),
+      });
       setReprId(null);
       router.refresh();
     } catch {
@@ -134,6 +149,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
     if (!reprExp || !confirm("Tirar o representante e a procuração? A presença do expositor continua marcada.")) return;
     const r = await tirarRepresentante(cicloId, reprExp.id);
     if (!r.ok) { setReprErro(r.erro ?? "Não foi possível tirar."); return; }
+    atualizar(reprExp.id, { representante_nome: null, representante_empresa: null, representante_cpf: null, tem_procuracao: false });
     setReprId(null);
     router.refresh();
   }
