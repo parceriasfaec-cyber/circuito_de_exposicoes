@@ -6,6 +6,7 @@ import Icone from "@/components/Icone";
 import Paginacao, { paginar } from "@/components/Paginacao";
 import { CAMPOS_BUSCA, casaBusca, documentoCompleto, maiusculaInicial, nomeProprio, type CampoBusca } from "@/lib/texto";
 import { desmarcarPresenca, desmarcarTodasPresencas, marcarPresenca, marcarPresencaRepresentante, tirarRepresentante } from "./actions";
+import BotaoPdfPresenca from "./BotaoPdfPresenca";
 
 export type Expositor = {
   id: string;
@@ -282,6 +283,14 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
             <button key={c.id} type="button" className={`campo-busca${campoBusca === c.id ? " ativo" : ""}`} aria-pressed={campoBusca === c.id} onClick={() => { setCampoBusca(c.id); setPagina(0); }}>{c.rotulo}</button>
           ))}
         </div>
+        <BotaoPdfPresenca
+          linhas={visiveis}
+          filtros={[
+            filtro === "presentes" ? "Presentes" : filtro === "faltam" ? "Pendentes" : "Presentes e pendentes",
+            filtroAval === "avaliou" ? "Avaliou" : filtroAval === "nao" ? "Não avaliou" : "Todas as avaliações",
+            ...(busca.trim() ? [`Busca: “${busca.trim()}”`] : []),
+          ].join(" · ")}
+        />
         {admin && presentes > 0 && (
           <button type="button" className="filtro desmarcar-todos" onClick={desmarcarTodos}>Desmarcar todos</button>
         )}
