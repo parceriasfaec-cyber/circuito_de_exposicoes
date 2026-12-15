@@ -15,13 +15,7 @@ type Linha = {
   total: number; n1: number; n2: number; n3: number; n4: number; n5: number;
 };
 
-type Avaliacao = { nome: string; media: number | null; notas: (number | null)[] };
-
-/** Só as iniciais do nome + "xxxx" (o nome completo nunca vai para a tela nem para o PDF). */
-const mascarar = (nome: string) => {
-  const iniciais = nome.trim().split(/\s+/).filter((w) => w.length > 2 || /^[A-Za-zÀ-ÿ]/.test(w)).map((w) => w[0].toLocaleUpperCase("pt-BR")).join("");
-  return `${iniciais || "?"} xxxx`;
-};
+type Avaliacao = { media: number | null; notas: (number | null)[] };
 
 /** Da nota mais alta para a mais baixa: Excelente, Bom, Regular, Ruim, Muito ruim. */
 const NOTAS_ORDEM = [5, 4, 3, 2, 1] as const;
@@ -74,15 +68,29 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
   // Cada avaliação recebida pela exposição escolhida, sem identificar quem avaliou (iniciais + xxxx, sem ID)
   const avaliacoes = escolhida
     ? (await db<Avaliacao[]>`
-        select p.nome, a.media::float media,
+        select a.media::float media,
                coalesce((select json_agg(r.nota order by q.ordem)
                          from perguntas q
                          left join respostas r on r.pergunta_id = q.id and r.produtor_id = a.produtor_id and r.exposicao_id = a.exposicao_id
                          where q.exposicao_id = a.exposicao_id), '[]') notas
-        from avaliacoes a join produtores p on p.id = a.produtor_id
+        from avaliacoes a
         where a.exposicao_id = ${escolhida.exposicao_id}
-        order by a.enviada_em, p.id`)
+        order by a.enviada_em, a.produtor_id`)
     : [];
+  // Totais de presença: expositores da exposição escolhida (ou de todas) que vieram, quem avaliou e quem mandou representante
+  const filtroExp = escolhida ? db`and e.id = ${escolhida.exposicao_id}` : db``;
+  const [tot] = await db<{ participantes: number; presentes: number; representantes: number; votantes: number }[]>`
+    select count(*)::int participantes,
+           (count(*) filter (where pr.marcado_em is not null))::int presentes,
+           (count(*) filter (where pr.marcado_em is not null and nullif(trim(pr.representante_nome), '') is not null))::int representantes,
+           (count(*) filter (where exists (
+              select 1 from avaliacoes a join exposicoes e2 on e2.id = a.exposicao_id
+              where a.produtor_id = x.produtor_id and e2.ciclo_id = ${cid}
+                ${escolhida ? db`and e2.id = ${escolhida.exposicao_id}` : db``})))::int votantes
+    from (select distinct pa.produtor_id
+          from participacoes pa join exposicoes e on e.id = pa.exposicao_id
+          where e.ciclo_id = ${cid} ${filtroExp}) x
+    left join presencas pr on pr.produtor_id = x.produtor_id and pr.ciclo_id = ${cid}`;
   const qtdPerguntas = avaliacoes.reduce((m, a) => Math.max(m, a.notas.length), 0);
 
   const primeiro = linhas[0];
@@ -139,6 +147,19 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
         <p className="suave" style={{ margin: "0 0 10px" }}>
           {base.total === 0 ? "Sem notas." : `${n0(base.total)} notas no total (${escolhida ? `${escolhida.questionarios} ${escolhida.questionarios === 1 ? "avaliação" : "avaliações"}` : `${linhas.reduce((t, l) => t + l.questionarios, 0)} avaliações em ${linhas.length} exposições`}).`}
         </p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, margin: "0 0 14px" }}>
+          {[
+            { rotulo: "Presentes", valor: tot.presentes, nota: `de ${tot.participantes} expositores` },
+            { rotulo: "Votantes", valor: tot.votantes, nota: "avaliaram" },
+            { rotulo: "Representantes", valor: tot.representantes, nota: "no lugar do expositor" },
+          ].map((c) => (
+            <div key={c.rotulo} style={{ border: "1.5px solid var(--borda)", borderRadius: 10, padding: "8px 12px", textAlign: "center", background: "#f7faf4" }}>
+              <div className="suave" style={{ fontWeight: 700 }}>{c.rotulo}</div>
+              <div style={{ fontSize: "1.6rem", fontWeight: 800, lineHeight: 1.2 }}>{n0(c.valor)}</div>
+              <div className="suave" style={{ fontSize: "0.8rem" }}>{c.nota}</div>
+            </div>
+          ))}
+        </div>
         <div role="img" aria-label="Notas em porcentagem" style={{ display: "flex", height: 34, borderRadius: 10, overflow: "hidden", border: "1.5px solid var(--borda)", marginBottom: 14 }}>
           {NOTAS_ORDEM.map((nt) => {
             const v = pct(qtd(base, nt), base.total);
@@ -208,7 +229,7 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
       {escolhida && (
         <section className="bloco">
           <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Avaliações recebidas por {nomeCurto(escolhida.nome)}</h2>
-          <p className="suave" style={{ marginTop: 0 }}>Cada linha é uma avaliação. Quem avaliou aparece só pelas iniciais, sem nome e sem ID.</p>
+          <p className="suave" style={{ marginTop: 0 }}>Cada linha é uma avaliação recebida. Quem avaliou não é identificado.</p>
           {avaliacoes.length === 0 ? (
             <p className="suave">Nenhuma avaliação recebida ainda.</p>
           ) : (
@@ -216,7 +237,7 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
               <table className="tabela-simples diag-tabela">
                 <thead>
                   <tr>
-                    <th>#</th><th>Avaliador</th>
+                    <th>#</th>
                     {Array.from({ length: qtdPerguntas }, (_, i) => <th key={i} className="num">P{i + 1}</th>)}
                     <th className="num">Média</th>
                   </tr>
@@ -225,7 +246,6 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
                   {avaliacoes.map((a, i) => (
                     <tr key={i}>
                       <td>{i + 1}</td>
-                      <td>{mascarar(a.nome)}</td>
                       {Array.from({ length: qtdPerguntas }, (_, k) => <td key={k} className="num">{a.notas[k] ?? "—"}</td>)}
                       <td className="num"><strong>{a.media === null ? "—" : formatarMedia(a.media)}</strong></td>
                     </tr>
