@@ -15,6 +15,14 @@ type Linha = {
   total: number; n1: number; n2: number; n3: number; n4: number; n5: number;
 };
 
+type Avaliacao = { nome: string; media: number | null; notas: (number | null)[] };
+
+/** Só as iniciais do nome + "xxxx" (o nome completo nunca vai para a tela nem para o PDF). */
+const mascarar = (nome: string) => {
+  const iniciais = nome.trim().split(/\s+/).filter((w) => w.length > 2 || /^[A-Za-zÀ-ÿ]/.test(w)).map((w) => w[0].toLocaleUpperCase("pt-BR")).join("");
+  return `${iniciais || "?"} xxxx`;
+};
+
 /** Da nota mais alta para a mais baixa: Excelente, Bom, Regular, Ruim, Muito ruim. */
 const NOTAS_ORDEM = [5, 4, 3, 2, 1] as const;
 const COR_NOTA: Record<number, string> = { 5: "#2e8b3e", 4: "#8cc063", 3: "#e6c229", 2: "#e8832a", 1: "#c0392b" };
@@ -62,6 +70,20 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
   const escolhida = linhas.find((l) => l.exposicao_id === params.exp) ?? null;
   const base = escolhida ?? geral;
   const tituloGrafico = escolhida ? nomeCurto(escolhida.nome) : "Todas as exposições (geral)";
+
+  // Cada avaliação recebida pela exposição escolhida, sem identificar quem avaliou (iniciais + xxxx, sem ID)
+  const avaliacoes = escolhida
+    ? (await db<Avaliacao[]>`
+        select p.nome, a.media::float media,
+               coalesce((select json_agg(r.nota order by q.ordem)
+                         from perguntas q
+                         left join respostas r on r.pergunta_id = q.id and r.produtor_id = a.produtor_id and r.exposicao_id = a.exposicao_id
+                         where q.exposicao_id = a.exposicao_id), '[]') notas
+        from avaliacoes a join produtores p on p.id = a.produtor_id
+        where a.exposicao_id = ${escolhida.exposicao_id}
+        order by a.enviada_em, p.id`)
+    : [];
+  const qtdPerguntas = avaliacoes.reduce((m, a) => Math.max(m, a.notas.length), 0);
 
   const primeiro = linhas[0];
   const segundo = linhas[1];
@@ -182,6 +204,38 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
           Cada exposição recebe 10 notas por avaliação (uma por pergunta). A % é a parte dessas notas que foi Excelente (5), Bom (4), Regular (3), Ruim (2) ou Muito ruim (1).
         </p>
       </section>
+
+      {escolhida && (
+        <section className="bloco">
+          <h2 className="bloco-titulo"><Icone nome="usuarios" tamanho={22} /> Avaliações recebidas por {nomeCurto(escolhida.nome)}</h2>
+          <p className="suave" style={{ marginTop: 0 }}>Cada linha é uma avaliação. Quem avaliou aparece só pelas iniciais, sem nome e sem ID.</p>
+          {avaliacoes.length === 0 ? (
+            <p className="suave">Nenhuma avaliação recebida ainda.</p>
+          ) : (
+            <div className="tabela">
+              <table className="tabela-simples diag-tabela">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Avaliador</th>
+                    {Array.from({ length: qtdPerguntas }, (_, i) => <th key={i} className="num">P{i + 1}</th>)}
+                    <th className="num">Média</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {avaliacoes.map((a, i) => (
+                    <tr key={i}>
+                      <td>{i + 1}</td>
+                      <td>{mascarar(a.nome)}</td>
+                      {Array.from({ length: qtdPerguntas }, (_, k) => <td key={k} className="num">{a.notas[k] ?? "—"}</td>)}
+                      <td className="num"><strong>{a.media === null ? "—" : formatarMedia(a.media)}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       {comparacoes.map((c) => (
         <section key={c.titulo} className="bloco">

@@ -33,7 +33,7 @@ export type Expositor = {
 const mascaraCpf = (v: string) =>
   v.replace(/\D/g, "").slice(0, 11).replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
 
-type Filtro = "todos" | "presentes" | "faltam";
+type Filtro = "todos" | "presentes" | "faltam" | "representante";
 export type FiltroAval = "todos" | "avaliou" | "nao";
 
 /** Já avaliou alguma exposição ou já votou nos municípios: a presença não pode mais ser desmarcada. */
@@ -100,6 +100,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
   const [busca, setBusca] = useState("");
   const [campoBusca, setCampoBusca] = useState<CampoBusca>("todos");
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [expoSel, setExpoSel] = useState(""); // filtro separado: só os expositores desta exposição
   const [filtroAval, setFiltroAval] = useState<FiltroAval>(avalInicial);
   const [pagina, setPagina] = useState(0);
   const [salvando, setSalvando] = useState<Set<string>>(new Set());
@@ -155,21 +156,28 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
     router.refresh();
   }
 
-  const presentes = expositores.filter((e) => e.presente).length;
-  const total = expositores.length;
+  // Exposições do ciclo (a lista vem dos próprios expositores) e quantos presentes vieram por representante
+  const opcoesExpo = useMemo(() => Array.from(new Set<string>(expositores.flatMap((e) => (e.exposicoes ? e.exposicoes.split(", ") : [])))).sort((a: string, b: string) => a.localeCompare(b, "pt-BR")), [expositores]);
+  const daExpo = expoSel ? expositores.filter((e) => (e.exposicoes ?? "").split(", ").includes(expoSel)) : expositores;
+  const comRepresentante = daExpo.filter((e) => e.presente && e.representante_nome).length;
+  // Os números do topo seguem a exposição escolhida (sem escolher, valem para todos os expositores)
+  const presentesGeral = expositores.filter((e) => e.presente).length;
+  const presentes = daExpo.filter((e) => e.presente).length;
+  const total = daExpo.length;
   const pct = total ? Math.round((presentes / total) * 100) : 0;
 
   const visiveis = useMemo(() => {
     return expositores.filter(
       (e) =>
-        (filtro === "todos" || (filtro === "presentes") === e.presente || mantidos.has(e.id)) &&
+        (expoSel === "" || (e.exposicoes ?? "").split(", ").includes(expoSel)) &&
+        (filtro === "representante" ? Boolean(e.presente && e.representante_nome) : (filtro === "todos" || (filtro === "presentes") === e.presente || mantidos.has(e.id))) &&
         (filtroAval === "todos" || (filtroAval === "avaliou") === avaliou(e)) &&
         // Em "Tudo", a palavra "representante" mostra só quem veio por representante (e acha também pelo nome, empresa ou CPF dele).
         casaBusca(campoBusca, busca, e, e.representante_nome ? `representante ${e.representante_nome} ${e.representante_empresa ?? ""} ${e.representante_cpf ?? ""}` : ""),
     );
-  }, [expositores, busca, campoBusca, filtro, filtroAval, mantidos]);
+  }, [expositores, busca, campoBusca, filtro, filtroAval, mantidos, expoSel]);
   useEffect(() => { setMantidos(new Set()); }, [filtro]);
-  const avaliaram = expositores.filter(avaliou).length;
+  const avaliaram = daExpo.filter(avaliou).length;
   const { atual, itens: daPagina } = paginar(visiveis, pagina, POR_PAGINA);
 
   const atualizar = (id: string, dados: Partial<Expositor>) => {
@@ -211,7 +219,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
 
   async function desmarcarTodos() {
     const fixos = expositores.filter((x) => x.presente && presencaFixa(x)).length;
-    const tirar = presentes - fixos;
+    const tirar = presentesGeral - fixos;
     if (tirar === 0) {
       setErro("Todos os presentes já avaliaram ou votaram nos municípios: a presença deles não pode ser desmarcada.");
       return;
@@ -235,12 +243,26 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
   return (
     <div className="pres">
       {/* Resumo no topo: presença (clicar filtra; clicar de novo mostra todos) e avaliação */}
+      <style>{`
+        .pres .pres-resumo { gap: 12px 14px; padding: 12px 18px; flex-wrap: wrap; }
+        .pres .pres-resumo-total { min-width: 150px; padding-right: 14px; }
+        .pres .pres-resumo-aval { display: grid; gap: 6px; }
+        .pres .pres-resumo-pres { padding-right: 14px; }
+        .pres .pres-resumo-grupo { flex-wrap: wrap; gap: 8px; }
+        .pres .pres-chip { min-width: 0; padding: 6px 10px; gap: 8px; }
+        .pres .pres-chip-ic { width: 22px; height: 22px; }
+        .pres .pres-resumo-titulo { white-space: nowrap; }
+        .pres .pres-barra-busca { flex-wrap: wrap; }
+        .pres .pres-barra-busca .pres-busca { min-width: 220px; }
+        .pres .pres-barra-busca select { flex: 0 1 230px !important; min-width: 0; }
+      `}</style>
       <div className="cartao pres-resumo">
         <span className="pres-resumo-icone" aria-hidden="true"><Icone nome="usuarios" tamanho={40} /></span>
         <div className="pres-resumo-total">
           <span className="pres-resumo-titulo">Presença dos Expositores</span>
           <span className="pres-resumo-num"><strong>{presentes}</strong> / {total}</span>
           <div className="pres-barra" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+          {expoSel && <span style={{ justifySelf: "start", marginTop: 4, padding: "2px 10px", borderRadius: 999, background: "#e3f1da", color: "var(--verde-escuro)", fontSize: "0.75rem", fontWeight: 800 }}>{expoSel}</span>}
         </div>
         <div className="pres-resumo-aval pres-resumo-pres">
           <span className="pres-resumo-titulo"><Icone nome="escudo" tamanho={18} /> Presença</span>
@@ -250,6 +272,9 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
           </button>
           <button type="button" aria-pressed={filtro === "faltam"} className={`pres-chip cinza${filtro === "faltam" ? " ativo" : ""}`} onClick={() => { setFiltro(filtro === "faltam" ? "todos" : "faltam"); setPagina(0); }}>
             <span className="pres-chip-ic"><Icone nome="relogio" tamanho={16} /></span><span>Pendentes<strong>{total - presentes}</strong></span>
+          </button>
+          <button type="button" aria-pressed={filtro === "representante"} className={`pres-chip verde${filtro === "representante" ? " ativo" : ""}`} onClick={() => { setFiltro(filtro === "representante" ? "todos" : "representante"); setPagina(0); }}>
+            <span className="pres-chip-ic"><Icone nome="usuarios" tamanho={16} /></span><span>Com representante<strong>{comRepresentante}</strong></span>
           </button>
         </div>
         </div>
@@ -270,6 +295,11 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
       </div>
 
       <div className="pres-barra-busca">
+        <select id="filtro-exposicao" aria-label="Filtrar por exposição" value={expoSel} onChange={(ev) => { setExpoSel(ev.target.value); setPagina(0); }}
+          style={{ minHeight: 44, width: 230, flex: "none", padding: "0 10px", borderRadius: 12, border: "1.5px solid var(--borda, #cfd8cc)", background: "#fff", font: "inherit", fontWeight: 700, color: "var(--verde-escuro)" }}>
+          <option value="">Todas as exposições</option>
+          {opcoesExpo.map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
         <input
           className="pres-busca"
           type="search"
@@ -286,12 +316,13 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
         <BotaoPdfPresenca
           linhas={visiveis}
           filtros={[
-            filtro === "presentes" ? "Presentes" : filtro === "faltam" ? "Pendentes" : "Presentes e pendentes",
+            filtro === "presentes" ? "Presentes" : filtro === "faltam" ? "Pendentes" : filtro === "representante" ? "Com representante" : "Presentes e pendentes",
+            ...(expoSel ? [`Exposição: ${expoSel}`] : []),
             filtroAval === "avaliou" ? "Avaliou" : filtroAval === "nao" ? "Não avaliou" : "Todas as avaliações",
             ...(busca.trim() ? [`Busca: “${busca.trim()}”`] : []),
           ].join(" · ")}
         />
-        {admin && presentes > 0 && (
+        {admin && presentesGeral > 0 && (
           <button type="button" className="filtro desmarcar-todos" onClick={desmarcarTodos}>Desmarcar todos</button>
         )}
       </div>
