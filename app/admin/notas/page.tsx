@@ -111,10 +111,6 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
       <style>{`@media print { .notas-pdf, .notas-pdf * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <CabecalhoAdmin titulo="Notas em %" subtitulo="Quanto cada exposição recebeu de Excelente, Bom, Regular, Ruim e Muito ruim, e a diferença entre os colocados." />
 
-      <div className="diag-pdfs nao-imprimir" style={{ marginBottom: 14 }}>
-        <BotaoPdf rotulo={escolhida ? "PDF desta exposição e da tabela" : "Gerar PDF"} arquivo={arquivo} />
-      </div>
-
       {/* Cabeçalho que só aparece no PDF, com as logos e a data de geração */}
       <div className="diag-impresso so-imprimir">
         <div className="diag-impresso-logos">
@@ -143,6 +139,7 @@ export default async function NotasEmPorcentagem({ searchParams }: { searchParam
             {linhas.map((l) => <option key={l.exposicao_id} value={l.exposicao_id}>{l.posicao}º · {nomeCurto(l.nome)}</option>)}
           </select>
           <button className="botao secundario pequeno">Ver</button>
+          <BotaoPdf rotulo={escolhida ? "PDF desta exposição e da tabela" : "Gerar PDF"} arquivo={arquivo} />
         </form>
         <p className="suave" style={{ margin: "0 0 10px" }}>
           {base.total === 0 ? "Sem notas." : `${n0(base.total)} notas no total (${escolhida ? `${escolhida.questionarios} ${escolhida.questionarios === 1 ? "avaliação" : "avaliações"}` : `${linhas.reduce((t, l) => t + l.questionarios, 0)} avaliações em ${linhas.length} exposições`}).`}
