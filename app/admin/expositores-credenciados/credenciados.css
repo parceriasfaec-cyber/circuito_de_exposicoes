@@ -178,3 +178,15 @@
 .admin-principal:has(.cx-coord) .bloco-titulo { font-size: 1.3rem; }
 .admin-principal:has(.cx-coord) .tabela-simples td, .admin-principal:has(.cx-coord) .tabela-simples th { font-size: 1.15rem; }
 .admin-principal:has(.cx-coord) .botao { font-size: 1.1rem; }
+
+/* No celular, os cartões do coordenador precisam caber o texto: ícone menor, letra ajustada e "Cadastrados" na linha toda */
+@media (max-width: 700px) {
+  .admin-principal:has(.cx-ola) .cx-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-principal:has(.cx-ola) .cx-cartao { min-width: 0; gap: 8px; padding: 10px; }
+  .admin-principal:has(.cx-ola) .cx-cartao:first-child { grid-column: 1 / -1; justify-content: center; }
+  .admin-principal:has(.cx-ola) .cx-cartao > div { min-width: 0; }
+  .admin-principal:has(.cx-ola) .cx-icone { width: 40px; height: 40px; font-size: 1.35rem; }
+  .admin-principal:has(.cx-ola) .cx-titulo { font-size: 1.05rem; }
+  .admin-principal:has(.cx-ola) .cx-num { font-size: 2rem; }
+  .admin-principal:has(.cx-ola) .cx-cartao small { font-size: 0.85rem; }
+}
