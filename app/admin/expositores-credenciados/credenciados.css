@@ -154,3 +154,10 @@
 
 /* Saudação do coordenador */
 .cx-ola { margin: 0 0 8px; font-size: 1.35rem; font-weight: 800; color: #1d5e2c; }
+
+/* As três logos no topo da tela do coordenador */
+.cx-logos { display: flex; align-items: center; justify-content: space-around; gap: 12px; background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(29, 94, 44, 0.12); }
+.cx-logos img { height: 52px; width: auto; min-width: 0; max-width: 31%; object-fit: contain; }
+.cx-topo-coord { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cx-topo-coord .cx-ola, .cx-topo-coord form { margin: 0; }
+.cx-sair { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; font: inherit; font-weight: 700; color: #b3261e; background: #fff; border: 1.5px solid #b3261e; border-radius: 8px; cursor: pointer; }

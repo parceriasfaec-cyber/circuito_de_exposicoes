@@ -8,7 +8,9 @@ import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import { sql } from "@/lib/db";
 import { ehAdmin, ehCoordenador } from "@/lib/sessao";
 import { mascararDocumento, normalizar } from "@/lib/texto";
+import BuscaAoDigitar from "./BuscaAoDigitar";
 import BotaoPdfCredenciados from "./BotaoPdfCredenciados";
+import { sair } from "@/app/admin/actions";
 import FormConfirmar from "@/app/admin/FormConfirmar";
 import { temVinculo } from "@/lib/vinculoExpositor";
 import { excluirCredenciado } from "./excluir";
@@ -64,7 +66,22 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
 
   return (
     <>
-      {soVer && <p className="cx-ola">Olá, Coordenador!</p>}
+      {soVer && (
+        <div className="cx-logos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" />
+        </div>
+      )}
+      {soVer && (
+        <div className="cx-topo-coord">
+          <p className="cx-ola">Olá, Coordenador!</p>
+          <form action={sair}><button type="submit" className="cx-sair"><Icone nome="sair" tamanho={18} /> Sair</button></form>
+        </div>
+      )}
       <CabecalhoAdmin titulo={`Credenciamento dos expositores ${ano}`} subtitulo={soVer ? "Quem já se credenciou no ano, com as espécies e raças que vai expor." : "Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos."} />
 
       <div className="cx-cartoes">
@@ -82,8 +99,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
 
       <form method="get" className="cx-busca">
         {params.ano && <input type="hidden" name="ano" value={params.ano} />}
-        <label className="cx-campo"><Icone nome="busca" tamanho={18} /><input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Buscar por nome, cidade ou fazenda" /></label>
-        <button className="cx-botao-buscar"><Icone nome="busca" tamanho={18} /> Buscar</button>
+        <BuscaAoDigitar inicial={params.q ?? ""} />
         <a className="cx-botao-claro" href={`/admin/expositores-credenciados/excel?ano=${ano}${params.q ? `&q=${encodeURIComponent(params.q)}` : ""}`}><Icone nome="documento" tamanho={18} /> Excel</a>
         <BotaoPdfCredenciados
           ano={ano}
