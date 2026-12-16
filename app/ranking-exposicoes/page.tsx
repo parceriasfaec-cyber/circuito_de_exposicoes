@@ -32,9 +32,10 @@ const separar = (nome: string) => {
 const MEDIA_MAX = 50;
 
 /** Tela do telão: pódio e lista do ranking das avaliações das etapas, e participantes por etapa (atualiza sozinha). */
-export default async function RankingExposicoes() {
+export default async function RankingExposicoes({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+  const { ciclo: cicloPedido } = await searchParams;
   if (!(await ehLeitura())) redirect("/admin");
-  const { ciclo } = await cicloEscolhido(undefined);
+  const { ciclo } = await cicloEscolhido(cicloPedido);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
   const qProgresso = cacheCurto(`rx-prog:${cid}`, 8000, () => tentar(() => sql()<(Progresso & { exposicao_id: string })[]>`
     select exposicao_id, nome, foto, na_lista::int, responderam::int from v_progresso where ciclo_id = ${cid} order by nome`));
@@ -106,7 +107,7 @@ export default async function RankingExposicoes() {
               <span className="tx-ic"><Icone nome="trofeu" tamanho={22} /></span>
               Ranking das Etapas
             </span>
-            <Link href="/ranking-exposicoes/completo" className="tx-link-tabela">tabela completa ›</Link>
+            <Link href={ciclo ? `/ranking-exposicoes/completo?ciclo=${ciclo.id}` : "/ranking-exposicoes/completo"} className="tx-link-tabela">tabela completa ›</Link>
           </h2>
 
           <RestoRanking total={resto.length} podio={(

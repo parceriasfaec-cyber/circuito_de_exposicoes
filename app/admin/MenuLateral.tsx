@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icone, { type NomeIcone } from "@/components/Icone";
 import { sair } from "./actions";
@@ -14,10 +14,17 @@ type Grupo = { id: string; titulo: string; icone: NomeIcone; itens: Item[] };
 const inicio: Item = { href: "/admin", rotulo: "Painel do Organizador", icone: "painel", exato: true };
 const todosGrupos: Grupo[] = [
   {
-    id: "circuito", titulo: "Circuito e Expositores", icone: "trofeu",
+    id: "credexp", titulo: "Credenciamento de Expositores", icone: "usuarioMais",
+    itens: [
+      { href: "/admin/expositores-credenciados", rotulo: "Expositores credenciados", icone: "usuarios" },
+      { href: "/credenciamento-expositores", rotulo: "Formulário de credenciamento", icone: "usuarioCheio", novaAba: true },
+    ],
+  },
+  {
+    id: "circuito", titulo: "Circuito do ano", icone: "trofeu",
     itens: [
       { href: "/admin/exposicoes", rotulo: "Etapas do Circuito", icone: "trofeu" },
-      { href: "/admin/produtores", rotulo: "Expositores", icone: "usuarios" },
+      { href: "/admin/produtores", rotulo: "Expositores do ano", icone: "usuarios" },
       { href: "/admin/presenca", rotulo: "Presença no evento", icone: "check" },
       { href: "/admin/relatorios", rotulo: "Relatórios", icone: "documento" },
       { href: "/admin/ciclos", rotulo: "Anos do Circuito", icone: "calendario" },
@@ -38,7 +45,7 @@ const todosGrupos: Grupo[] = [
     id: "votacao", titulo: "Votação dos Municípios", icone: "urna",
     itens: [
       { href: "/admin/proximo", rotulo: "Painel de Votação", icone: "grafico", exato: true },
-      { href: "/admin/proximo/credenciados", rotulo: "Credenciados", icone: "escudo" },
+      { href: "/admin/proximo/credenciados", rotulo: "Municípios credenciados", icone: "escudo" },
       { href: "/admin/proximo/prazos", rotulo: "Prazos do Credenciamento", icone: "calendario" },
       { href: "/admin/rodada2", rotulo: "Segunda rodada (desempate)", icone: "urna" },
       { href: "/ranking", rotulo: "Ranking dos Municípios", icone: "estrela", novaAba: true },
@@ -70,6 +77,9 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
     ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => permitidos.includes(i.href)) })).filter((g) => g.itens.length > 0)
     : todosGrupos;
   const caminho = usePathname();
+  // O ciclo escolhido no topo (?ciclo=) vai junto nos links do menu, para a escolha valer em todas as telas do admin.
+  const cicloEscolhido = useSearchParams().get("ciclo");
+  const comCiclo = (i: Item) => (cicloEscolhido && (i.href === "/ranking-exposicoes" || (!i.novaAba && i.href.startsWith("/admin"))) ? `${i.href}?ciclo=${encodeURIComponent(cicloEscolhido)}` : i.href);
   const [aberto, setAberto] = useState(false);
   // Por padrão só o grupo da página atual fica aberto; depois lembramos o que a pessoa abriu ou fechou.
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
@@ -102,7 +112,7 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
 
       <nav className="lateral-menu">
         {!operador && <div className="lateral-grupo">
-          <Link href={inicio.href} className={ativoEm(inicio, caminho) ? "ativo" : undefined} onClick={() => setAberto(false)}>
+          <Link href={comCiclo(inicio)} className={ativoEm(inicio, caminho) ? "ativo" : undefined} onClick={() => setAberto(false)}>
             <Icone nome={inicio.icone} tamanho={20} />
             {inicio.rotulo}
           </Link>
@@ -121,7 +131,7 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
                 {g.itens.map((i) => (
                   <Link
                     key={i.href}
-                    href={i.href}
+                    href={comCiclo(i)}
                     className={!i.novaAba && ativoEm(i, caminho) ? "ativo" : undefined}
                     target={i.novaAba ? "_blank" : undefined}
                     onClick={() => setAberto(false)}

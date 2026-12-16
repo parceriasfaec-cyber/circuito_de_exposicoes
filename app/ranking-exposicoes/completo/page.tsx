@@ -12,9 +12,10 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Ranking completo das Etapas · Circuito Cearense de Exposição" };
 
 /** Só a tabela do ranking das etapas, grande, para projetar (atualiza sozinha). */
-export default async function RankingCompleto() {
+export default async function RankingCompleto({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+  const { ciclo: cicloPedido } = await searchParams;
   if (!(await ehLeitura())) redirect("/admin");
-  const { ciclo } = await cicloEscolhido(undefined);
+  const { ciclo } = await cicloEscolhido(cicloPedido);
   const cid = ciclo?.id ?? "00000000-0000-0000-0000-000000000000";
   const ranking = await cacheCurto(`rx-tab:${cid}`, 8000, () => tentar(() => sql()<Ranking[]>`
     select posicao::int, nome, questionarios::int, media::float, media_p2::float, media_p5::float, media_p9::float, media_p3::float, media_p4::float, pontos::int, media_produtor::float,
@@ -28,7 +29,7 @@ export default async function RankingCompleto() {
         <h1 className="bloco-titulo">
           <Icone nome="trofeu" tamanho={26} />
           <span>Ranking das Avaliações das Etapas do Circuito Cearense de Exposição {ciclo?.ano ?? ""}</span>
-          <Link href="/ranking-exposicoes" className="rk-voltar">‹ pódio</Link>
+          <Link href={ciclo ? `/ranking-exposicoes?ciclo=${ciclo.id}` : "/ranking-exposicoes"} className="rk-voltar">‹ pódio</Link>
         </h1>
         <TabelaRankingEtapas ranking={ranking} painel />
       </section>
