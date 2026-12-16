@@ -19,6 +19,11 @@ import "./credenciados.css";
 
 export const dynamic = "force-dynamic";
 
+/** Nome que aparece no ícone quando o coordenador adiciona a tela ao celular. */
+export async function generateMetadata() {
+  return (await ehCoordenador()) ? { title: "Cadastro de Expositores", appleWebApp: { title: "Cadastro" } } : {};
+}
+
 type Linha = {
   id: string; nome: string; cidade: string; estado: string; fazenda: string | null; telefone: string; email: string;
   endereco: string; cep: string; rebanho: string | null; banco: string | null; agencia: string | null; conta: string | null;
