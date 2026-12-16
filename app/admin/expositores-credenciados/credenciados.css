@@ -134,3 +134,9 @@
 
 .ed-rot svg { width: 20px; height: 20px; color: #1d6a35; }
 .ed-rot { gap: 8px; }
+
+/* Excluir */
+.cx-acoes form { display: inline; margin: 0; }
+.cx-tabela .cx-excluir { border-color: #b3261e; color: #b3261e; cursor: pointer; padding: 0; }
+.cx-tabela .cx-excluir:hover { background: #fdecec; }
+.cx-tabela .cx-excluir:disabled { opacity: 0.35; cursor: not-allowed; }

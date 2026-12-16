@@ -9,6 +9,9 @@ import { sql } from "@/lib/db";
 import { ehAdmin } from "@/lib/sessao";
 import { mascararDocumento, normalizar } from "@/lib/texto";
 import BotaoPdfCredenciados from "./BotaoPdfCredenciados";
+import FormConfirmar from "@/app/admin/FormConfirmar";
+import { temVinculo } from "@/lib/vinculoExpositor";
+import { excluirCredenciado } from "./excluir";
 import TabelaPaginada from "./TabelaPaginada";
 import "./credenciados.css";
 
@@ -19,7 +22,7 @@ type Linha = {
   endereco: string; cep: string; rebanho: string | null; banco: string | null; agencia: string | null; conta: string | null;
   pix_tipo: string | null; pix_chave: string | null; terceiro_nome: string | null; terceiro_parentesco: string | null;
   tipo_documento: string; documento: string; enviado_em: string;
-  bovino: boolean; ovino: boolean; caprino: boolean; equino: boolean; animais: string;
+  vinculado: boolean; bovino: boolean; ovino: boolean; caprino: boolean; equino: boolean; animais: string;
 };
 
 const n0 = (v: number) => v.toLocaleString("pt-BR");
@@ -38,6 +41,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
            x.endereco, x.cep, x.rebanho, c.banco, c.agencia, c.conta, c.pix_tipo, c.pix_chave,
            c.conta_terceiro_nome terceiro_nome, c.conta_terceiro_parentesco terceiro_parentesco,
            to_char(c.enviado_em at time zone 'America/Fortaleza', 'DD/MM/YYYY HH24:MI') enviado_em,
+           ${temVinculo()} vinculado,
            exists (select 1 from expositores_previsao a where a.credenciamento_id = c.id and a.especie = 'BOVINO') bovino,
            exists (select 1 from expositores_previsao a where a.credenciamento_id = c.id and a.especie = 'OVINO') ovino,
            exists (select 1 from expositores_previsao a where a.credenciamento_id = c.id and a.especie = 'CAPRINO') caprino,
@@ -125,6 +129,14 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
                   <td className="cx-acoes">
                     <Link href={`/admin/expositores-credenciados/${l.id}${params.ano ? `?ano=${params.ano}` : ""}`} className="cx-icone-btn" title="Ver dados" aria-label="Ver dados"><Icone nome="olho" tamanho={18} /></Link>
                     <Link href={`/admin/expositores-credenciados/${l.id}/editar${params.ano ? `?ano=${params.ano}` : ""}`} className="cx-icone-btn" title="Editar dados" aria-label="Editar dados"><Icone nome="lapis" tamanho={18} /></Link>
+                    {l.vinculado ? (
+                      <button type="button" className="cx-icone-btn cx-excluir" disabled title="Não pode excluir: já tem presença, avaliação ou voto" aria-label="Não pode excluir"><Icone nome="lixeira" tamanho={18} /></button>
+                    ) : (
+                      <FormConfirmar action={excluirCredenciado} mensagem={`Excluir o credenciamento de ${nomeProprio(l.nome)}? Não dá para desfazer.`}>
+                        <input type="hidden" name="id" value={l.id} />
+                        <button className="cx-icone-btn cx-excluir" title="Excluir" aria-label="Excluir"><Icone nome="lixeira" tamanho={18} /></button>
+                      </FormConfirmar>
+                    )}
                   </td>
                 </tr>
               ))}
