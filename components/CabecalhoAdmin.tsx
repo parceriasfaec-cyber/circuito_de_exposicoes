@@ -30,7 +30,7 @@ export default async function CabecalhoAdmin({
             <SeletorCiclo ciclos={ciclos} atual={ciclo.id} />
           </Suspense>
         )}
-        {admin && (
+        {admin && admin.perfil !== "coordenador" && (
           <details className="usuario-menu">
             <summary>
               <Icone nome="usuario" tamanho={18} />

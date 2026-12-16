@@ -104,7 +104,7 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
   return (
     <aside className={`lateral${aberto ? " aberto" : ""}`}>
       <div className="lateral-topo">
-        <Link href={perfil === "coordenador" ? "/admin/expositores-credenciados" : perfil === "gestor" ? "/admin/relatorios" : operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
+        <Link href={perfil === "coordenador" ? "/admin/expositores-credenciados" : perfil === "gestor" ? "/admin/relatorios" : operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição" style={perfil === "coordenador" ? { visibility: "hidden" } : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </Link>
