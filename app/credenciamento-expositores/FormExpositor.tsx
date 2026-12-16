@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import Icone from "@/components/Icone";
-import { UFS, type CadastroExpositor, type ExposicaoOpcao, type LinhaAnimal, type RacaOpcao, type ResumoCred } from "@/lib/credExpositores";
+import { nomeProprio, UFS, type CadastroExpositor, type ExposicaoOpcao, type LinhaAnimal, type RacaOpcao, type ResumoCred } from "@/lib/credExpositores";
 import EscolhaAnimais from "./EscolhaAnimais";
 import ResumoCredenciamento from "./ResumoCredenciamento";
 import "./expositor.css";
@@ -137,7 +137,7 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
       <div className="cred-campos exp-dados">
         <div className="exp-nome">
           <label htmlFor="nome">Nome completo</label>
-          <input id="nome" name="nome" required type="text" maxLength={120} autoComplete="name" defaultValue={dados.nome} />
+          <input id="nome" name="nome" required type="text" maxLength={120} autoComplete="name" autoCapitalize="words" defaultValue={dados.nome} onBlur={(e) => { e.currentTarget.value = nomeProprio(e.currentTarget.value); }} />
         </div>
         <div className="exp-cpf">
           <label>CPF</label>
@@ -203,7 +203,7 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
           <>
             <div className="campo-inteiro">
               <label htmlFor="terceiro_nome">Nome completo do titular da conta</label>
-              <input id="terceiro_nome" name="terceiro_nome" required type="text" maxLength={100} autoComplete="off" />
+              <input id="terceiro_nome" name="terceiro_nome" required type="text" maxLength={100} autoComplete="off" autoCapitalize="words" onBlur={(e) => { e.currentTarget.value = nomeProprio(e.currentTarget.value); }} />
             </div>
             <div className="campo-inteiro">
               <label htmlFor="terceiro_parentesco">Grau de parentesco</label>
@@ -247,6 +247,12 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
       <EscolhaAnimais exposicoes={exposicoes} racas={racas} animais={animais} aoMudar={setAnimais} />
       </section>
       </div>
+      </div>
+
+      <div className="exp-lgpd">
+        <strong>Proteção dos seus dados</strong>
+        <p>Seus dados são tratados com sigilo e segurança, conforme a LGPD (Lei nº 13.709/2018). O acesso é restrito a pessoas autorizadas pela organização do Circuito. Os dados bancários serão usados somente para pagamentos.</p>
+        <label htmlFor="aceite"><input id="aceite" name="aceite" type="checkbox" value="sim" required /> <span>Li e concordo.</span></label>
       </div>
 
       {estado.erro && <div className="erro" role="alert" style={{ marginTop: 12 }}>{estado.erro}</div>}

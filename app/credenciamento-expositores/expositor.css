@@ -156,6 +156,13 @@
 }
 
 
+/* Aviso de proteção de dados (LGPD) */
+.form-expositor .exp-lgpd { margin-top: 18px; padding: 14px 16px; background: #f5faf1; border: 1.5px solid #a9cf94; border-radius: 10px; }
+.form-expositor .exp-lgpd strong { color: #1d5e2c; }
+.form-expositor .exp-lgpd p { margin: 6px 0 10px; font-size: 0.95rem; line-height: 1.45; }
+.form-expositor.form-credenciamento .exp-lgpd label { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-weight: 800; cursor: pointer; }
+.form-expositor .exp-lgpd input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1d6a35; }
+
 /* Escolha de espécie e raça por toque */
 .form-expositor .exp-passo { margin: 14px 0 8px; font-weight: 800; color: #1d5e2c; }
 .form-expositor .exp-especies { display: grid; gap: 8px; outline: none; }

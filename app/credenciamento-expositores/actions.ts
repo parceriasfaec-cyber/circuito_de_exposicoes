@@ -60,6 +60,7 @@ type AnimalEntrada = { especie?: unknown; raca?: unknown; exposicao_id?: unknown
 function campoDoErro(erro: string): string | undefined {
   const t = erro.toLowerCase();
   const regras: [string, string][] = [
+    ["proteção dos dados", "aceite"],
     ["terceiro: digite o nome", "terceiro_nome"], ["parentesco", "terceiro_parentesco"],
     ["tipo da chave pix", "pix_tipo"], ["chave pix", "pix_chave"], ["chave aleatória", "pix_chave"], ["pix", "pix_tipo"],
     ["agência", "agencia"], ["conta inválida", "conta"], ["banco", "banco"], ["conta bancária", "banco"],
@@ -95,9 +96,12 @@ async function salvarInterno(_: EstadoExpositor, form: FormData): Promise<Estado
   const fazenda = limpo(get("fazenda")).slice(0, 100) || null;
   const rebanho = limpo(get("rebanho")).slice(0, 100) || null;
 
+  if (get("aceite") !== "sim") return { erro: "Marque \"Li e concordo\" no aviso de proteção dos dados." };
+
   const banco = lerDadosBancarios(get, true);
   if ("erro" in banco) return { erro: banco.erro };
   const b = banco.dados;
+  if (b.conta_terceiro_nome) b.conta_terceiro_nome = nomeProprio(b.conta_terceiro_nome);
 
   const ano = await anoCredenciamento();
   const exposicoes = await sql()<{ id: string }[]>`
