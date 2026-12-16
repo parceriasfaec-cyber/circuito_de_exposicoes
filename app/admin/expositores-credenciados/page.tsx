@@ -64,6 +64,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
 
   return (
     <>
+      {soVer && <p className="cx-ola">Olá, Coordenador!</p>}
       <CabecalhoAdmin titulo={`Credenciamento dos expositores ${ano}`} subtitulo={soVer ? "Quem já se credenciou no ano, com as espécies e raças que vai expor." : "Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos."} />
 
       <div className="cx-cartoes">

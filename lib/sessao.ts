@@ -105,7 +105,7 @@ export async function ehEquipe() {
   return a?.perfil === "admin" || a?.perfil === "operador";
 }
 
-/** Coordenador: só vê a lista de credenciados, sem dados bancários e sem alterar nada. */
+/** Coordenador: vê tudo do credenciamento de expositores, sem alterar nem excluir. */
 export async function ehCoordenador() {
   return (await adminLogado())?.perfil === "coordenador";
 }

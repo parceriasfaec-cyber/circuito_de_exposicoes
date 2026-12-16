@@ -151,3 +151,6 @@
   .cx-tabela.cx-cartoes-celular tbody td { display: block; border: 0; padding: 4px 0; }
   .cx-tabela.cx-cartoes-celular .cx-email { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Saudação do coordenador */
+.cx-ola { margin: 0 0 8px; font-size: 1.35rem; font-weight: 800; color: #1d5e2c; }

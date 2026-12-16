@@ -1,4 +1,4 @@
--- Perfil "coordenador": só vê a lista de expositores credenciados (sem dados bancários e sem alterar nada).
+-- Perfil "coordenador": vê tudo do credenciamento de expositores, sem alterar nada.
 -- Rode uma vez no SQL Editor do Supabase.
 set search_path to exposicao_cearense;
 
