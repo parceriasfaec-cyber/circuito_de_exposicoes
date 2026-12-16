@@ -29,6 +29,8 @@ export async function salvarEdicao(_: EstadoEdicao, form: FormData): Promise<Est
   if (nome.split(" ").filter((p) => p.length > 1).length < 2) return falha("Digite o nome completo.");
   const email = limpo(get("email")).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return falha("E-mail inválido.");
+  const [outro] = await sql()`select 1 from expositores_cadastro where lower(email) = ${email} and id <> ${cred.expositor_id}`;
+  if (outro) return falha("Este e-mail já está em outro cadastro.");
   const telefone = soDigitos(get("telefone"));
   if (telefone.length < 10 || telefone.length > 11) return falha("Contato inválido. Digite o DDD e o número.");
   const endereco = limpo(get("endereco")).slice(0, 200);

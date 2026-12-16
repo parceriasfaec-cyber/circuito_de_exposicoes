@@ -31,6 +31,10 @@ async function conferir(documentoBruto: string, emailBruto: string): Promise<{ e
     select id, nome, documento, email, telefone, endereco, cep, cidade, estado, fazenda, rebanho
     from expositores_cadastro where documento = ${documento}`;
   if (cadastro && cadastro.email.toLowerCase() !== email) return { erro: MSG_EMAIL };
+  if (!cadastro) {
+    const [outro] = await sql()`select 1 from expositores_cadastro where lower(email) = ${email}`;
+    if (outro) return { erro: "Este e-mail já está em outro cadastro. Use outro e-mail ou procure a organização." };
+  }
   return { documento, tipo, email, cadastro: cadastro ?? null };
 }
 
