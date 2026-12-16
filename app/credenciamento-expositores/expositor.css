@@ -128,22 +128,33 @@
   .exp-dl > div { flex-direction: column; gap: 1px; }
   .exp-dl dt { flex: none; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
 }
-@media print { .exp-resumo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; } .exp-resumo > .exp-resumo-ok, .exp-resumo > .exp-protocolo, .exp-resumo > .exp-resumo-declara { grid-column: 1 / -1; } .exp-dl > div { flex-direction: column; gap: 1px; } }
 
-/* Impressão: igual à tela (faixa verde, protocolo e duas colunas), com as logos no topo e sem a foto de fundo */
+/* Impressão: só o comprovante, em uma folha A4 */
+.comp { display: none; }
 @media print {
-  @page { size: A4; margin: 12mm; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .pagina:has(.exp-sem-fundo), .pagina:has(.exp-sem-fundo) .conteudo { background: #fff !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-  .exp-sem-fundo.moldura-voto { box-shadow: none !important; border: 1px solid #c9d6c2; width: 100% !important; max-width: 100% !important; margin: 8px 0 0 !important; }
-  .exp-sem-fundo .moldura-voto-topo { background: #1d5e2c !important; color: #fff !important; }
-  .exp-sem-fundo .moldura-voto-corpo { padding: 16px 18px; }
-  .exp-resumo { max-width: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; }
-  .exp-resumo > .exp-resumo-ok, .exp-resumo > .exp-protocolo, .exp-resumo > .exp-resumo-declara { grid-column: 1 / -1; }
-  .exp-resumo-botoes, .exp-resumo-nota { display: none !important; }
-  .exp-dl > div { flex-direction: column; gap: 1px; }
-  .exp-bloco, .exp-resumo-especie { break-inside: avoid; }
+  @page { size: A4; margin: 0; }
+  .pagina:has(.comp), .pagina:has(.comp) .conteudo { display: block; background: #fff !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .pagina:has(.comp) > :not(main), .pagina:has(.comp) .moldura-voto-topo, .pagina:has(.comp) .moldura-voto-corpo > .lema, .exp-resumo > :not(.comp) { display: none !important; }
+  .pagina:has(.comp) .moldura-voto, .pagina:has(.comp) .moldura-voto-corpo, .exp-resumo { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+  .comp { display: block; box-sizing: border-box; padding: 14mm 16mm; color: #14231a; font-size: 10.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .comp-marcas { display: flex; justify-content: space-between; align-items: center; gap: 8mm; padding-bottom: 5mm; border-bottom: 2.5pt solid #1d5e2c; }
+  .comp-marcas img { height: 16mm; width: auto; max-width: 32%; object-fit: contain; }
+  .comp-titulo { text-align: center; margin: 8mm 0 6mm; }
+  .comp-titulo h2 { margin: 0; font-size: 17pt; text-transform: uppercase; letter-spacing: 0.04em; color: #1d5e2c; }
+  .comp-titulo p { margin: 1.5mm 0 0; color: #4f5f52; }
+  .comp-protocolo { display: grid; grid-template-columns: 1fr 1.3fr 1fr; border: 1pt solid #b7c8b9; }
+  .comp-protocolo > div { padding: 3mm 4mm; }
+  .comp-protocolo > div + div { border-left: 1pt solid #b7c8b9; }
+  .comp-protocolo span { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #4f5f52; }
+  .comp-protocolo strong { font-size: 12pt; }
+  .comp h3 { margin: 8mm 0 2mm; padding: 2mm 3mm; font-size: 9.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; background: #1d5e2c; }
+  .comp table { width: 100%; border-collapse: collapse; }
+  .comp th, .comp td { text-align: left; vertical-align: top; padding: 2.5mm 3mm; border-bottom: 0.75pt solid #d5dfd5; }
+  .comp th { width: 45mm; font-weight: 600; color: #4f5f52; }
+  .comp-declara { margin: 9mm 0 0; font-size: 9pt; text-align: justify; color: #3d4a3f; }
+  .comp footer { margin-top: 8mm; padding-top: 3mm; border-top: 0.75pt solid #b7c8b9; font-size: 8pt; text-align: center; color: #6b7a6e; }
 }
+
 
 /* Escolha de espécie e raça por toque */
 .form-expositor .exp-passo { margin: 14px 0 8px; font-weight: 800; color: #1d5e2c; }

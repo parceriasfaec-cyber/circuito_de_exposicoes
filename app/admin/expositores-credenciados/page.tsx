@@ -83,7 +83,6 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
         {params.ano && <input type="hidden" name="ano" value={params.ano} />}
         <label className="cx-campo"><Icone nome="busca" tamanho={18} /><input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Buscar por nome, cidade ou fazenda" /></label>
         <button className="cx-botao-buscar"><Icone nome="busca" tamanho={18} /> Buscar</button>
-        {!soVer && (<>
         <a className="cx-botao-claro" href={`/admin/expositores-credenciados/excel?ano=${ano}${params.q ? `&q=${encodeURIComponent(params.q)}` : ""}`}><Icone nome="documento" tamanho={18} /> Excel</a>
         <BotaoPdfCredenciados
           ano={ano}
@@ -97,7 +96,6 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
             animais: l.animais, enviado_em: l.enviado_em,
           }))}
         />
-        </>)}
       </form>
 
       {linhas.length === 0 ? (
@@ -110,12 +108,12 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
               <tr>
                 <th><Icone nome="usuario" tamanho={18} /> Expositor</th><th><Icone nome="local" tamanho={18} /> Cidade</th><th><Icone nome="telefone" tamanho={18} /> Contato</th>
                 <th><span aria-hidden="true">🐾</span> Espécies e raças</th>
-                {!soVer && <><th><Icone nome="escudo" tamanho={18} /> Dados bancários</th><th><Icone nome="lapis" tamanho={18} /> Ações</th></>}
+                <th><Icone nome="escudo" tamanho={18} /> Dados bancários</th><th><Icone nome="lapis" tamanho={18} /> Ações</th>
               </tr>
           }
           linhas={linhas.map((l) => (
                 <tr key={l.id}>
-                  <td><strong>{nomeProprio(l.nome)}</strong>{l.fazenda ? <div className="suave">{l.fazenda}</div> : null}<div className="suave">{mascararDocumento(l.tipo_documento, l.documento)}</div><div className="suave cx-ic cx-enviado"><Icone nome="relogio" tamanho={11} />Enviado em {l.enviado_em}</div></td>
+                  <td><strong>{nomeProprio(l.nome)}</strong>{l.fazenda ? <div className="suave">{l.fazenda}</div> : null}<div className="suave">{soVer ? `CPF: ${cpfFmt(l.documento)}` : mascararDocumento(l.tipo_documento, l.documento)}</div><div className="suave cx-ic cx-enviado"><Icone nome="relogio" tamanho={11} />Enviado em {l.enviado_em}</div></td>
                   <td><span className="cx-ic"><Icone nome="local" tamanho={16} />{l.cidade}/{l.estado}</span></td>
                   <td><span className="cx-ic"><Icone nome="telefone" tamanho={16} />{fone(l.telefone)}</span><div className="suave cx-email cx-ic"><Icone nome="email" tamanho={14} />{l.email}</div></td>
                   <td>{l.animais ? l.animais.split(" · ").map((g) => {
@@ -123,15 +121,17 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
                     const id = ESPECIES.find((e) => e.rotulo === esp)?.id ?? "";
                     return <div key={g} className="cx-ic"><span aria-hidden="true">{emojiEspecie(id)}</span><span><strong>{esp}:</strong> {racas}</span></div>;
                   }) : "—"}</td>
-                  {!soVer && <><td>{l.banco ? (
+                  <td>{l.banco ? (
                     <>
                       <strong>{l.banco}</strong>
                       <div className="suave">Ag. {l.agencia} · Conta {l.conta}</div>
-                      <div className="suave">{l.pix_tipo === "NENHUMA" || !l.pix_tipo ? "Sem chave PIX" : `PIX: ${TIPOS_PIX.find((t) => t.id === l.pix_tipo)?.rotulo ?? l.pix_tipo}`}</div>
+                      <div className="suave">{l.pix_tipo === "NENHUMA" || !l.pix_tipo ? "Sem chave PIX" : `PIX: ${TIPOS_PIX.find((t) => t.id === l.pix_tipo)?.rotulo ?? l.pix_tipo}`}{soVer && l.pix_chave && l.pix_tipo !== "NENHUMA" ? ` · ${l.pix_chave}` : ""}</div>
+                      {soVer && l.terceiro_nome ? <div className="suave">Titular: {l.terceiro_nome} ({l.terceiro_parentesco})</div> : null}
                     </>
                   ) : "—"}</td>
                   <td className="cx-acoes">
                     <Link href={`/admin/expositores-credenciados/${l.id}${params.ano ? `?ano=${params.ano}` : ""}`} className="cx-icone-btn" title="Ver dados" aria-label="Ver dados"><Icone nome="olho" tamanho={18} /></Link>
+                    {!soVer && (<>
                     <Link href={`/admin/expositores-credenciados/${l.id}/editar${params.ano ? `?ano=${params.ano}` : ""}`} className="cx-icone-btn" title="Editar dados" aria-label="Editar dados"><Icone nome="lapis" tamanho={18} /></Link>
                     {l.vinculado ? (
                       <button type="button" className="cx-icone-btn cx-excluir" disabled title="Não pode excluir: já tem presença, avaliação ou voto" aria-label="Não pode excluir"><Icone nome="lixeira" tamanho={18} /></button>
@@ -141,7 +141,8 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
                         <button className="cx-icone-btn cx-excluir" title="Excluir" aria-label="Excluir"><Icone nome="lixeira" tamanho={18} /></button>
                       </FormConfirmar>
                     )}
-                  </td></>}
+                    </>)}
+                  </td>
                 </tr>
               ))}
         />

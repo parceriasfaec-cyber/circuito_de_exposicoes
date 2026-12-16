@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import CabecalhoAdmin from "@/components/CabecalhoAdmin";
 import { nomeProprio, rotuloEspecie } from "@/lib/credExpositores";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehCoordenador } from "@/lib/sessao";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +19,10 @@ type Animal = { especie: string; raca: string; exposicao: string | null };
 const doc = (tipo: string, d: string) =>
   tipo === "CPF" ? d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4") : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 
-/** Dados completos de um credenciado, com banco e PIX. Só o administrador abre. */
+/** Dados completos de um credenciado, com banco e PIX. Abre para o administrador e o coordenador (que só consulta). */
 export default async function Credenciado({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ano?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  const soVer = await ehCoordenador();
+  if (!soVer && !(await ehAdmin())) redirect("/admin");
   const { id } = await params;
   const { ano } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -45,7 +46,7 @@ export default async function Credenciado({ params, searchParams }: { params: Pr
   return (
     <>
       <CabecalhoAdmin titulo={nomeProprio(d.nome)} subtitulo={`Credenciamento ${d.ano}, enviado em ${d.enviado_em}.`} />
-      <p><Link href={`/admin/expositores-credenciados${ano ? `?ano=${ano}` : ""}`} className="botao secundario pequeno">← Voltar para a lista</Link> <Link href={`/admin/expositores-credenciados/${id}/editar${ano ? `?ano=${ano}` : ""}`} className="botao pequeno">Editar dados</Link></p>
+      <p><Link href={`/admin/expositores-credenciados${ano ? `?ano=${ano}` : ""}`} className="botao secundario pequeno">← Voltar para a lista</Link> {!soVer && <Link href={`/admin/expositores-credenciados/${id}/editar${ano ? `?ano=${ano}` : ""}`} className="botao pequeno">Editar dados</Link>}</p>
 
       <section className="bloco">
         <h2 className="bloco-titulo">Dados do expositor</h2>

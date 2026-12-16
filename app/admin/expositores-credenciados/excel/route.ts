@@ -3,7 +3,7 @@ import { anoCredenciamento } from "@/lib/credenciamento";
 import { nomeProprio, rotuloEspecie } from "@/lib/credExpositores";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehCoordenador } from "@/lib/sessao";
 import { normalizar } from "@/lib/texto";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ function estilizar(ws: ExcelJS.Worksheet, larguras: number[]) {
 
 /** Baixa os expositores credenciados do ano em Excel (só o administrador, porque leva os dados bancários). */
 export async function GET(req: Request) {
-  if (!(await ehAdmin())) return new Response("Acesso restrito ao administrador.", { status: 401 });
+  if (!(await ehAdmin()) && !(await ehCoordenador())) return new Response("Acesso restrito ao administrador.", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const ano = /^\d{4}$/.test(sp.get("ano") ?? "") ? Number(sp.get("ano")) : await anoCredenciamento();
   const q = normalizar(sp.get("q") ?? "");

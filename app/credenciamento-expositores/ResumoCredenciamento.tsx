@@ -11,6 +11,44 @@ export default function ResumoCredenciamento({ resumo, titulo, onCorrigir }: { r
 
   return (
     <div className="exp-resumo">
+      {/* Documento que sai na impressão (uma folha A4). Na tela ele fica escondido. */}
+      <div className="comp">
+        <header className="comp-marcas">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sistema-cor.png" alt="Sistema FAEC, SENAR Ceará e Sindicato Rural" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" />
+        </header>
+        <div className="comp-titulo">
+          <h2>Comprovante de Credenciamento</h2>
+          <p>Expositor · Circuito Cearense de Exposição {resumo.ano}</p>
+        </div>
+        <div className="comp-protocolo">
+          <div><span>Protocolo</span><strong>{resumo.protocolo}</strong></div>
+          <div><span>Data e hora do envio</span><strong>{resumo.enviadoEm}</strong></div>
+          <div><span>Situação</span><strong>Recebido</strong></div>
+        </div>
+        <h3>Identificação do expositor</h3>
+        <table><tbody>
+          <tr><th>Nome</th><td>{resumo.nome}</td></tr>
+          <tr><th>CPF</th><td>•••.•••.•••-{resumo.cpfFinal}</td></tr>
+          <tr><th>Dados bancários</th><td>{resumo.banco ? "Informados" : "Não informados"}</td></tr>
+          <tr><th>Chave PIX</th><td>{resumo.pix ? "Informada" : "Não possui"}</td></tr>
+        </tbody></table>
+        <h3>Animais para o Circuito {resumo.ano}</h3>
+        <table><tbody>
+          {[...porEspecie.entries()].map(([esp, racas]) => (
+            <tr key={esp}><th>{rotuloEspecie(esp)}</th><td>{[...new Set(racas)].join(", ")}</td></tr>
+          ))}
+          {resumo.animais.length === 0 && <tr><td>Nenhum animal informado.</td></tr>}
+          {exposicoes.length > 0 && <tr><th>Exposições</th><td>{exposicoes.join(", ")}</td></tr>}
+        </tbody></table>
+        <p className="comp-declara">Este comprovante atesta o recebimento das informações acima pela organização do Circuito Cearense de Exposição. Guarde o número do protocolo para eventuais consultas.</p>
+        <footer>Documento gerado pelo sistema do Circuito Cearense de Exposição.</footer>
+      </div>
+
       <div className="exp-resumo-ok" role="status">
         <span className="exp-resumo-check"><Icone nome="check" tamanho={20} /></span>
         <div>
