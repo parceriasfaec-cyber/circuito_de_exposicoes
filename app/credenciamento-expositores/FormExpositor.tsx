@@ -251,8 +251,9 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
 
       <div className="exp-lgpd">
         <strong>Proteção dos seus dados</strong>
-        <p>Seus dados são tratados com sigilo e segurança, conforme a LGPD (Lei nº 13.709/2018). O acesso é restrito a pessoas autorizadas pela organização do Circuito. Os dados bancários serão usados somente para pagamentos.</p>
-        <label htmlFor="aceite"><input id="aceite" name="aceite" type="checkbox" value="sim" required /> <span>Li e concordo.</span></label>
+        <p>Seus dados serão tratados com sigilo e segurança, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), e acessados somente por pessoas autorizadas pela organização do Circuito. Os dados bancários serão utilizados exclusivamente para pagamentos.</p>
+        <p>As informações prestadas são de inteira responsabilidade do expositor.</p>
+        <label htmlFor="aceite"><input id="aceite" name="aceite" type="checkbox" value="sim" required /> <span>Li, concordo e declaro que as informações são verdadeiras.</span></label>
       </div>
 
       {estado.erro && <div className="erro" role="alert" style={{ marginTop: 12 }}>{estado.erro}</div>}

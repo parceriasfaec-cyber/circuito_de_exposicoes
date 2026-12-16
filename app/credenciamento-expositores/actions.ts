@@ -96,7 +96,7 @@ async function salvarInterno(_: EstadoExpositor, form: FormData): Promise<Estado
   const fazenda = limpo(get("fazenda")).slice(0, 100) || null;
   const rebanho = limpo(get("rebanho")).slice(0, 100) || null;
 
-  if (get("aceite") !== "sim") return { erro: "Marque \"Li e concordo\" no aviso de proteção dos dados." };
+  if (get("aceite") !== "sim") return { erro: "Marque \"Li, concordo e declaro\" no aviso de proteção dos dados." };
 
   const banco = lerDadosBancarios(get, true);
   if ("erro" in banco) return { erro: banco.erro };
