@@ -82,12 +82,12 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
           <form action={sair}><button type="submit" className="cx-sair"><Icone nome="sair" tamanho={18} /> Sair</button></form>
         </div>
       )}
-      <CabecalhoAdmin titulo={`Credenciamento dos expositores ${ano}`} subtitulo={soVer ? "Quem já se credenciou no ano, com as espécies e raças que vai expor." : "Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos."} />
+      <CabecalhoAdmin titulo={soVer ? `Cadastros dos Expositores ${ano}` : `Credenciamento dos expositores ${ano}`} subtitulo={soVer ? "Quem já se cadastrou no ano, com as espécies e raças que vai expor." : "Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos."} />
 
       <div className="cx-cartoes">
         <div className="cx-cartao cx-verde">
           <span className="cx-icone cx-check"><Icone nome="check" tamanho={26} /></span>
-          <div><strong className="cx-titulo">Credenciados</strong><span className="cx-num">{n0(todos.length)}</span></div>
+          <div><strong className="cx-titulo">{soVer ? "Cadastrados" : "Credenciados"}</strong><span className="cx-num">{n0(todos.length)}</span></div>
         </div>
         {ESPECIES.map((e) => (
           <div key={e.id} className={`cx-cartao cx-${e.id.toLowerCase()}`}>
@@ -102,8 +102,9 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
         <BuscaAoDigitar inicial={params.q ?? ""} />
         <a className="cx-botao-claro" href={`/admin/expositores-credenciados/excel?ano=${ano}${params.q ? `&q=${encodeURIComponent(params.q)}` : ""}`}><Icone nome="documento" tamanho={18} /> Excel</a>
         <BotaoPdfCredenciados
+          titulo={soVer ? "Cadastros dos Expositores" : undefined}
           ano={ano}
-          filtros={params.q ? `Busca: ${params.q}` : "Todos os credenciados"}
+          filtros={params.q ? `Busca: ${params.q}` : soVer ? "Todos os cadastrados" : "Todos os credenciados"}
           linhas={linhas.map((l) => ({
             id: l.id, nome: nomeProprio(l.nome), cpf: cpfFmt(l.documento), cidade: `${l.cidade}/${l.estado}`, contato: fone(l.telefone), email: l.email,
             endereco: l.endereco, cep: l.cep.length === 8 ? `${l.cep.slice(0, 5)}-${l.cep.slice(5)}` : l.cep, fazenda: l.fazenda ?? "", rebanho: l.rebanho ?? "",
@@ -116,7 +117,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
       </form>
 
       {linhas.length === 0 ? (
-        <div className="cartao"><p style={{ margin: 0 }}>{todos.length === 0 ? "Ninguém se credenciou ainda." : "Nada encontrado para essa busca."}</p></div>
+        <div className="cartao"><p style={{ margin: 0 }}>{todos.length === 0 ? soVer ? "Ninguém se cadastrou ainda." : "Ninguém se credenciou ainda." : "Nada encontrado para essa busca."}</p></div>
       ) : (
         <TabelaPaginada
           classe={soVer ? "cx-cartoes-celular" : ""}

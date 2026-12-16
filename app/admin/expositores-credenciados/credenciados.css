@@ -161,3 +161,20 @@
 .cx-topo-coord { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .cx-topo-coord .cx-ola, .cx-topo-coord form { margin: 0; }
 .cx-sair { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; font: inherit; font-weight: 700; color: #b3261e; background: #fff; border: 1.5px solid #b3261e; border-radius: 8px; cursor: pointer; }
+
+/* Letra maior nas telas do coordenador (lista e dados do expositor) */
+.admin-principal:has(.cx-ola, .cx-coord) { font-size: 1.15rem; }
+.admin-principal:has(.cx-ola) .cx-ola { font-size: 1.6rem; }
+.admin-principal:has(.cx-ola, .cx-coord) .admin-cab h1 { font-size: 1.9rem; }
+.admin-principal:has(.cx-ola, .cx-coord) .admin-cab p { font-size: 1.15rem; }
+.admin-principal:has(.cx-ola) .cx-titulo { font-size: 1.15rem; }
+.admin-principal:has(.cx-ola) .cx-num { font-size: 2.3rem; }
+.admin-principal:has(.cx-ola) .cx-cartao small { font-size: 0.95rem; }
+.admin-principal:has(.cx-ola) .cx-tabela td { font-size: 1.15rem; }
+.admin-principal:has(.cx-ola) .cx-tabela .suave { font-size: 1.05rem; }
+.admin-principal:has(.cx-ola) .cx-tabela .cx-enviado { font-size: 0.85rem; }
+.admin-principal:has(.cx-ola) .cx-busca .cx-campo, .admin-principal:has(.cx-ola) .cx-busca .cx-botao-claro, .admin-principal:has(.cx-ola) .cx-sair { font-size: 1.1rem; height: 48px; min-height: 48px; }
+.admin-principal:has(.cx-ola) .cx-busca .cx-campo input { font-size: 1.1rem; }
+.admin-principal:has(.cx-coord) .bloco-titulo { font-size: 1.3rem; }
+.admin-principal:has(.cx-coord) .tabela-simples td, .admin-principal:has(.cx-coord) .tabela-simples th { font-size: 1.15rem; }
+.admin-principal:has(.cx-coord) .botao { font-size: 1.1rem; }

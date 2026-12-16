@@ -43,7 +43,8 @@ function estilizar(ws: ExcelJS.Worksheet, larguras: number[]) {
 
 /** Baixa os expositores credenciados do ano em Excel (só o administrador, porque leva os dados bancários). */
 export async function GET(req: Request) {
-  if (!(await ehAdmin()) && !(await ehCoordenador())) return new Response("Acesso restrito ao administrador.", { status: 401 });
+  const soVer = await ehCoordenador();
+  if (!soVer && !(await ehAdmin())) return new Response("Acesso restrito ao administrador.", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const ano = /^\d{4}$/.test(sp.get("ano") ?? "") ? Number(sp.get("ano")) : await anoCredenciamento();
   const q = normalizar(sp.get("q") ?? "");
@@ -66,7 +67,7 @@ export async function GET(req: Request) {
   const wb = new ExcelJS.Workbook();
   wb.creator = "Circuito Cearense de Exposição";
 
-  const aba1 = wb.addWorksheet("Credenciados");
+  const aba1 = wb.addWorksheet(soVer ? "Cadastrados" : "Credenciados");
   aba1.addRow(["Expositor", "CPF", "E-mail", "Contato", "Endereço", "CEP", "Cidade", "UF", "Fazenda", "Rebanho", "Espécies e raças",
     "Banco", "Agência", "Conta", "Tipo da chave PIX", "Chave PIX", "Titular da conta (terceiro)", "Parentesco", "Enviado em"]);
   for (const c of cads) {
@@ -95,7 +96,7 @@ export async function GET(req: Request) {
   return new Response(arquivo as ArrayBuffer, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="expositores-credenciados-${ano}.xlsx"`,
+      "Content-Disposition": `attachment; filename="${soVer ? "cadastros-expositores" : "expositores-credenciados"}-${ano}.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

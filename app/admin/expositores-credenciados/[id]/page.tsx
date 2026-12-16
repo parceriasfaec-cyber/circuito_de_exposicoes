@@ -5,6 +5,7 @@ import { nomeProprio, rotuloEspecie } from "@/lib/credExpositores";
 import { sql } from "@/lib/db";
 import { ehAdmin, ehCoordenador } from "@/lib/sessao";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
+import "../credenciados.css";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,8 @@ export default async function Credenciado({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <CabecalhoAdmin titulo={nomeProprio(d.nome)} subtitulo={`Credenciamento ${d.ano}, enviado em ${d.enviado_em}.`} />
+      {soVer && <span className="cx-coord" hidden />}
+      <CabecalhoAdmin titulo={nomeProprio(d.nome)} subtitulo={`${soVer ? "Cadastro" : "Credenciamento"} ${d.ano}, enviado em ${d.enviado_em}.`} />
       <p><Link href={`/admin/expositores-credenciados${ano ? `?ano=${ano}` : ""}`} className="botao secundario pequeno">← Voltar para a lista</Link> {!soVer && <Link href={`/admin/expositores-credenciados/${id}/editar${ano ? `?ano=${ano}` : ""}`} className="botao pequeno">Editar dados</Link>}</p>
 
       <section className="bloco">

@@ -78,6 +78,8 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
   const permitidos = perfil === "gestor" ? DO_GESTOR : perfil === "coordenador" ? DO_COORDENADOR : DO_OPERADOR;
   const grupos = operador
     ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => permitidos.includes(i.href)) })).filter((g) => g.itens.length > 0)
+        // Para o coordenador o nome é "Cadastro", não "Credenciamento"
+        .map((g) => (perfil === "coordenador" ? { ...g, titulo: "Cadastros dos Expositores", itens: g.itens.map((i) => ({ ...i, rotulo: "Expositores cadastrados" })) } : g))
     : todosGrupos;
   const caminho = usePathname();
   // O ciclo escolhido no topo (?ciclo=) vai junto nos links do menu, para a escolha valer em todas as telas do admin.

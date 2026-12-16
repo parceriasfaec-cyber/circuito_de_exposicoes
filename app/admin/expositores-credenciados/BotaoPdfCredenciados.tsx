@@ -26,13 +26,13 @@ const ESTILO = `
 `;
 
 /** PDF da lista de credenciados: sai com a lista inteira que está filtrada e com todos os dados de cada expositor (só o administrador vê). */
-export default function BotaoPdfCredenciados({ linhas, ano, filtros }: { linhas: Linha[]; ano: number; filtros: string }) {
+export default function BotaoPdfCredenciados({ linhas, ano, filtros, titulo = "Expositores credenciados" }: { linhas: Linha[]; ano: number; filtros: string; titulo?: string }) {
   const [imprimindo, setImprimindo] = useState(false);
 
   useEffect(() => {
     if (!imprimindo) return;
     const antes = document.title;
-    document.title = `Expositores credenciados ${ano}`;
+    document.title = `${titulo} ${ano}`;
     const fim = () => setImprimindo(false);
     window.addEventListener("afterprint", fim);
     const t = setTimeout(() => window.print(), 100);
@@ -63,7 +63,7 @@ export default function BotaoPdfCredenciados({ linhas, ano, filtros }: { linhas:
               <img src="/marcas/sde-ceara.png" alt="Governo do Estado do Ceará, Secretaria do Desenvolvimento Econômico" width={1684} height={648} />
             </div>
             <div className="diag-impresso-texto">
-              <strong>Expositores credenciados {ano}</strong>
+              <strong>{titulo} {ano}</strong>
               <span>{filtros} · {linhas.length} expositor{linhas.length === 1 ? "" : "es"} · gerado em {new Date().toLocaleString("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" })}</span>
             </div>
           </div>
