@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import Icone from "@/components/Icone";
-import { emojiEspecie, ESPECIES, UFS, type CadastroExpositor, type ExposicaoOpcao, type LinhaAnimal, type RacaOpcao, type ResumoCred } from "@/lib/credExpositores";
+import { UFS, type CadastroExpositor, type ExposicaoOpcao, type LinhaAnimal, type RacaOpcao, type ResumoCred } from "@/lib/credExpositores";
+import EscolhaAnimais from "./EscolhaAnimais";
 import ResumoCredenciamento from "./ResumoCredenciamento";
 import "./expositor.css";
 import { salvarExpositor, verificarExpositor, type EstadoExpositor } from "./actions";
@@ -22,7 +23,6 @@ const formatarCep = (v: string) => {
 };
 
 const VAZIO: CadastroExpositor = { nome: "", documento: "", email: "", telefone: "", endereco: "", cep: "", cidade: "", estado: "CE", fazenda: "", rebanho: "" };
-const nova = (exposicoes: ExposicaoOpcao[]): LinhaAnimal => ({ especie: "", raca: "", exposicao_id: exposicoes.length === 1 ? exposicoes[0].id : "" });
 
 export default function FormExpositor({ ano, exposicoes, racas }: { ano: number; exposicoes: ExposicaoOpcao[]; racas: RacaOpcao[] }) {
   const [passo, setPasso] = useState<1 | 2 | 3>(1);
@@ -36,7 +36,7 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
   const [jaCredenciado, setJaCredenciado] = useState(false);
   const [tel, setTel] = useState("");
   const [cep, setCep] = useState("");
-  const [animais, setAnimais] = useState<LinhaAnimal[]>([nova(exposicoes)]);
+  const [animais, setAnimais] = useState<LinhaAnimal[]>([]);
   const [contaDe, setContaDe] = useState<"TITULAR" | "TERCEIRO">("TITULAR");
   const [pix, setPix] = useState("");
   const [uf, setUf] = useState("CE");
@@ -88,8 +88,6 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
     }
     setPasso(2);
   }
-
-  const mudar = (i: number, campo: keyof LinhaAnimal, v: string) => setAnimais((l) => l.map((a, k) => (k === i ? { ...a, [campo]: v } : a)));
 
   if (passo === 3 && resumo) {
     return <ResumoCredenciamento resumo={resumo} titulo="Você já enviou o seu credenciamento" onCorrigir={corrigir} />;
@@ -246,51 +244,7 @@ export default function FormExpositor({ ano, exposicoes, racas }: { ano: number;
 
       <section className="exp-secao">
       <h3>Animais de exposição em {ano}</h3>
-      <div className="exp-animais">
-        {animais.map((a, i) => {
-          const norm = (t: string) => t.trim().toLowerCase();
-          const iguais = (k: number) => animais[k].especie === a.especie && animais[k].exposicao_id === a.exposicao_id;
-          const jaUsadas = new Set(animais.filter((_, k) => k !== i && iguais(k)).map((x) => norm(x.raca)));
-          const sugestoes = racas.filter((r) => r.especie === a.especie && !jaUsadas.has(norm(r.nome)));
-          const repetida = a.raca.trim() !== "" && jaUsadas.has(norm(a.raca));
-          return (
-            <div key={i} className="exp-animal">
-              <div className="exp-bicho" aria-hidden="true">{emojiEspecie(a.especie)}</div>
-              <div className="exp-animal-campos">
-                <div>
-                  <label htmlFor={`esp${i}`}>Espécie</label>
-                  <select id={`esp${i}`} required value={a.especie} onChange={(e) => mudar(i, "especie", e.target.value)}>
-                    <option value="" disabled>Escolha...</option>
-                    {ESPECIES.map((s) => <option key={s.id} value={s.id}>{s.rotulo}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor={`raca${i}`}>Raça</label>
-                  <input id={`raca${i}`} required type="text" maxLength={60} autoComplete="off" list={`racas${i}`} placeholder={a.especie ? "Escolha ou digite" : "Escolha a espécie"} value={a.raca} onChange={(e) => mudar(i, "raca", e.target.value)} aria-invalid={repetida}
-                    ref={(el) => el?.setCustomValidity(repetida ? "Essa raça já foi adicionada." : "")} />
-                  {repetida && <small className="exp-repetida" role="alert">Essa raça já foi adicionada.</small>}
-                  <datalist id={`racas${i}`}>{sugestoes.map((r) => <option key={r.nome} value={r.nome} />)}</datalist>
-                </div>
-                {exposicoes.length > 0 && (
-                  <div>
-                    <label htmlFor={`expo${i}`}>Exposição</label>
-                    <select id={`expo${i}`} required value={a.exposicao_id} onChange={(e) => mudar(i, "exposicao_id", e.target.value)}>
-                      <option value="" disabled>Escolha...</option>
-                      {exposicoes.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-                    </select>
-                  </div>
-                )}
-              </div>
-              {animais.length > 1 && (
-                <button type="button" className="exp-tirar" aria-label="Tirar esta linha" title="Tirar esta linha" onClick={() => setAnimais((l) => l.filter((_, k) => k !== i))}><Icone nome="lixeira" tamanho={18} /></button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div className="exp-mais">
-        <button type="button" className="botao secundario pequeno" onClick={() => setAnimais((l) => [...l, nova(exposicoes)])}>{exposicoes.length > 0 ? "+ Adicionar outra raça ou exposição" : "+ Adicionar outra raça"}</button>
-      </div>
+      <EscolhaAnimais exposicoes={exposicoes} racas={racas} animais={animais} aoMudar={setAnimais} />
       </section>
       </div>
       </div>
