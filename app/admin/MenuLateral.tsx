@@ -68,11 +68,14 @@ const DO_OPERADOR = ["/admin/produtores", "/admin/presenca", "/admin/relatorios"
 // Gestor: só leitura (relatórios, resultados, notas e rankings)
 const DO_GESTOR = ["/admin/relatorios", "/admin/diagnostico", "/admin/notas", "/ranking-exposicoes", "/ranking", "/segunda-rodada/resultado"];
 
+// Coordenador: só a lista dos credenciados
+const DO_COORDENADOR = ["/admin/expositores-credenciados"];
+
 export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProximo: number; perfil?: string }) {
   const operador = perfil !== "admin";
   void anoProximo;
   // Operador: só Expositores, Presença e Relatórios. Admin: tudo.
-  const permitidos = perfil === "gestor" ? DO_GESTOR : DO_OPERADOR;
+  const permitidos = perfil === "gestor" ? DO_GESTOR : perfil === "coordenador" ? DO_COORDENADOR : DO_OPERADOR;
   const grupos = operador
     ? todosGrupos.map((g) => ({ ...g, itens: g.itens.filter((i) => permitidos.includes(i.href)) })).filter((g) => g.itens.length > 0)
     : todosGrupos;
@@ -101,7 +104,7 @@ export default function MenuLateral({ anoProximo, perfil = "admin" }: { anoProxi
   return (
     <aside className={`lateral${aberto ? " aberto" : ""}`}>
       <div className="lateral-topo">
-        <Link href={perfil === "gestor" ? "/admin/relatorios" : operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
+        <Link href={perfil === "coordenador" ? "/admin/expositores-credenciados" : perfil === "gestor" ? "/admin/relatorios" : operador ? "/admin/presenca" : "/admin"} className="lateral-marca" aria-label="Circuito Cearense de Exposição">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcas/logo-circuito-oficial.png" alt="Circuito Cearense de Exposição" width={951} height={578} />
         </Link>

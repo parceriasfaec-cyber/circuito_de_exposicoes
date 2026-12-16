@@ -102,7 +102,12 @@ export async function ehAdmin() {
 /** Equipe que pode alterar dados: admin ou operador (Expositores, Presença e Relatórios). O gestor NÃO passa aqui. */
 export async function ehEquipe() {
   const a = await adminLogado();
-  return a !== null && a.perfil !== "gestor";
+  return a?.perfil === "admin" || a?.perfil === "operador";
+}
+
+/** Coordenador: só vê a lista de credenciados, sem dados bancários e sem alterar nada. */
+export async function ehCoordenador() {
+  return (await adminLogado())?.perfil === "coordenador";
 }
 
 /** Só leitura: admin ou gestor logado. Use apenas em telas que mostram dados, sem alterar nem excluir nada. */

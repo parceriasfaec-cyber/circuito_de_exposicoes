@@ -140,3 +140,14 @@
 .cx-tabela .cx-excluir { border-color: #b3261e; color: #b3261e; cursor: pointer; padding: 0; }
 .cx-tabela .cx-excluir:hover { background: #fdecec; }
 .cx-tabela .cx-excluir:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Coordenador no celular: cada expositor vira um cartão, sem rolar para o lado */
+@media (max-width: 700px) {
+  .cx-tabela.cx-cartoes-celular { background: transparent; box-shadow: none; overflow: visible; }
+  .cx-cartoes-celular table { display: block; min-width: 0; }
+  .cx-cartoes-celular thead { display: none; }
+  .cx-cartoes-celular tbody { display: grid; gap: 10px; }
+  .cx-cartoes-celular tr { display: block; background: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(29, 94, 44, 0.12); }
+  .cx-tabela.cx-cartoes-celular tbody td { display: block; border: 0; padding: 4px 0; }
+  .cx-tabela.cx-cartoes-celular .cx-email { white-space: normal; overflow-wrap: anywhere; }
+}

@@ -6,7 +6,7 @@ import Icone from "@/components/Icone";
 import { FaixaTitulo } from "@/components/Marca";
 import { cicloEscolhido } from "@/lib/ciclo";
 import { lerVotacao, sql, tentar } from "@/lib/db";
-import { ehAdmin, ehEquipe, ehLeitura } from "@/lib/sessao";
+import { ehAdmin, ehCoordenador, ehEquipe, ehLeitura } from "@/lib/sessao";
 import { encerrarVotacao, liberarVotacao } from "./actions";
 import FormConfirmar from "./FormConfirmar";
 import { type Progresso } from "@/components/ParticipacaoExposicoes";
@@ -21,6 +21,7 @@ const dataHora = (d: Date | null) =>
   d ? d.toLocaleString("pt-BR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" }).replace(",", " às") : "—";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+  if (await ehCoordenador()) redirect("/admin/expositores-credenciados");
   if (!(await ehAdmin()) && (await ehEquipe())) redirect("/admin/presenca");
   if (!(await ehAdmin()) && (await ehLeitura())) redirect("/admin/relatorios");
   if (!(await ehAdmin())) {

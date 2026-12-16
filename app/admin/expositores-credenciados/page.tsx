@@ -6,7 +6,7 @@ import Icone from "@/components/Icone";
 import { emojiEspecie, ESPECIES, nomeProprio } from "@/lib/credExpositores";
 import { TIPOS_PIX } from "@/lib/dadosBancarios";
 import { sql } from "@/lib/db";
-import { ehAdmin } from "@/lib/sessao";
+import { ehAdmin, ehCoordenador } from "@/lib/sessao";
 import { mascararDocumento, normalizar } from "@/lib/texto";
 import BotaoPdfCredenciados from "./BotaoPdfCredenciados";
 import FormConfirmar from "@/app/admin/FormConfirmar";
@@ -29,9 +29,10 @@ const n0 = (v: number) => v.toLocaleString("pt-BR");
 const cpfFmt = (d: string) => (d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : d);
 const fone = (t: string) => (t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t);
 
-/** Expositores que se credenciaram para o ano (cadastro fixo + animais do ano). Só o administrador vê, por causa dos dados bancários. */
+/** Expositores que se credenciaram para o ano. O administrador vê tudo; o coordenador só consulta, sem dados bancários. */
 export default async function ExpositoresCredenciados({ searchParams }: { searchParams: Promise<{ q?: string; ano?: string }> }) {
-  if (!(await ehAdmin())) redirect("/admin");
+  const soVer = await ehCoordenador();
+  if (!soVer && !(await ehAdmin())) redirect("/admin");
   const params = await searchParams;
   const ano = /^\d{4}$/.test(params.ano ?? "") ? Number(params.ano) : await anoCredenciamento();
   const q = normalizar(params.q ?? "");
@@ -63,7 +64,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
 
   return (
     <>
-      <CabecalhoAdmin titulo={`Credenciamento dos expositores ${ano}`} subtitulo="Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos." />
+      <CabecalhoAdmin titulo={`Credenciamento dos expositores ${ano}`} subtitulo={soVer ? "Quem já se credenciou no ano, com as espécies e raças que vai expor." : "Quem já se credenciou no ano, com as espécies e raças que vai expor. Toque em Ver para abrir os dados completos."} />
 
       <div className="cx-cartoes">
         <div className="cx-cartao cx-verde">
@@ -82,6 +83,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
         {params.ano && <input type="hidden" name="ano" value={params.ano} />}
         <label className="cx-campo"><Icone nome="busca" tamanho={18} /><input type="search" name="q" defaultValue={params.q ?? ""} placeholder="Buscar por nome, cidade ou fazenda" /></label>
         <button className="cx-botao-buscar"><Icone nome="busca" tamanho={18} /> Buscar</button>
+        {!soVer && (<>
         <a className="cx-botao-claro" href={`/admin/expositores-credenciados/excel?ano=${ano}${params.q ? `&q=${encodeURIComponent(params.q)}` : ""}`}><Icone nome="documento" tamanho={18} /> Excel</a>
         <BotaoPdfCredenciados
           ano={ano}
@@ -95,18 +97,20 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
             animais: l.animais, enviado_em: l.enviado_em,
           }))}
         />
+        </>)}
       </form>
 
       {linhas.length === 0 ? (
         <div className="cartao"><p style={{ margin: 0 }}>{todos.length === 0 ? "Ninguém se credenciou ainda." : "Nada encontrado para essa busca."}</p></div>
       ) : (
         <TabelaPaginada
+          classe={soVer ? "cx-cartoes-celular" : ""}
           key={`${ano}-${q}`}
           cabecalho={
               <tr>
                 <th><Icone nome="usuario" tamanho={18} /> Expositor</th><th><Icone nome="local" tamanho={18} /> Cidade</th><th><Icone nome="telefone" tamanho={18} /> Contato</th>
                 <th><span aria-hidden="true">🐾</span> Espécies e raças</th>
-                <th><Icone nome="escudo" tamanho={18} /> Dados bancários</th><th><Icone nome="lapis" tamanho={18} /> Ações</th>
+                {!soVer && <><th><Icone nome="escudo" tamanho={18} /> Dados bancários</th><th><Icone nome="lapis" tamanho={18} /> Ações</th></>}
               </tr>
           }
           linhas={linhas.map((l) => (
@@ -119,7 +123,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
                     const id = ESPECIES.find((e) => e.rotulo === esp)?.id ?? "";
                     return <div key={g} className="cx-ic"><span aria-hidden="true">{emojiEspecie(id)}</span><span><strong>{esp}:</strong> {racas}</span></div>;
                   }) : "—"}</td>
-                  <td>{l.banco ? (
+                  {!soVer && <><td>{l.banco ? (
                     <>
                       <strong>{l.banco}</strong>
                       <div className="suave">Ag. {l.agencia} · Conta {l.conta}</div>
@@ -137,7 +141,7 @@ export default async function ExpositoresCredenciados({ searchParams }: { search
                         <button className="cx-icone-btn cx-excluir" title="Excluir" aria-label="Excluir"><Icone nome="lixeira" tamanho={18} /></button>
                       </FormConfirmar>
                     )}
-                  </td>
+                  </td></>}
                 </tr>
               ))}
         />
