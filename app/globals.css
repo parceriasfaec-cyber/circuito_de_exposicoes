@@ -3959,3 +3959,31 @@ html:has(.tx)::-webkit-scrollbar, body:has(.tx)::-webkit-scrollbar { display: no
 .r2-item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 2px solid var(--verde-borda, #cfe3c4); border-radius: 14px; background: #fff; font-size: 1.15rem; cursor: pointer; }
 .r2-item.marcado { border-color: var(--verde-escuro, #14602c); background: var(--verde-claro, #f1f8ea); }
 .r2-item input { width: 24px; height: 24px; accent-color: var(--verde-escuro, #14602c); flex: none; }
+
+/* Presença no computador: a tabela se ajusta à largura da tela, sem cortar os botões de ação */
+@media (min-width: 761px) {
+  .prod-quadro:has(.pres-tabela) { overflow-x: auto; }
+}
+@media (min-width: 761px) and (max-width: 1500px) {
+  .pres-tabela td .nome, .pres-tabela thead th, .pres-tabela thead th span { white-space: normal; }
+  .pres-tabela .pres-pill { padding: 3px 8px; font-size: 0.78rem; gap: 4px; }
+}
+/* Presença no computador: colunas do meio juntas; a sobra de espaço fica com o nome do expositor */
+@media (min-width: 761px) {
+  .pres-tabela th:nth-child(n+3):nth-child(-n+7), .pres-tabela td:nth-child(n+3):nth-child(-n+7) { width: 1%; }
+}
+/* Títulos em duas linhas certinhas e nome do representante sem ficar espremido */
+@media (min-width: 761px) {
+  .pres-tabela thead th span span { white-space: nowrap; }
+  .pres-tabela .pres-repr { min-width: 150px; }
+}
+/* ID junto do expositor; o espaço que sobra vai para o Status de Presença */
+@media (min-width: 761px) {
+  .pres-tabela th:nth-child(2), .pres-tabela td:nth-child(2) { width: 1%; }
+  .pres-tabela td:nth-child(2) .nome { min-width: 160px; }
+  .pres-tabela th:nth-child(7), .pres-tabela td:nth-child(7) { width: auto; min-width: 130px; }
+  .pres-tabela .pres-repr { min-width: 130px; }
+}
+@media (min-width: 1300px) {
+  .pres-tabela td:nth-child(2) .nome { min-width: 240px; }
+}

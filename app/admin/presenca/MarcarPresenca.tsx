@@ -92,7 +92,7 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
       setEditandoId(null);
       router.refresh();
     }
-    function aoTecla(ev: KeyboardEvent) { if (ev.key === "Escape") setEditandoId(null); }
+    function aoTecla(ev: KeyboardEvent) { if (ev.key === "Escape") { setEditandoId(null); setAbertoId(null); } }
     window.addEventListener("message", aoReceber);
     window.addEventListener("keydown", aoTecla);
     return () => { window.removeEventListener("message", aoReceber); window.removeEventListener("keydown", aoTecla); };
@@ -107,6 +107,9 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
   // Quem acabou de ser marcado (ou desmarcado) continua na lista do filtro atual, para você ver a linha mudar em vez de sumir.
   const [mantidos, setMantidos] = useState<Set<string>>(new Set());
   const [erro, setErro] = useState<string | null>(null);
+  // Expositor clicado: abre uma janelinha com as exposições em que participou.
+  const [abertoId, setAbertoId] = useState<string | null>(null);
+  const abertoExp = expositores.find((x) => x.id === abertoId) ?? null;
   // Janela do representante: quem está sendo cadastrado e o estado do envio.
   const [reprId, setReprId] = useState<string | null>(null);
   const [reprErro, setReprErro] = useState<string | null>(null);
@@ -337,9 +340,9 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
               <th>Expositor</th>
               <th className="centro">ID</th>
               <th className="centro"><span><Icone nome="trofeu" tamanho={18} /> Exposições</span></th>
-              <th className="centro"><span><Icone nome="prancheta" tamanho={18} /> Avaliação das Etapas</span></th>
-              <th className="centro"><span><Icone nome="local" tamanho={18} /> Votação Municípios</span></th>
-              <th className="centro"><span><Icone nome="escudo" tamanho={18} /> Status de Presença</span></th>
+              <th className="centro"><span><Icone nome="prancheta" tamanho={18} /> <span>Avaliação<br />das Etapas</span></span></th>
+              <th className="centro"><span><Icone nome="local" tamanho={18} /> <span>Votação<br />Municípios</span></span></th>
+              <th className="centro"><span><Icone nome="escudo" tamanho={18} /> <span>Status de<br />Presença</span></span></th>
               <th className="centro">Ações</th>
             </tr>
           </thead>
@@ -350,13 +353,13 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
             {daPagina.map((e) => (
               <tr key={e.id} id={`exp-${e.id}`} className={`${e.presente ? "presente" : ""}${destaqueId === e.id ? " linha-destaque" : ""}`.trim() || undefined}>
                 <td className="pres-avatar-cel"><span className="pres-avatar" aria-hidden="true"><Icone nome="usuario" tamanho={18} /></span></td>
-                <td>
-                  <div className="nome">{e.nome}</div>
+                <td onClick={() => setAbertoId(e.id)} style={{ cursor: "pointer" }} title="Clique para ver as exposições em que participou">
+                  <button type="button" className="nome" aria-haspopup="dialog" style={{ display: "block", padding: 0, border: 0, background: "none", fontFamily: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" }}>{e.nome}</button>
                   <div className="doc">{documentoCompleto(e.tipo_documento, e.documento)}</div>
                   {e.empresa && <div className="prod-empresa">{e.empresa}</div>}
                 </td>
                 <td className="centro"><span className="prod-id">{e.codigo}</span></td>
-                <td className="centro">
+                <td className="centro" onClick={() => setAbertoId(e.id)} style={{ cursor: "pointer" }}>
                   <span className={`prod-total${e.total_exposicoes === 0 ? " zero" : ""}`} title={e.exposicoes ?? "Nenhuma exposição neste ciclo"}>
                     {e.total_exposicoes}
                   </span>
@@ -443,6 +446,31 @@ export default function MarcarPresenca({ cicloId, expositores: doServidor, avalI
       </div>
 
       <Paginacao pagina={atual} porPagina={POR_PAGINA} total={visiveis.length} aoMudar={setPagina} rotulo="Páginas da presença" />
+
+      {abertoExp && (
+        <div className="modal-edicao" role="dialog" aria-modal="true" aria-label="Exposições do expositor" onClick={() => setAbertoId(null)}>
+          <div onClick={(ev) => ev.stopPropagation()} style={{ width: "min(420px, 92vw)", maxHeight: "85vh", overflowY: "auto", alignSelf: "center", margin: "auto", background: "#fff", borderRadius: 18, boxShadow: "0 20px 50px rgba(0, 0, 0, 0.25)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "16px 20px", background: "var(--verde-escuro)", color: "#fff" }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: "1.05rem" }}>{abertoExp.nome}</div>
+                <div style={{ fontSize: "0.85rem", opacity: 0.85 }}>ID {abertoExp.codigo} · {abertoExp.total_exposicoes} {abertoExp.total_exposicoes === 1 ? "exposição" : "exposições"}</div>
+              </div>
+              <button type="button" onClick={() => setAbertoId(null)} aria-label="Fechar" style={{ alignSelf: "flex-start", border: 0, background: "none", color: "#fff", fontSize: "1.5rem", lineHeight: 1, cursor: "pointer" }}>×</button>
+            </div>
+            <div style={{ display: "grid", gap: 8, padding: "16px 20px" }}>
+              {abertoExp.exposicoes ? (
+                abertoExp.exposicoes.split(", ").map((n) => (
+                  <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: "#f3faee", color: "var(--verde-escuro)", fontWeight: 700 }}>
+                    <Icone nome="trofeu" tamanho={18} /> {n}
+                  </div>
+                ))
+              ) : (
+                <p className="suave" style={{ margin: 0 }}>Nenhuma exposição neste ciclo.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {reprExp && (
         <div className="modal-edicao" role="dialog" aria-modal="true" aria-label="Representante do expositor" onClick={() => setReprId(null)}>
